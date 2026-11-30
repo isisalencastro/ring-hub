@@ -565,10 +565,10 @@ a.titulo:hover { color: var(--azul); }
 .mapa-calor { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
 .mapa-calor div { display: grid; gap: 3px; }
 .mapa-calor i, .legenda-calor i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; background: var(--tom); }
-[data-n="1"] { background: color-mix(in srgb, var(--marinho) 25%, var(--tom)) !important; }
-[data-n="2"] { background: color-mix(in srgb, var(--marinho) 50%, var(--tom)) !important; }
-[data-n="3"] { background: color-mix(in srgb, var(--marinho) 75%, var(--tom)) !important; }
-[data-n="4"] { background: var(--marinho) !important; }
+:is(.mapa-calor, .legenda-calor) i[data-n="1"] { background: color-mix(in srgb, var(--marinho) 25%, var(--tom)) !important; }
+:is(.mapa-calor, .legenda-calor) i[data-n="2"] { background: color-mix(in srgb, var(--marinho) 50%, var(--tom)) !important; }
+:is(.mapa-calor, .legenda-calor) i[data-n="3"] { background: color-mix(in srgb, var(--marinho) 75%, var(--tom)) !important; }
+:is(.mapa-calor, .legenda-calor) i[data-n="4"] { background: var(--marinho) !important; }
 .mapa-calor i[data-n=""] { opacity: 0.3; }
 .legenda-calor { font-size: 12px; margin-top: 8px; }
 .legenda-calor i { vertical-align: middle; width: 10px; height: 10px; }
@@ -785,3 +785,4 @@ dialog { color: var(--tinta); }
   .boas-vindas { padding: 22px; min-height: 0; }
   .boas-vindas .ringo { width: 84px; height: 84px; }
 }
+.meta-cartao { list-style: none; }

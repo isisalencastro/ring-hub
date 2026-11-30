@@ -10,224 +10,194 @@
 <meta property="og:image" content="https://isisalencastro.github.io/ring-hub/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2350ff">
-<link rel="icon" href="img/icone.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#e9efea">
+<link rel="icon" href="marca/arquivos/icone-app.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
+<script type="module" src="lp.js"></script>
 </head>
 <body>
 
 <header class="topo">
-  <a href="#" class="marca"><img src="img/icone.svg" alt="" width="30" height="30">RING Hub</a>
+  <a href="#" class="marca-lp" aria-label="RING Hub"><img src="marca/arquivos/simbolo.svg" alt="" width="30" height="30"><b>RING</b><span class="pilula-hub">Hub</span></a>
   <nav aria-label="Página">
+    <a href="#demo">Demo</a>
     <a href="#areas">O que tem</a>
-    <a href="#deck">Como funciona</a>
     <a href="#instalar">Instalar</a>
-    <a href="https://github.com/isisalencastro/ring-hub" class="github">GitHub</a>
+    <a href="marca/">Marca</a>
+    <a href="https://github.com/isisalencastro/ring-hub" class="botao mini">GitHub</a>
   </nav>
 </header>
 
 <main>
 
-<section class="hero">
+<section class="hero cartao">
   <div class="hero-texto">
-    <p class="selo">Open source · grátis · sem conta</p>
-    <h1>Sua vida organizada no celular, <em>morando no seu computador.</em></h1>
+    <p class="rotulo">Open source · grátis · sem conta</p>
+    <h1>Seu hub pessoal no celular, <em>morando no seu computador.</em></h1>
     <p class="lead">Tarefas, agenda, estudos, uma KnowledgeBase de dev, metas, finanças e saúde num app que você instala no celular. Tudo fica no seu PC: nada de nuvem, cadastro ou mensalidade.</p>
     <div class="acoes">
       <a href="#instalar" class="botao">Instalar agora</a>
-      <a href="https://github.com/isisalencastro/ring-hub" class="botao secundario">Ver o código</a>
+      <a href="#demo" class="botao secundario"><span data-ico="play"></span>Ver o demo</a>
     </div>
   </div>
-  <figure class="hero-imagem">
-    <img class="pc" src="img/pc.webp" width="1440" height="900" alt="RING Hub no computador: tela Hoje com tarefas, hábitos e saldo, e o painel com QR code para conectar o celular">
-    <img class="cel" src="img/cel-hoje.webp" width="390" height="844" alt="A mesma tela Hoje no celular">
-  </figure>
+  <img class="ringo-hero" src="marca/arquivos/ringo-feliz.svg" alt="Ringo, o mascote do RING Hub" width="260" height="260">
 </section>
 
-<ul class="fatos" aria-label="Em números">
-  <li><b>13</b> áreas da vida num app só</li>
-  <li><b>0</b> contas para criar</li>
-  <li><b>1</b> dependência no código</li>
-  
-  <li><b>MIT</b> use, mude e compartilhe</li>
-</ul>
+<section class="demo" id="demo" aria-label="Vídeo demo">
+  <div class="video cartao">
+    <video poster="img/demo-capa.jpg" controls muted playsinline loop preload="metadata" width="1920" height="1080">
+      <source src="img/demo.webm" type="video/webm">
+      <source src="img/demo.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="legenda-video">O app por dentro: a captura em linguagem natural, a agenda, a revisão de cartões, a KnowledgeBase, as finanças e o celular conversando com o computador ao vivo.</p>
+</section>
+
+<div class="numeros">
+  <div><span class="rotulo">Áreas da vida</span><b>13</b></div>
+  <div><span class="rotulo">Contas para criar</span><b>0</b></div>
+  <div><span class="rotulo">Dependências</span><b>1</b></div>
+  <div><span class="rotulo">Licença</span><b>MIT</b></div>
+</div>
 
 <section class="areas" id="areas" aria-labelledby="areas-titulo">
-  <h2 id="areas-titulo">Tudo que o dia de quem estuda e programa pede</h2>
-  <p class="lead">É a versão aberta da RING, o assistente pessoal que eu uso todo dia. Ficou tudo o que serve para qualquer pessoa; saiu o que era só meu.</p>
-  <ul class="grade-areas">
-    <li><b>Hoje</b><span>O dia numa tela: agenda, tarefas, hábitos, água, humor, provas chegando e saldo do mês.</span></li>
-    <li><b>Tarefas</b><span>Prioridade, etiquetas, hora, repetição e quadro A fazer, Em andamento, Feito.</span></li>
-    <li><b>Agenda</b><span>Compromissos que se repetem, semana e mês, lembretes e .ics para Google, Apple e Outlook.</span></li>
-    <li><b>Estudos</b><span>Matérias, provas, links, quadro de tópicos, cartões com revisão espaçada e pomodoro.</span></li>
-    <li><b>KnowledgeBase</b><span>Notas em Markdown no seu disco, com [[links]], #tags, grafo e modelos para quem programa.</span></li>
-    <li><b>Diário</b><span>Uma nota por dia, com humor e calendário. Abre igual no Obsidian.</span></li>
-    <li><b>Metas</b><span>Metas que se medem sozinhas pelo que você já faz no hub, e a roda da vida.</span></li>
-    <li><b>Finanças</b><span>Lançamentos, contas fixas e parcelas, saldo dia a dia, previsto e patrimônio.</span></li>
-    <li><b>Bem-estar</b><span>Hábitos com sequência de dias, foco, água, humor e peso.</span></li>
-    <li><b>Treinos</b><span>Exercícios e séries, plano da semana e recordes.</span></li>
-    <li><b>Calorias</b><span>Refeições e macros. Com a IA ligada, a foto do prato vira a lista de alimentos.</span></li>
-    <li><b>Marcos</b><span>Mapa de calor da sua atividade, conquistas e a linha do tempo dos seus marcos.</span></li>
-    <li><b>Ringo (IA)</b><span>Opcional. Conhece seu dia e suas notas e propõe tarefas e cartões; nada acontece sem o seu toque.</span></li>
+  <p class="rotulo">O que tem</p>
+  <h2 id="areas-titulo">Tudo o que o dia de quem estuda e programa pede.</h2>
+  <p class="lead">É a versão aberta da RING, o assistente pessoal que eu uso todo dia. Mesmo visual, mesmas mecânicas. Ficou tudo o que serve para qualquer pessoa; saiu o que era só meu.</p>
+  <ul class="blocos-lp">
+    <li><span class="ic" data-ico="sun"></span><b>Hoje</b><span>O dia numa tela: relógio, os números do dia, a captura, o próximo compromisso e as tarefas.</span></li>
+    <li><span class="ic" data-ico="list-checks"></span><b>Tarefas</b><span>Escreva “pagar internet todo dia 10” e pronto. Prioridade, etiquetas, repetição e quadro.</span></li>
+    <li><span class="ic" data-ico="calendar-days"></span><b>Agenda</b><span>Semana em grade de horas, mês e lista. Lembretes e .ics para Google, Apple e Outlook.</span></li>
+    <li><span class="ic" data-ico="book-open"></span><b>Estudos</b><span>Matérias, provas, quadro de tópicos, cartões com revisão espaçada e pomodoro.</span></li>
+    <li><span class="ic" data-ico="notebook-pen"></span><b>KnowledgeBase</b><span>Notas em Markdown no seu disco, com [[links]], #tags, rede e modelos de TIL, snippet e ADR.</span></li>
+    <li><span class="ic" data-ico="book-heart"></span><b>Diário</b><span>Uma nota por dia com humor e calendário. Abre igual no Obsidian.</span></li>
+    <li><span class="ic" data-ico="target"></span><b>Metas</b><span>Metas que se medem sozinhas pelo que você já faz, e a roda da vida.</span></li>
+    <li><span class="ic" data-ico="wallet"></span><b>Finanças</b><span>Saldo dia a dia, contas fixas e parcelas no previsto, e um semáforo do mês.</span></li>
+    <li><span class="ic" data-ico="heart-pulse"></span><b>Bem-estar</b><span>Hábitos com sequência, foco em anel, água, humor e peso.</span></li>
+    <li><span class="ic" data-ico="dumbbell"></span><b>Treinos</b><span>Séries, plano da semana, semanas seguidas na meta e recordes.</span></li>
+    <li><span class="ic" data-ico="utensils"></span><b>Calorias</b><span>Refeições e macros. Com IA, a foto do prato vira a lista de alimentos.</span></li>
+    <li><span class="ic" data-ico="trophy"></span><b>Marcos</b><span>Linha do tempo por ano, conquistas e o mapa dos últimos 6 meses.</span></li>
+    <li><span class="ic" data-ico="sparkles"></span><b>Ringo (IA)</b><span>Opcional. Conhece seu dia e suas notas e propõe; nada acontece sem o seu toque.</span></li>
+  </ul>
+</section>
+
+<section class="captura-lp cartao" aria-labelledby="captura-titulo">
+  <div>
+    <p class="rotulo">Captura</p>
+    <h2 id="captura-titulo">Escreva do jeito que você fala.</h2>
+    <p class="lead">O hub entende português e coloca cada coisa no lugar certo. Sem IA: são regras testadas, as mesmas da RING.</p>
+  </div>
+  <ul class="exemplos">
+    <li><code>dentista sexta 14:30</code><span><b>Compromisso</b> · sexta · 14:30</span></li>
+    <li><code>pagar internet todo dia 10</code><span><b>Tarefa</b> · todo dia 10</span></li>
+    <li><code>gastei 32 no almoço</code><span><b>Gasto</b> · R$ 32 · Alimentação</span></li>
+    <li><code>estudar react amanhã 19h #faculdade</code><span><b>Tarefa</b> · amanhã · 19:00 · #faculdade</span></li>
+    <li><code>treinei 40 min de corrida</code><span><b>Treino</b> · cardio · 40 min</span></li>
+    <li><code>nota: ideia de projeto com IA</code><span><b>Nota</b> · KnowledgeBase</span></li>
   </ul>
 </section>
 
 <section class="telas" aria-labelledby="telas-titulo">
-  <h2 id="telas-titulo">De perto</h2>
-  <article class="tela">
-    <img src="img/cel-hoje.webp" width="390" height="844" alt="Tela Hoje no celular" loading="lazy">
-    <div>
-      <p class="rotulo">Hoje</p>
-      <h3>Abriu o app, já sabe o que fazer.</h3>
-      <p>Compromissos, tarefas do dia e atrasadas, hábitos, água e humor. Se uma prova está chegando, ela aparece aqui antes de você esquecer.</p>
-    </div>
-  </article>
-  <article class="tela">
-    <img src="img/cel-estudos.webp" width="390" height="844" alt="Revisão de cartões no celular" loading="lazy">
-    <div>
-      <p class="rotulo">Estudos</p>
-      <h3>Revisão espaçada sem planilha.</h3>
-      <p>Cada matéria tem provas, links, um quadro de tópicos e cartões de pergunta e resposta. O cartão volta no dia certo: errou, volta amanhã; acertou fácil, só daqui a uns dias.</p>
-    </div>
-  </article>
-  <article class="tela larga">
-    <img src="img/pc-kb.webp" width="1440" height="900" alt="Nota da KnowledgeBase no computador, com código e aviso" loading="lazy">
-    <div>
-      <p class="rotulo">KnowledgeBase de dev</p>
-      <h3>Seu segundo cérebro, em arquivos que são seus.</h3>
-      <p>Notas em Markdown na pasta <code>dados/kb</code>: abra no Obsidian ou no VS Code quando quiser. Ligue ideias com <code>[[links]]</code>, veja o grafo e comece rápido com modelos de TIL, snippet, decisão técnica (ADR), bug resolvido e resumo de aula. As páginas de cada matéria moram aqui também.</p>
-    </div>
-  </article>
-  <article class="tela">
-    <img src="img/cel-financas.webp" width="390" height="844" alt="Finanças no celular" loading="lazy">
-    <div>
-      <p class="rotulo">Finanças</p>
-      <h3>Quanto entrou, quanto saiu e quanto vai sobrar.</h3>
-      <p>Lance o gasto na hora, do jeito brasileiro (<code>1.234,56</code>), e a categoria se sugere sozinha. Aluguel, assinaturas e parcelas entram como previsto até você marcar Paguei.</p>
-    </div>
-  </article>
-  <article class="tela">
-    <img src="img/cel-metas.webp" width="390" height="844" alt="Metas no celular" loading="lazy">
-    <div>
-      <p class="rotulo">Metas</p>
-      <h3>Meta que se mede sozinha.</h3>
-      <p>"Estudar 5 h por semana" soma os minutos de estudo. "Ler todo dia" conta o hábito. "Guardar R$ 1.000" olha o mês. Você só acompanha o anel encher.</p>
-    </div>
-  </article>
+  <p class="rotulo">De perto</p>
+  <h2 id="telas-titulo">O mesmo app no computador e no celular.</h2>
+  <div class="grade-telas">
+    <figure class="cartao larga"><img src="img/pc.webp" width="1440" height="900" alt="Tela Hoje no computador" loading="lazy"><figcaption><b>Hoje</b> Saudação com relógio e o Ringo, os quatro números do dia em pastel, a captura, “Sua semana” e o próximo compromisso.</figcaption></figure>
+    <figure class="cartao"><img src="img/cel-hoje.webp" width="390" height="844" alt="Tela Hoje no celular" loading="lazy"><figcaption><b>No bolso</b> Instala pelo navegador e abre em tela cheia.</figcaption></figure>
+    <figure class="cartao"><img src="img/cel-estudos.webp" width="390" height="844" alt="Revisão de cartões no celular" loading="lazy"><figcaption><b>Revisão espaçada</b> Errou, volta amanhã. Acertou fácil, só daqui a uns dias.</figcaption></figure>
+    <figure class="cartao"><img src="img/cel-financas.webp" width="390" height="844" alt="Finanças no celular" loading="lazy"><figcaption><b>Finanças</b> O semáforo do mês e o saldo dia a dia, com as contas que ainda vão chegar.</figcaption></figure>
+    <figure class="cartao larga"><img src="img/pc-kb.webp" width="1440" height="900" alt="Nota da KnowledgeBase no computador" loading="lazy"><figcaption><b>KnowledgeBase de dev</b> Arquivos .md que são seus: abra no Obsidian ou no VS Code. Código, avisos, caixas e a rede de notas.</figcaption></figure>
+  </div>
 </section>
 
 <section class="deck" id="deck" aria-labelledby="deck-titulo">
-  <div class="deck-texto">
-    <p class="rotulo claro">O deck</p>
+  <div>
+    <p class="rotulo">O deck</p>
     <h2 id="deck-titulo">O computador serve. O celular usa.</h2>
-    <p>O RING Hub nasceu da RING, o assistente pessoal que eu uso todo dia. Nela, o computador é o <b>deck</b>: um servidor pequeno que guarda tudo e entrega o app para qualquer aparelho da casa.</p>
-    <p>Você marca um hábito no celular e ele aparece no computador no mesmo segundo. Sem sincronizar, sem login, sem esperar a nuvem.</p>
+    <p>Na RING, o computador é o <b>deck</b>: um servidor pequeno que guarda tudo e entrega o app para os aparelhos da casa. Você marca um hábito no celular e ele aparece no computador no mesmo segundo. Sem sincronizar, sem login, sem esperar a nuvem.</p>
   </div>
-  <figure class="diagrama" aria-label="Diagrama: celular conectado ao computador pelo Wi-Fi">
-    <div class="no"><span class="ico ico-cel" aria-hidden="true"></span><b>Celular</b><small>app instalado pelo navegador</small></div>
-    <div class="fio"><span>Wi-Fi de casa<br>ou Tailscale</span></div>
-    <div class="no"><span class="ico ico-pc" aria-hidden="true"></span><b>Seu computador</b><small>guarda tudo em <code>dados/hub.json</code></small></div>
-  </figure>
+  <div class="diagrama" aria-label="Diagrama: celular conectado ao computador">
+    <div class="no"><span class="ic" data-ico="smartphone"></span><div><b>Celular</b><small>app instalado pelo navegador</small></div></div>
+    <div class="fio"><span>Wi-Fi de casa ou Tailscale</span></div>
+    <div class="no"><span class="ic" data-ico="monitor"></span><div><b>Seu computador</b><small>tudo em <code>dados/</code></small></div></div>
+  </div>
 </section>
 
 <section class="instalar" id="instalar" aria-labelledby="instalar-titulo">
-  <h2 id="instalar-titulo">Do zero ao app no celular, em 4 passos</h2>
+  <p class="rotulo">Instalar</p>
+  <h2 id="instalar-titulo">Do zero ao app no celular, em 4 passos.</h2>
   <p class="lead">Nunca abriu um terminal? Sem problema. São quatro comandos, e a gente explica cada um.</p>
-
   <ol class="passos">
-    <li>
+    <li class="cartao">
+      <span class="num">01</span>
       <h3>Instale o Node.js</h3>
       <p>É o motor que roda o hub. Baixe a versão <b>LTS</b> em <a href="https://nodejs.org">nodejs.org</a> e instale como qualquer programa. Para conferir, abra o terminal e digite:</p>
       <pre><code>node -v</code></pre>
       <p class="nota">Apareceu <code>v20</code> ou mais? Pode seguir.</p>
     </li>
-    <li>
+    <li class="cartao">
+      <span class="num">02</span>
       <h3>Baixe e ligue o hub</h3>
       <pre><code>git clone https://github.com/isisalencastro/ring-hub.git
 cd ring-hub
 npm install
 npm start</code></pre>
-      <p class="nota">Sem git? No GitHub, clique em <b>Code → Download ZIP</b>, descompacte e rode só os dois últimos comandos dentro da pasta.</p>
-      <p>Abra <code>http://localhost:4747</code> no navegador do computador. Já funciona aqui.</p>
+      <p class="nota">Sem git? No GitHub, clique em <b>Code → Download ZIP</b>, descompacte e rode só os dois últimos comandos dentro da pasta. Depois abra <code>http://localhost:4747</code>.</p>
     </li>
-    <li>
+    <li class="cartao">
+      <span class="num">03</span>
       <h3>Aponte a câmera do celular</h3>
-      <p>Com o celular no <b>mesmo Wi-Fi</b>, abra a aba <b>Celular</b> no computador e aponte a câmera para o QR code. O celular abre o hub e conecta sozinho.</p>
-      <p class="nota">O código de 6 dígitos vale 5 minutos e uma vez só. No Windows, se aparecer o aviso do firewall, permita em <b>Redes privadas</b>.</p>
+      <p>Com o celular no <b>mesmo Wi-Fi</b>, abra a área <b>Celular</b> no computador e aponte a câmera para o QR code. O celular abre o hub e conecta sozinho.</p>
+      <p class="nota">O código de 6 dígitos vale 5 minutos e uma vez só. No Windows, se o firewall perguntar, permita em <b>Redes privadas</b>.</p>
     </li>
-    <li>
+    <li class="cartao">
+      <span class="num">04</span>
       <h3>Coloque na tela inicial</h3>
       <div class="sistemas">
         <div><b>iPhone</b><p>No Safari: Compartilhar → <b>Adicionar à Tela de Início</b>.</p></div>
         <div><b>Android</b><p>No Chrome: menu ⋮ → <b>Instalar app</b>.</p></div>
       </div>
-      <p>O ícone azul fica junto dos seus apps e abre em tela cheia.</p>
+      <p class="nota">O ícone azul fica junto dos seus apps e abre em tela cheia.</p>
     </li>
   </ol>
 </section>
 
 <section class="dados" aria-labelledby="dados-titulo">
-  <h2 id="dados-titulo">Seus dados ficam com você</h2>
-  <ul>
-    <li><b>Arquivos no seu computador.</b> Tudo vive na pasta <code>dados/</code>: um JSON e as notas em <code>.md</code>. Backup é copiar a pasta.</li>
-    <li><b>Só entra quem você deixa.</b> Cada aparelho entra com um código que muda a cada 5 minutos e trava depois de 5 erros.</li>
-    <li><b>Dá para tirar a qualquer hora.</b> A aba Celular lista os aparelhos conectados; um toque desconecta.</li>
-    <li><b>IA só se você quiser.</b> Use o Ollama no próprio PC e nada sai de casa. A chave de um serviço na nuvem fica só no computador do hub.</li>
-    <li><b>Código aberto.</b> Leia, rode, mude. JavaScript puro, sem framework e sem etapa de build.</li>
+  <p class="rotulo">Privacidade</p>
+  <h2 id="dados-titulo">Seus dados ficam com você.</h2>
+  <ul class="blocos-dados">
+    <li class="cartao"><span class="ic" data-ico="folder"></span><b>Arquivos no seu computador.</b><span>Tudo vive na pasta <code>dados/</code>: um JSON e as notas em <code>.md</code>. Backup é copiar a pasta.</span></li>
+    <li class="cartao"><span class="ic" data-ico="qr-code"></span><b>Só entra quem você deixa.</b><span>Cada aparelho entra com um código que muda a cada 5 minutos e trava depois de 5 erros. Um toque desconecta.</span></li>
+    <li class="cartao"><span class="ic" data-ico="sparkles"></span><b>IA só se você quiser.</b><span>Com o Ollama no seu PC, nada sai de casa. A chave de um serviço na nuvem fica só no computador do hub.</span></li>
+    <li class="cartao"><span class="ic" data-ico="link"></span><b>Código aberto.</b><span>JavaScript puro, sem framework e sem etapa de build. Leia, rode, mude.</span></li>
   </ul>
 </section>
 
-<section class="perguntas" aria-labelledby="perguntas-titulo">
+<section class="perguntas cartao" aria-labelledby="perguntas-titulo">
   <h2 id="perguntas-titulo">Perguntas</h2>
-  <details>
-    <summary>Preciso deixar o computador ligado?</summary>
-    <p>Sim, enquanto quiser usar no celular. O hub mora no computador: desligado, o celular não alcança os dados. Um PC antigo ou um notebook que fica ligado em casa servem bem.</p>
-  </details>
-  <details>
-    <summary>Funciona no Windows, Mac e Linux?</summary>
-    <p>Funciona onde o Node.js roda: Windows, macOS e Linux. No celular, qualquer navegador moderno, no iPhone e no Android.</p>
-  </details>
-  <details>
-    <summary>Dá para usar fora de casa?</summary>
-    <p>Pelo Wi-Fi, só em casa. Para a rua, instale o <a href="https://tailscale.com">Tailscale</a> (grátis para uso pessoal) no computador e no celular e rode <code>tailscale serve --bg 4747</code>. O passo a passo está no <a href="https://github.com/isisalencastro/ring-hub#5-fora-de-casa-opcional">README</a>.</p>
-  </details>
-  <details>
-    <summary>Mais de uma pessoa pode usar?</summary>
-    <p>Todos os aparelhos conectados veem e mudam o mesmo hub. Serve para uma pessoa com vários aparelhos ou para um casal que divide as contas da casa.</p>
-  </details>
-  <details>
-    <summary>Posso usar a KnowledgeBase no Obsidian?</summary>
-    <p>Pode. As notas são arquivos <code>.md</code> comuns em <code>dados/kb</code>, com <code>[[links]]</code> e <code>#tags</code> do jeito do Obsidian. Abra a pasta como cofre; o que você mudar lá aparece no hub.</p>
-  </details>
-  <details>
-    <summary>Precisa de IA? Quanto custa?</summary>
-    <p>Não precisa. Tudo funciona sem IA. Se quiser o Ringo e a foto do prato, ligue em Ajustes: com o Ollama no seu computador é grátis; com um serviço na nuvem, você paga direto a ele.</p>
-  </details>
-  <details>
-    <summary>Lembretes funcionam com o app fechado?</summary>
-    <p>Os lembretes tocam no aparelho em que o hub estiver aberto. Notificação com o app fechado precisaria de um servidor de push na internet, e o hub não usa nenhum de propósito.</p>
-  </details>
-  <details>
-    <summary>Qual a diferença para a RING?</summary>
-    <p>A RING é o meu assistente pessoal completo, com IA, cofre criptografado e várias áreas da vida. O RING Hub traz todas as áreas dela, sem o que era só meu (cofre, empresa, redes sociais), simples o bastante para qualquer pessoa instalar e estudar.</p>
-  </details>
+  <details><summary>Preciso deixar o computador ligado?</summary><p>Sim, enquanto quiser usar no celular. O hub mora no computador: desligado, o celular não alcança os dados. Um PC antigo ou um notebook que fica ligado em casa servem bem.</p></details>
+  <details><summary>Funciona no Windows, Mac e Linux?</summary><p>Funciona onde o Node.js roda: Windows, macOS e Linux. No celular, qualquer navegador moderno, no iPhone e no Android.</p></details>
+  <details><summary>Dá para usar fora de casa?</summary><p>Pelo Wi-Fi, só em casa. Para a rua, instale o <a href="https://tailscale.com">Tailscale</a> (grátis para uso pessoal) no computador e no celular e rode <code>tailscale serve --bg 4747</code>. O passo a passo está no <a href="https://github.com/isisalencastro/ring-hub#5-fora-de-casa-opcional">README</a>.</p></details>
+  <details><summary>Posso usar a KnowledgeBase no Obsidian?</summary><p>Pode. As notas são arquivos <code>.md</code> comuns em <code>dados/kb</code>, com <code>[[links]]</code> e <code>#tags</code> do jeito do Obsidian. Abra a pasta como cofre; o que mudar lá aparece no hub.</p></details>
+  <details><summary>Precisa de IA? Quanto custa?</summary><p>Não precisa. Tudo funciona sem IA, inclusive a captura em linguagem natural. Se quiser o Ringo e a foto do prato, ligue em Ajustes: com o Ollama no seu computador é grátis; com um serviço na nuvem, você paga direto a ele.</p></details>
+  <details><summary>Lembretes funcionam com o app fechado?</summary><p>Os lembretes tocam no aparelho em que o hub estiver aberto. Notificação com o app fechado precisaria de um servidor de push na internet, e o hub não usa nenhum de propósito.</p></details>
+  <details><summary>Qual a diferença para a RING?</summary><p>A RING é o meu assistente pessoal completo, com cofre criptografado, empresa e redes sociais. O RING Hub traz as áreas dela, com o mesmo visual e as mesmas mecânicas, sem o que era só meu, simples o bastante para qualquer pessoa instalar e estudar.</p></details>
 </section>
 
 <section class="final">
+  <img src="marca/arquivos/ringo-comemorando.svg" alt="" width="120" height="120">
   <h2>Quatro passos e o seu dia está no bolso.</h2>
   <div class="acoes">
-    <a href="#instalar" class="botao">Começar a instalação</a>
-    <a href="https://github.com/isisalencastro/ring-hub" class="botao secundario">Dar uma estrela no GitHub</a>
+    <a href="#instalar" class="botao claro">Começar a instalação</a>
+    <a href="https://github.com/isisalencastro/ring-hub" class="botao contorno">Dar uma estrela no GitHub</a>
   </div>
 </section>
 
 </main>
 
 <footer class="rodape">
-  <p>Feito por <a href="https://isisalencastro.site">Isis Alencastro</a>. Código sob licença MIT.</p>
+  <span>Feito por <a href="https://isisalencastro.site">Isis Alencastro</a>. Código sob licença MIT.</span>
+  <span><a href="marca/">Manual da marca</a> · Geist (OFL) · ícones Lucide (ISC)</span>
 </footer>
 
 </body>

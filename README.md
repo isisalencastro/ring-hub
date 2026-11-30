@@ -4,7 +4,7 @@ Seu hub pessoal: tarefas, agenda, estudos, uma KnowledgeBase de dev, diário, me
 Ele roda no seu computador e vira app no seu celular, sem conta, sem nuvem e sem mensalidade. O que você marca no
 celular aparece no computador na hora, e o contrário também.
 
-**Página do projeto:** https://isisalencastro.github.io/ring-hub/
+**Página do projeto:** https://isisalencastro.github.io/ring-hub/ · **Vídeo demo:** [docs/img/demo.mp4](docs/img/demo.mp4) · **Marca:** https://isisalencastro.github.io/ring-hub/marca/
 
 <p align="center">
   <img src="docs/img/cel-hoje.webp" width="200" alt="Tela Hoje no celular">
