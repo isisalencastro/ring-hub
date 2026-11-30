@@ -24,6 +24,7 @@ export const COLECOES = {
     etiquetas: ["texto:40"],
     recorrencia: { ...REC, "?": true },
     meta: "id?",
+    origem: "texto:40?", // o agente de IA que criou (vazio = a própria pessoa)
   },
   eventos: {
     titulo: "texto",
@@ -34,6 +35,7 @@ export const COLECOES = {
     nota: "texto:2000?",
     recorrencia: { ...REC, "?": true },
     excecoes: ["data"],
+    origem: "texto:40?",
   },
   lembretes: { texto: "texto", hora: "hora", dias: ["int:0:6"], ativa: "bool" },
   habitos: { titulo: "texto:60", icone: "texto:8?", cor: COR, dias: ["int:0:6"], feitosEm: ["data"], arquivado: "bool?" },
@@ -82,6 +84,7 @@ export const COLECOES = {
     data: "data",
     categoria: "texto:40?",
     conta: "id?",
+    origem: "texto:40?",
   },
   contas: {
     motivo: "texto:80",

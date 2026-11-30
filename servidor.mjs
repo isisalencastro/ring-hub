@@ -13,6 +13,9 @@ import QRCode from "qrcode";
 import { aplicar, COLECOES, ErroAcao, estadoVazio, validar } from "./nucleo/esquemas.mjs";
 import { criarKb } from "./kb.mjs";
 import { IA_PADRAO, perguntar, validarConfigIa } from "./ia.mjs";
+import { atender } from "./mcp.mjs";
+import { PERFIL, TEXTO_PERFIL, caminhoDoAssunto, comFato } from "./nucleo/memoria.mjs";
+import { hoje as hojeDe } from "./nucleo/datas.mjs";
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
 const PUBLICO = join(RAIZ, "public");
@@ -54,6 +57,9 @@ let aparelhos = await lerJson("aparelhos.json", []);
 let configIa = { ...IA_PADRAO, ligada: false, ...(await lerJson("ia.json", {})) };
 const kb = criarKb(join(DADOS, "kb"), join(DADOS, "lixeira"));
 await kb.semear();
+// A memória da IA começa com o Perfil (também em hubs criados antes dela existir).
+await kb.ler(PERFIL).catch(() => kb.salvar(PERFIL, TEXTO_PERFIL));
+let atividade = await lerJson("atividade.json", []);
 
 // Uma ação por vez, para duas mudanças ao mesmo tempo não se atropelarem no arquivo.
 let fila = Promise.resolve();
@@ -82,10 +88,55 @@ function aparelhoDoPedido(req) {
   const chave = /(?:^|;\s*)hub_chave=([a-f0-9]{64})/.exec(req.headers.cookie || "")?.[1];
   if (!chave) return null;
   const h = Buffer.from(hash(chave));
-  return aparelhos.find((a) => timingSafeEqual(Buffer.from(a.hash), h)) ?? null;
+  return aparelhos.find((a) => a.tipo !== "agente" && timingSafeEqual(Buffer.from(a.hash), h)) ?? null;
 }
 
 const autorizado = (req) => ehDono(req) || aparelhoDoPedido(req) !== null;
+
+// Agentes de IA entram por MCP com "Authorization: Bearer <chave>". A chave é de um agente (não de um celular) e tem
+// escopo: "ler" ou "escrever".
+function agenteDoPedido(req) {
+  const chave = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || "")?.[1];
+  if (!chave) return null;
+  const h = Buffer.from(hash(chave));
+  return aparelhos.find((a) => a.tipo === "agente" && timingSafeEqual(Buffer.from(a.hash), h)) ?? null;
+}
+
+// Mudança feita por qualquer lado (app, agente): valida, grava, avisa os aparelhos abertos.
+async function agir(acao) {
+  await emFila(async () => {
+    estado = aplicar(estado, acao);
+    await gravarJson("hub.json", estado);
+  });
+  avisarTodos();
+  return estado;
+}
+
+function registrar(agente, ferramenta, args, ok, escreveu) {
+  // Só o nome dos campos e um resumo curto: o log mostra o que o agente fez, não guarda o conteúdo inteiro.
+  const resumo = Object.entries(args).map(([k, v]) => `${k}: ${String(typeof v === "object" ? JSON.stringify(v) : v).slice(0, 80)}`).join(" · ").slice(0, 240);
+  atividade = [{ em: new Date().toISOString(), agente: agente.nome, ferramenta, resumo, ok, escreveu }, ...atividade].slice(0, 300);
+  agente.ultimoUso = new Date().toISOString();
+  emFila(() => Promise.all([gravarJson("atividade.json", atividade), gravarJson("aparelhos.json", aparelhos)]));
+  if (escreveu) avisarTodos("kb");
+  avisarTodos("agentes");
+}
+
+async function mcp(req, res) {
+  if (req.method !== "POST") return responder(res, 405, { erro: "use POST (MCP Streamable HTTP, sem sessão)" }, { Allow: "POST" });
+  if (!mesmaOrigem(req)) return responder(res, 403, { erro: "origem recusada" });
+  const agente = agenteDoPedido(req);
+  if (!agente) return responder(res, 401, { erro: "chave de agente ausente ou inválida. Crie uma na área Agentes do hub." }, { "WWW-Authenticate": 'Bearer realm="ring-hub"' });
+  const corpo = await lerCorpo(req, 2 * 1024 * 1024);
+  const ctx = { estado: () => estado, agir, kb, agente, registrar: (f, a, ok, esc) => registrar(agente, f, a, ok, esc) };
+  const lista = Array.isArray(corpo) ? corpo : [corpo];
+  const respostas = (await Promise.all(lista.map((m) => atender(m, ctx)))).filter(Boolean);
+  if (!respostas.length) {
+    res.writeHead(202, CABECALHOS);
+    return res.end();
+  }
+  responder(res, 200, Array.isArray(corpo) ? respostas : respostas[0]);
+}
 
 // Pontes de Docker e máquinas virtuais não são alcançáveis pelo celular; a rede de casa vem primeiro.
 function enderecosNaRede() {
@@ -184,13 +235,26 @@ async function api(req, res, caminho) {
   if (caminho === "/api/dados" && req.method === "GET") return responder(res, 200, { estado, dono: ehDono(req) });
 
   if (caminho === "/api/acao" && req.method === "POST") {
-    const acao = await lerCorpo(req, 2 * 1024 * 1024);
-    await emFila(async () => {
-      estado = aplicar(estado, acao);
-      await gravarJson("hub.json", estado);
-    });
-    avisarTodos();
+    await agir(await lerCorpo(req, 2 * 1024 * 1024));
     return responder(res, 200, { estado });
+  }
+
+  // ---------- agentes e memória ----------
+  if (caminho === "/api/agentes" && req.method === "GET")
+    return responder(res, 200, { agentes: aparelhos.filter((a) => a.tipo === "agente").map(({ hash, ...a }) => a), atividade: atividade.slice(0, 120), dono: ehDono(req) });
+  if (caminho === "/api/memoria/lembrar" && req.method === "POST") {
+    const { assunto, fato, fonte } = await lerCorpo(req);
+    const caminhoNota = caminhoDoAssunto(assunto);
+    let novo = false;
+    await emFila(async () => {
+      const r = comFato(await kb.ler(caminhoNota).catch(() => ""), { assunto, fato, fonte: String(fonte || "Ringo").slice(0, 40), dia: hojeDe() });
+      novo = r.novo;
+      if (novo) await kb.salvar(caminhoNota, r.texto);
+    }).catch((e) => {
+      throw new ErroAcao(e.message);
+    });
+    avisarTodos("kb");
+    return responder(res, 200, { caminho: caminhoNota, novo });
   }
 
   if (caminho === "/api/eventos" && req.method === "GET") {
@@ -243,7 +307,29 @@ async function api(req, res, caminho) {
     const enderecos = enderecosNaRede();
     const alvo = enderecos[0] ?? `http://localhost:${PORTA}`;
     const qr = await QRCode.toString(`${alvo}/#parear=${valor}`, { type: "svg", margin: 1 });
-    return responder(res, 200, { codigo: valor, ate, enderecos, qr, aparelhos: aparelhos.map(({ hash, ...a }) => a) });
+    return responder(res, 200, { codigo: valor, ate, enderecos, qr, aparelhos: aparelhos.filter((a) => a.tipo !== "agente").map(({ hash, ...a }) => a) });
+  }
+
+  if (caminho === "/api/agentes/criar" && req.method === "POST") {
+    const { nome, escopo } = await lerCorpo(req);
+    const chave = randomBytes(32).toString("hex");
+    const agente = { id: randomBytes(6).toString("hex"), tipo: "agente", nome: String(nome || "Agente").trim().slice(0, 40) || "Agente", escopo: escopo === "escrever" ? "escrever" : "ler", hash: hash(chave), desde: new Date().toISOString() };
+    await emFila(async () => {
+      aparelhos = [...aparelhos, agente];
+      await gravarJson("aparelhos.json", aparelhos);
+    });
+    avisarTodos("agentes");
+    // A chave só aparece agora; o hub guarda apenas o hash.
+    return responder(res, 200, { id: agente.id, chave, url: `http://localhost:${PORTA}/mcp` });
+  }
+  if (caminho === "/api/agentes/escopo" && req.method === "POST") {
+    const { id, escopo } = await lerCorpo(req);
+    const a = aparelhos.find((x) => x.id === id && x.tipo === "agente");
+    if (!a) throw new ErroAcao("agente não encontrado");
+    a.escopo = escopo === "escrever" ? "escrever" : "ler";
+    await emFila(() => gravarJson("aparelhos.json", aparelhos));
+    avisarTodos("agentes");
+    return responder(res, 200, { ok: true });
   }
 
   if (caminho === "/api/aparelhos/tirar" && req.method === "POST") {
@@ -316,7 +402,8 @@ async function enviar(res, alvo) {
 const servidor = createServer(async (req, res) => {
   const caminho = new URL(req.url, "http://x").pathname;
   try {
-    if (caminho.startsWith("/api/")) await api(req, res, caminho);
+    if (caminho === "/mcp") await mcp(req, res);
+    else if (caminho.startsWith("/api/")) await api(req, res, caminho);
     else if (req.method === "GET") await arquivo(res, caminho);
     else responder(res, 405, { erro: "método não permitido" });
   } catch (e) {

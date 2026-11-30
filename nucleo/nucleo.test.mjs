@@ -120,3 +120,20 @@ test("datas", () => {
   const s = semanasAte("2026-11-30", 2);
   assert.deepEqual([s[1][0], s[1][6]], ["2026-11-30", "2026-12-06"]);
 });
+
+import { comFato, fatosDe, nomeDoAssunto, caminhoDoAssunto } from "./memoria.mjs";
+
+test("memória da IA: um fato por linha, sem repetir, com fonte e dia", () => {
+  assert.equal(caminhoDoAssunto("estudos/carreira"), "Memória/Estudos carreira.md");
+  assert.equal(nomeDoAssunto(""), "Geral");
+  let r = comFato("", { assunto: "estudos", fato: "Prefere estudar à noite", fonte: "Claude", dia: "2026-11-30" });
+  assert.ok(r.novo && r.texto.startsWith("# Estudos"));
+  r = comFato(r.texto, { assunto: "estudos", fato: "prefere estudar a noite.", fonte: "Cursor", dia: "2026-12-01" });
+  assert.equal(r.novo, false, "o mesmo fato com acento e caixa diferentes não repete");
+  r = comFato(r.texto, { assunto: "estudos", fato: "Usa cartões para revisar", fonte: "Claude", dia: "2026-12-01" });
+  assert.deepEqual(fatosDe(r.texto), [
+    { fato: "Prefere estudar à noite", fonte: "Claude", dia: "2026-11-30" },
+    { fato: "Usa cartões para revisar", fonte: "Claude", dia: "2026-12-01" },
+  ]);
+  assert.throws(() => comFato("", { fato: "  " }));
+});

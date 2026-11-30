@@ -1,7 +1,7 @@
 {
   "name": "ring-hub",
-  "version": "2.0.0",
-  "description": "Hub pessoal open source que roda no seu computador e vira app no celular: tarefas, agenda, estudos, KnowledgeBase de dev, metas, finanças e saúde. Sem conta e sem nuvem.",
+  "version": "2.1.0",
+  "description": "Hub pessoal open source e harness da sua IA: tarefas, agenda, estudos, KnowledgeBase de dev, metas, finanças e saúde no celular, com servidor MCP e memória da IA em Markdown. Sem conta e sem nuvem.",
   "type": "module",
   "license": "MIT",
   "author": "Isis Alencastro (https://isisalencastro.site)",
@@ -10,7 +10,8 @@
     "node": ">=20"
   },
   "bin": {
-    "ring-hub": "servidor.mjs"
+    "ring-hub": "servidor.mjs",
+    "ring-hub-mcp": "mcp-stdio.mjs"
   },
   "scripts": {
     "start": "node servidor.mjs",
@@ -18,5 +19,14 @@
   },
   "dependencies": {
     "qrcode": "1.5.4"
-  }
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "personal-ai",
+    "knowledge-base",
+    "pwa",
+    "local-first",
+    "self-hosted"
+  ]
 }
