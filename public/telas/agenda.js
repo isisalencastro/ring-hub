@@ -1,7 +1,8 @@
 import { mesDe, somarDias, semanaDe, somarMeses, diasDoMes, deData, segundaDe } from "/nucleo/datas.mjs";
 import { eventosDoDia, tarefasDoDia, descreverRecorrencia, DIAS_CURTOS } from "/nucleo/vida.mjs";
 import { paraIcs, deIcsTexto } from "/nucleo/ics.mjs";
-import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, seletorDias, nomeDia, nomeMes, ouNada, numeros } from "../ui.js";
+import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, seletorDias, nomeDia, nomeMes, ouNada, numeros, ico } from "../ui.js";
+import { agoraHora } from "/nucleo/datas.mjs";
 import * as comp from "../componentes.js";
 
 function formEvento(ev = {}, dia) {
@@ -44,22 +45,56 @@ function itemEvento(ev, dia) {
   </button></li>`;
 }
 
+const emHoras = (h) => Number(h.slice(0, 2)) + Number(h.slice(3)) / 60;
+
+// Semana em grade de horas (a da RING): compromissos com hora viram blocos na altura certa; sem hora vão para a faixa
+// "dia todo"; tarefas com hora aparecem como blocos brancos; a linha preta marca agora.
 function semana(ctx, base) {
   const dias = semanaDe(base);
   const dia = ctx.hoje();
-  return `<div class="semana">${dias
-    .map((d) => {
-      const evs = eventosDoDia(ctx.estado.eventos, d);
-      const ts = tarefasDoDia(ctx.estado.tarefas, d, dia).filter((t) => t.data === d || t.recorrencia);
-      return `<section class="dia-semana ${d === dia ? "hoje" : ""}" aria-label="${nomeDia(d, { weekday: "long", day: "numeric" })}">
-        <h2><span>${nomeDia(d, { weekday: "short" })}</span> <b>${deData(d).getDate()}</b>
-          <button type="button" class="apagar" data-acao="evento-novo" data-dia="${d}" aria-label="Marcar em ${nomeDia(d, { day: "numeric", month: "long" })}">+</button></h2>
-        ${evs.length ? `<ul class="lista">${evs.map((ev) => itemEvento(ev, d)).join("")}</ul>` : ""}
-        ${ts.length ? comp.listaTarefas(ts, d) : ""}
-        ${!evs.length && !ts.length ? `<p class="vazio">Livre</p>` : ""}
-      </section>`;
-    })
-    .join("")}</div>`;
+  const doDia = dias.map((d) => ({
+    d,
+    eventos: eventosDoDia(ctx.estado.eventos, d),
+    tarefas: tarefasDoDia(ctx.estado.tarefas, d, dia).filter((t) => t.hora && (t.data === d || t.recorrencia)),
+  }));
+  const horasUsadas = doDia.flatMap((x) => [...x.eventos.filter((e) => e.hora).map((e) => emHoras(e.hora)), ...x.tarefas.map((t) => emHoras(t.hora))]);
+  const h0 = Math.max(0, Math.min(7, ...horasUsadas.map(Math.floor)));
+  const h1 = Math.min(24, Math.max(22, ...horasUsadas.map((h) => Math.ceil(h + 1))));
+  const agora = emHoras(agoraHora());
+  return `<div class="rolagem-agenda"><div class="agenda-grade" style="--h0:${h0};--horas:${h1 - h0}">
+    <div class="cab-vazio"></div>
+    ${doDia.map(({ d }) => `<button type="button" class="cab-dia ${d === dia ? "hoje" : ""}" data-acao="evento-novo" data-dia="${d}" title="Marcar neste dia">${deData(d).getDate()} · ${nomeDia(d, { weekday: "short" }).replace(".", "")}</button>`).join("")}
+    <div class="rot-dia-todo">dia todo</div>
+    ${doDia.map(({ d, eventos }) => `<div class="dia-todo">${eventos.filter((e) => !e.hora).map((e) => `<button type="button" class="evento-dia-todo" data-acao="evento-editar" data-id="${e.id}" data-dia="${d}">${esc(e.titulo)}</button>`).join("")}</div>`).join("")}
+    <div class="horas">${Array.from({ length: h1 - h0 }, (_, i) => `<span>${String(h0 + i).padStart(2, "0")}:00</span>`).join("")}</div>
+    ${doDia
+      .map(
+        ({ d, eventos, tarefas }) => `<div class="coluna-dia ${d === dia ? "hoje" : ""}">
+        ${d === dia && agora >= h0 && agora <= h1 ? `<div class="agora" style="--agora:${agora}" data-hora="${agoraHora()}"></div>` : ""}
+        ${eventos
+          .filter((e) => e.hora)
+          .map((e) => {
+            const ini = emHoras(e.hora);
+            const fim = e.horaFim ? emHoras(e.horaFim) : ini + 1;
+            return `<button type="button" class="evento-bloco ${fim - ini < 0.75 ? "curto" : ""}" style="--ini:${ini};--dur:${Math.max(0.5, fim - ini)}" data-acao="evento-editar" data-id="${e.id}" data-dia="${d}"><b>${esc(e.titulo)}</b><span>${e.hora}${e.horaFim ? ` – ${e.horaFim}` : ""}${e.local ? ` · ${esc(e.local)}` : ""}</span></button>`;
+          })
+          .join("")}
+        ${tarefas.map((t) => `<button type="button" class="evento-bloco tarefa-bloco curto" style="--ini:${emHoras(t.hora)};--dur:0.5" data-acao="tarefa-editar" data-id="${t.id}"><b>${ico("circle-check", 11)} ${esc(t.titulo)}</b></button>`).join("")}
+      </div>`,
+      )
+      .join("")}
+  </div></div>`;
+}
+
+function lista(ctx, base) {
+  const dia = ctx.hoje();
+  const dias = Array.from({ length: 30 }, (_, i) => somarDias(base, i));
+  const blocos = dias
+    .map((d) => ({ d, evs: eventosDoDia(ctx.estado.eventos, d) }))
+    .filter((x) => x.evs.length)
+    .map(({ d, evs }) => `<div class="dia-lista"><h3>${d === dia ? "Hoje · " : ""}${nomeDia(d, { weekday: "long", day: "numeric", month: "long" })}</h3><div class="cartao" style="padding:6px 18px"><ul class="lista lista-agenda">${evs.map((ev) => `<li><span class="hora">${ev.hora ?? "dia todo"}</span><button type="button" class="texto-linha" data-acao="evento-editar" data-id="${ev.id}" data-dia="${d}"><span class="titulo">${esc(ev.titulo)}</span>${ev.local || ev.recorrencia ? `<span class="meta">${[ev.local, descreverRecorrencia(ev.recorrencia)].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</button></li>`).join("")}</ul></div></div>`)
+    .join("");
+  return blocos || vazio("Nada nos próximos 30 dias.");
 }
 
 function mes(ctx, base) {
@@ -84,29 +119,43 @@ export const tela = {
   id: "agenda",
   nome: "Agenda",
   render(ctx) {
-    const c = (ctx.cache.agenda ??= { modo: "semana", base: ctx.hoje() });
-    const titulo = c.modo === "semana" ? `${nomeDia(segundaDe(c.base), { day: "numeric", month: "short" })} a ${nomeDia(somarDias(segundaDe(c.base), 6), { day: "numeric", month: "short" })}` : nomeMes(mesDe(c.base));
+    // No celular a lista lê melhor que a grade de horas (como a agenda do iPhone da RING).
+    const c = (ctx.cache.agenda ??= { modo: innerWidth < 700 ? "lista" : "semana", base: ctx.hoje() });
+    const seg = segundaDe(c.base);
+    const titulo =
+      c.modo === "mes"
+        ? nomeMes(mesDe(c.base))
+        : c.modo === "lista"
+          ? `A partir de ${nomeDia(c.base, { day: "numeric", month: "long" })}`
+          : `${nomeDia(seg, { day: "numeric", month: mesDe(seg) === mesDe(somarDias(seg, 6)) ? undefined : "long" })} a ${nomeDia(somarDias(seg, 6), { day: "numeric", month: "long", year: "numeric" })}`;
     const lembretes = ctx.estado.lembretes;
     return `
-      ${cabeca("Agenda", "", botao("Marcar", "evento-novo", { "data-dia": c.base }))}
-      <div class="navegador">
-        <button type="button" class="botao secundario mini" data-acao="andar" data-n="-1" aria-label="Anterior">‹</button>
-        <b>${titulo}</b>
-        <button type="button" class="botao secundario mini" data-acao="andar" data-n="1" aria-label="Próximo">›</button>
-        <button type="button" class="botao secundario mini" data-acao="ir-hoje">Hoje</button>
-        <div class="alternador" role="group" aria-label="Modo">
+      ${cabeca("Agenda")}
+      <div class="subbarra">
+        <div class="segmentos" role="group">
           <button type="button" data-acao="agenda-modo" data-modo="semana" aria-pressed="${c.modo === "semana"}">Semana</button>
           <button type="button" data-acao="agenda-modo" data-modo="mes" aria-pressed="${c.modo === "mes"}">Mês</button>
+          <button type="button" data-acao="agenda-modo" data-modo="lista" aria-pressed="${c.modo === "lista"}">Lista</button>
+        </div>
+        <div class="direita"><button type="button" class="botao" data-acao="evento-novo" data-dia="${c.base}">${ico("plus", 15)}Novo</button></div>
+      </div>
+      <div class="subbarra">
+        <b class="periodo">${titulo}</b>
+        <div class="direita">
+          <button type="button" class="redondo mini" data-acao="andar" data-n="-1" aria-label="Anterior">${ico("chevron-left", 16)}</button>
+          <button type="button" class="botao secundario mini" data-acao="ir-hoje">Hoje</button>
+          <button type="button" class="redondo mini" data-acao="andar" data-n="1" aria-label="Próximo">${ico("chevron-right", 16)}</button>
         </div>
       </div>
-      ${c.modo === "semana" ? semana(ctx, c.base) : mes(ctx, c.base)}
+      ${c.modo === "semana" ? semana(ctx, c.base) : c.modo === "lista" ? lista(ctx, c.base) : mes(ctx, c.base)}
+      <div class="colunas">
       ${secao(
         "Lembretes",
         lembretes.length
           ? `<ul class="lista">${lembretes
               .map(
                 (l) => `<li><label class="interruptor"><input type="checkbox" data-acao="lembrete-ligar" data-id="${l.id}" ${l.ativa ? "checked" : ""}><span class="visualmente-oculto">Ligado</span></label>
-                <button type="button" class="tarefa-texto" data-acao="lembrete-editar" data-id="${l.id}"><span class="titulo">${esc(l.texto)}</span><span class="meta"><span>${l.hora}</span><span>${l.dias.length ? l.dias.map((d) => DIAS_CURTOS[d]).join(", ") : "todo dia"}</span></span></button></li>`,
+                <button type="button" class="texto-linha" data-acao="lembrete-editar" data-id="${l.id}"><span class="titulo">${esc(l.texto)}</span><span class="meta"><span>${l.hora}</span><span>${l.dias.length ? l.dias.map((d) => DIAS_CURTOS[d]).join(", ") : "todo dia"}</span></span></button></li>`,
               )
               .join("")}</ul>`
           : vazio("Lembretes tocam no aparelho em que o hub estiver aberto."),
@@ -115,15 +164,17 @@ export const tela = {
       ${secao(
         "Outras agendas",
         `<p class="sobre">Leve seus compromissos para o Google Agenda, Apple ou Outlook, ou traga de lá, com um arquivo .ics.</p>
-        <div class="acoes-form">${botaoSec("Exportar .ics", "exportar-ics")}<label class="botao secundario">Importar .ics<input type="file" accept=".ics,text/calendar" data-acao="importar-ics" hidden></label></div>`,
+        <div class="acoes-form">${botaoSec(`${ico("download", 15)}Exportar .ics`, "exportar-ics")}<label class="botao secundario">${ico("upload", 15)}Importar .ics<input type="file" accept=".ics,text/calendar" data-acao="importar-ics" hidden></label></div>
+        ${"Notification" in window && Notification.permission === "default" ? `<p>${botaoSec(`${ico("bell", 15)}Ligar notificações neste aparelho`, "permitir-notificacao")}</p>` : ""}`,
       )}
-      ${"Notification" in window && Notification.permission === "default" ? `<p class="dica">${botaoSec("Ligar notificações neste aparelho", "permitir-notificacao")}</p>` : ""}`;
+      </div>
+`;
   },
   acoes: {
     ...comp.acoes,
     andar: (ctx, d) => {
       const c = ctx.cache.agenda;
-      c.base = c.modo === "semana" ? somarDias(c.base, 7 * Number(d.n)) : `${somarMeses(mesDe(c.base), Number(d.n))}-01`;
+      c.base = c.modo === "mes" ? `${somarMeses(mesDe(c.base), Number(d.n))}-01` : somarDias(c.base, (c.modo === "lista" ? 30 : 7) * Number(d.n));
       ctx.redesenhar();
     },
     "ir-hoje": (ctx) => {

@@ -1,5 +1,5 @@
 // Celular: o computador é o deck. Mostra o QR e o código para conectar aparelhos e a lista de quem está conectado.
-import { esc, cabeca, secao, vazio } from "../ui.js";
+import { esc, cabeca, secao, vazio, ico } from "../ui.js";
 
 export function painelCelular(deck) {
   if (!deck) return vazio("Carregando…");
@@ -22,9 +22,9 @@ export const tela = {
   render(ctx) {
     const deck = ctx.deck;
     return `
-      ${cabeca("Seu celular", "O computador serve, o celular usa. O que muda num aparece no outro na hora.", `<button type="button" class="botao secundario" data-acao="novo-codigo">Atualizar código</button>`)}
-      <div class="colunas">
-        <div>${painelCelular(deck)}</div>
+      ${cabeca("Celular")}
+      <div class="colunas" style="margin-top:0">
+        <section class="cartao"><div class="cartao-titulo"><span>Conectar um aparelho</span><button type="button" class="botao secundario mini" data-acao="novo-codigo">${ico("refresh-cw", 13)}Novo código</button></div><p class="sobre" style="margin-top:-6px;margin-bottom:14px">O computador serve, o celular usa. O que muda num aparece no outro na hora.</p>${painelCelular(deck)}</section>
         <div>
           ${secao(
             "Aparelhos conectados",

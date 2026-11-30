@@ -1,13 +1,31 @@
 // Finanças: lançamentos do mês, contas fixas (com parcelas) que entram como previsto, saldo dia a dia e patrimônio.
 import { mesDe, somarMeses, diasNoMes } from "/nucleo/datas.mjs";
 import { CATEGORIAS, categoriaSugerida, custoFixo, dinheiro, gastosPorCategoria, paraCampo, paraCentavos, parcelaDoMes, previstasDoMes, resumoDoMes, resumoPatrimonio, saldoDiaADia, ultimosMeses, valeNoMes } from "/nucleo/financas.mjs";
-import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, diaCurto, nomeMes, barra, ouNada } from "../ui.js";
+import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, diaCurto, nomeMes, barra, ouNada, ico } from "../ui.js";
 
 const ABAS = [
-  ["mes", "Mês"],
+  ["saldos", "Saldos"],
+  ["totais", "Totais"],
+  ["lancamentos", "Lançamentos"],
   ["contas", "Contas fixas"],
   ["patrimonio", "Patrimônio"],
 ];
+
+// O semáforo do mês (a faixa de cima das Finanças na RING): olha o pior saldo do mês e o quanto sobra no fim.
+const NIVEIS = [
+  ["vermelho", "No vermelho"],
+  ["apertado", "Apertado"],
+  ["atencao", "Atenção"],
+  ["tranquila", "Tranquila"],
+  ["sobrando", "Sobrando"],
+];
+function nivelDoMes(r, pontos) {
+  const pior = Math.min(...pontos.map((p) => p.saldo));
+  const base = Math.max(1, r.entradas + r.aReceber);
+  if (pior < 0 || r.previsto < 0) return { nivel: "vermelho", pior };
+  const sobra = r.previsto / base;
+  return { nivel: sobra < 0.1 ? "apertado" : sobra < 0.25 ? "atencao" : sobra < 0.5 ? "tranquila" : "sobrando", pior };
+}
 const TIPOS_PAT = [
   ["reserva", "Reserva"],
   ["investimento", "Investimento"],
@@ -64,85 +82,104 @@ const formPat = (p = {}) => `
     ${p.id ? `<button type="button" class="botao perigo" data-acao="pat-apagar" data-id="${p.id}" data-confirmar="Apagar?">Apagar</button>` : ""}</div>
   </form>`;
 
-function grafico(pontos) {
-  if (!pontos.length) return "";
-  const vals = pontos.map((p) => p.saldo);
-  const min = Math.min(0, ...vals);
-  const max = Math.max(1, ...vals);
-  const x = (i) => (i / Math.max(1, pontos.length - 1)) * 300;
-  const y = (v) => 100 - ((v - min) / (max - min)) * 90 - 5;
-  const linha = (lista) => lista.map((p) => `${x(pontos.indexOf(p))},${y(p.saldo)}`).join(" ");
-  const real = pontos.filter((p) => !p.previsto);
-  const futuro = pontos.filter((p, i) => p.previsto || i === real.length - 1);
-  return `<svg class="grafico" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Saldo ao longo do mês">
-    <line x1="0" x2="300" y1="${y(0)}" y2="${y(0)}" class="zero"/>
-    <polyline points="${linha(real)}" class="real"/>
-    <polyline points="${linha(futuro)}" class="previsto"/>
-  </svg>`;
+
+function navMes(m) {
+  return `<div class="direita"><button type="button" class="redondo mini" data-acao="mes" data-n="-1" aria-label="Mês anterior">${ico("chevron-left", 16)}</button><b class="periodo" style="min-width:150px;text-align:center">${nomeMes(m)}</b><button type="button" class="redondo mini" data-acao="mes" data-n="1" aria-label="Próximo mês">${ico("chevron-right", 16)}</button></div>`;
 }
 
-function mes(ctx, m) {
+const formRapido = `
+    <form data-form="rapido" class="adicionar" style="margin:0">
+      <input name="descricao" required maxlength="80" placeholder="Descrição" aria-label="Descrição">
+      <input name="valor" required inputmode="decimal" placeholder="0,00" aria-label="Valor" style="width:110px">
+      <select name="tipo" aria-label="Entrou ou saiu"><option value="saida">Saiu</option><option value="entrada">Entrou</option></select>
+      <button class="botao">${ico("plus", 15)}Lançar</button>
+    </form>`;
+
+function saldos(ctx, m) {
   const e = ctx.estado;
   const dia = ctx.hoje();
   const r = resumoDoMes(e.lancamentos, e.contas, m);
+  const ref = m === mesDe(dia) ? dia : m < mesDe(dia) ? `${m}-${diasNoMes(m)}` : `${m}-01`;
+  const pontos = saldoDiaADia(e.lancamentos, e.contas, m, ref);
+  const { nivel, pior } = nivelDoMes(r, pontos);
+  const nomeNivel = NIVEIS.find(([n]) => n === nivel)[1];
   const previstas = previstasDoMes(e.contas, e.lancamentos, m);
-  const lanc = e.lancamentos.filter((l) => mesDe(l.data) === m).sort((a, b) => b.data.localeCompare(a.data));
+  let acum = 0;
+  const linhas = pontos.map((p, i) => {
+    const doDia = e.lancamentos.filter((l) => l.data === p.dia);
+    const ent = doDia.filter((l) => l.tipo === "entrada").reduce((s, l) => s + l.valor, 0) + (p.dia >= dia ? previstas.filter((c) => c.tipo === "entrada" && Math.min(c.dia ?? 99, pontos.length) === i + 1).reduce((s, c) => s + c.valor, 0) : 0);
+    const sai = doDia.filter((l) => l.tipo === "saida").reduce((s, l) => s + l.valor, 0) + (p.dia >= dia ? previstas.filter((c) => c.tipo === "saida" && Math.min(c.dia ?? 99, pontos.length) === i + 1).reduce((s, c) => s + c.valor, 0) : 0);
+    acum = p.saldo;
+    return `<tr class="${p.dia === dia ? "hoje" : ""} ${p.dia > dia ? "futuro" : ""}"><td><b>${i + 1}</b></td><td class="${ent ? "entrada-v" : "zero"}">${dinheiro(ent)}</td><td class="${sai ? "" : "zero"}">${dinheiro(sai)}</td><td class="saldo ${acum < 0 ? "negativo" : ""}">${dinheiro(acum)}</td></tr>`;
+  });
+  return `
+    <div class="situacao" data-nivel="${nivel}">
+      <span class="farol"></span>
+      <div><b>${nomeNivel} · ${dinheiro(r.saldo)} ${m === mesDe(dia) ? "hoje" : "no mês"}</b>
+        <p>${nivel === "vermelho" ? `O saldo fica negativo em algum dia (pior: ${dinheiro(pior)}). Segure os gastos ou adiante uma entrada.` : `Fecha o mês com ${dinheiro(r.previsto)} contando o que ainda vai entrar e sair.`}</p></div>
+      <div class="escala">${NIVEIS.map(([n, nome]) => `<span class="${n === nivel ? "atual" : ""}">${nome}</span>`).join("")}</div>
+    </div>
+    <div class="grade lateral-dir">
+      <section class="cartao">
+        <div class="cartao-titulo"><span>${nomeMes(m).replace(/^./, (c) => c.toUpperCase())}</span><span class="conta">saldo dia a dia</span></div>
+        <div class="rolagem"><table class="tabela-saldos"><thead><tr><th>dia</th><th>entradas</th><th>saídas</th><th>saldo</th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>
+        <p class="sobre">Em cinza, os dias que ainda vão chegar, com as contas fixas no dia delas.</p>
+      </section>
+      <div class="coluna-pilha">
+        ${secao("Lançar", formRapido + `<button type="button" class="link" data-acao="lancamento-novo" data-mes="${m}" style="margin-top:10px">Com data e categoria</button>`)}
+        ${secao(
+          "Ainda vai entrar ou sair",
+          previstas.length
+            ? `<ul class="lista">${previstas.map((c) => `<li><button type="button" class="texto-linha" data-acao="conta-editar" data-id="${c.id}"><span class="titulo">${esc(c.motivo)} ${parcelaDoMes(c, m) ? `<small>${parcelaDoMes(c, m)}</small>` : ""}</span><span class="meta">${c.dia ? `dia ${c.dia}` : "no mês"} · ${c.tipo === "saida" ? "−" : "+"}${dinheiro(c.valor)}</span></button><button type="button" class="botao secundario mini" data-acao="pagar" data-id="${c.id}" data-mes="${m}">${c.tipo === "saida" ? "Paguei" : "Recebi"}</button></li>`).join("")}</ul>`
+            : vazio("Nenhuma conta fixa pendente neste mês."),
+        )}
+      </div>
+    </div>`;
+}
+
+function totais(ctx, m) {
+  const e = ctx.estado;
+  const r = resumoDoMes(e.lancamentos, e.contas, m);
   const cats = gastosPorCategoria(e.lancamentos, m);
   const maiorCat = Math.max(1, ...cats.map((c) => c.valor));
   const meses = ultimosMeses(m, 6).map((mm) => ({ mm, ...resumoDoMes(e.lancamentos, [], mm) }));
   const maiorMes = Math.max(1, ...meses.flatMap((x) => [x.entradas, x.saidas]));
-  const pontos = saldoDiaADia(e.lancamentos, e.contas, m, m === mesDe(dia) ? dia : m < mesDe(dia) ? `${m}-${diasNoMes(m)}` : `${m}-01`);
-  const n = (v, rotulo, classe = "") => `<div class="numero ${classe}"><b>${dinheiro(v)}</b><span>${rotulo}</span></div>`;
   return `
-    <div class="navegador">
-      <button type="button" class="botao secundario mini" data-acao="mes" data-n="-1" aria-label="Mês anterior">‹</button>
-      <b>${nomeMes(m)}</b>
-      <button type="button" class="botao secundario mini" data-acao="mes" data-n="1" aria-label="Próximo mês">›</button>
+    <div class="numeros">
+      <div><span class="rotulo">Entrou</span><b class="positivo">${dinheiro(r.entradas)}</b></div>
+      <div><span class="rotulo">Saiu</span><b>${dinheiro(r.saidas)}</b></div>
+      <div><span class="rotulo">Saldo</span><b class="${r.saldo < 0 ? "negativo" : ""}">${dinheiro(r.saldo)}</b></div>
+      <div><span class="rotulo">Previsto no fim</span><b class="${r.previsto < 0 ? "negativo" : ""}">${dinheiro(r.previsto)}</b></div>
     </div>
-    <div class="resumo">
-      ${n(r.entradas, "entrou")}${n(r.saidas, "saiu")}${n(r.saldo, "saldo", r.saldo < 0 ? "negativo" : "positivo")}${n(r.previsto, "previsto no fim do mês", r.previsto < 0 ? "negativo" : "")}
-    </div>
-    <form data-form="rapido" class="adicionar dinheiro-novo">
-      <input name="descricao" required maxlength="80" placeholder="Descrição" aria-label="Descrição">
-      <input name="valor" required inputmode="decimal" placeholder="0,00" aria-label="Valor">
-      <select name="tipo" aria-label="Entrou ou saiu"><option value="saida">Saiu</option><option value="entrada">Entrou</option></select>
-      <button class="botao">Lançar</button>
-    </form>
-    <div class="colunas">
-      <div>
-        ${secao("Saldo dia a dia", `${grafico(pontos)}<p class="sobre">Linha cheia: o que aconteceu. Tracejada: com as contas que ainda vão entrar e sair.</p>`)}
-        ${secao(
-          "Ainda vai entrar ou sair",
-          previstas.length
-            ? `<ul class="lista">${previstas.map((c) => `<li><span class="titulo">${esc(c.motivo)} ${parcelaDoMes(c, m) ? `<small>${parcelaDoMes(c, m)}</small>` : ""}</span><span class="data">${c.dia ? `dia ${c.dia}` : "no mês"}</span><span class="valor ${c.tipo}">${c.tipo === "saida" ? "−" : "+"}${dinheiro(c.valor)}</span><button type="button" class="botao secundario mini" data-acao="pagar" data-id="${c.id}" data-mes="${m}">${c.tipo === "saida" ? "Paguei" : "Recebi"}</button></li>`).join("")}</ul>`
-            : vazio("Nenhuma conta fixa pendente neste mês."),
-        )}
-        ${secao(
-          `Lançamentos <span class="conta">${lanc.length}</span>`,
-          lanc.length
-            ? `<ul class="lista">${lanc.map((l) => `<li class="lancamento"><button type="button" class="tarefa-texto" data-acao="lancamento-editar" data-id="${l.id}"><span class="titulo">${esc(l.descricao)}</span><span class="meta"><span>${diaCurto(l.data)}</span>${l.categoria ? `<span class="etiqueta">${esc(l.categoria)}</span>` : ""}</span></button><span class="valor ${l.tipo}">${l.tipo === "saida" ? "−" : "+"}${dinheiro(l.valor)}</span></li>`).join("")}</ul>`
-            : vazio("Nada lançado neste mês."),
-          botaoSec("Detalhado", "lancamento-novo", { class: "botao secundario mini", "data-mes": m }),
-        )}
-      </div>
-      <div>
-        ${secao("Para onde foi", cats.length ? `<ul class="barras">${cats.map((c) => `<li><span>${esc(c.categoria)}</span>${barra(c.valor / maiorCat)}<b>${dinheiro(c.valor)}</b></li>`).join("")}</ul>` : vazio("Sem saídas no mês."))}
-        ${secao("Últimos 6 meses", `<ul class="meses-barras">${meses.map((x) => `<li><span>${nomeMes(x.mm).slice(0, 3)}</span><div><i class="ent" style="--f:${x.entradas / maiorMes}"></i><i class="sai" style="--f:${x.saidas / maiorMes}"></i></div><b class="${x.saldo < 0 ? "negativo" : ""}">${dinheiro(x.saldo)}</b></li>`).join("")}</ul><p class="sobre"><span class="legenda ent"></span> entrou <span class="legenda sai"></span> saiu</p>`)}
-      </div>
+    <div class="colunas" style="margin-top:0">
+      ${secao("Para onde foi", cats.length ? `<ul class="barras">${cats.map((c) => `<li><span>${esc(c.categoria)}</span>${barra(c.valor / maiorCat)}<b>${dinheiro(c.valor)}</b></li>`).join("")}</ul>` : vazio("Sem saídas no mês."))}
+      ${secao("Últimos 6 meses", `<ul class="meses-barras">${meses.map((x) => `<li><span>${nomeMes(x.mm).slice(0, 3)}</span><div><i class="ent" style="--f:${x.entradas / maiorMes}"></i><i class="sai" style="--f:${x.saidas / maiorMes}"></i></div><b class="${x.saldo < 0 ? "negativo" : ""}">${dinheiro(x.saldo)}</b></li>`).join("")}</ul><p class="sobre"><span class="legenda ent"></span> entrou <span class="legenda sai"></span> saiu</p>`)}
     </div>`;
+}
+
+function lancamentos(ctx, m) {
+  const lanc = ctx.estado.lancamentos.filter((l) => mesDe(l.data) === m).sort((a, b) => b.data.localeCompare(a.data));
+  return `${secao("Lançar", formRapido)}
+    ${secao(
+      `Lançamentos <span class="conta">${lanc.length}</span>`,
+      lanc.length
+        ? `<ul class="lista">${lanc.map((l) => `<li class="lancamento"><button type="button" class="texto-linha" data-acao="lancamento-editar" data-id="${l.id}"><span class="titulo">${esc(l.descricao)}</span><span class="meta"><span>${diaCurto(l.data)}</span>${l.categoria ? `<span class="etiqueta">${esc(l.categoria)}</span>` : ""}</span></button><span class="valor ${l.tipo}">${l.tipo === "saida" ? "−" : "+"}${dinheiro(l.valor)}</span></li>`).join("")}</ul>`
+        : vazio("Nada lançado neste mês."),
+      `<button type="button" class="botao secundario mini" data-acao="lancamento-novo" data-mes="${m}">${ico("plus", 13)}Detalhado</button>`,
+    )}`;
 }
 
 function contas(ctx, m) {
   const lista = [...ctx.estado.contas].sort((a, b) => (a.tipo === b.tipo ? (a.dia ?? 32) - (b.dia ?? 32) : a.tipo === "entrada" ? -1 : 1));
   const total = (tipo) => lista.filter((c) => c.tipo === tipo && valeNoMes(c, m)).reduce((s, c) => s + c.valor, 0);
   return `
-    <div class="resumo">
-      <div class="numero"><b>${dinheiro(total("entrada"))}</b><span>entradas fixas por mês</span></div>
-      <div class="numero"><b>${dinheiro(total("saida"))}</b><span>saídas fixas por mês</span></div>
-      <div class="numero ${total("entrada") - total("saida") < 0 ? "negativo" : "positivo"}"><b>${dinheiro(total("entrada") - total("saida"))}</b><span>sobra fixa</span></div>
+    <div class="numeros">
+      <div><span class="rotulo">entradas fixas por mês</span><b class="">${dinheiro(total("entrada"))}</b></div>
+      <div><span class="rotulo">saídas fixas por mês</span><b class="">${dinheiro(total("saida"))}</b></div>
+      <div><span class="rotulo">sobra fixa</span><b class="${total("entrada") - total("saida") < 0 ? "negativo" : "positivo"}">${dinheiro(total("entrada") - total("saida"))}</b></div>
     </div>
-    <div class="acoes-form">${botao("Nova conta fixa", "conta-nova")}</div>
-    ${lista.length ? `<ul class="lista">${lista.map((c) => `<li class="${c.ativa ? "" : "pausada"}"><button type="button" class="tarefa-texto" data-acao="conta-editar" data-id="${c.id}"><span class="titulo">${esc(c.motivo)}</span><span class="meta">${c.dia ? `<span>dia ${c.dia}</span>` : ""}${c.meses ? `<span>${c.meses} parcelas desde ${c.desde ?? "?"}</span>` : ""}${!c.ativa ? "<span>pausada</span>" : !valeNoMes(c, m) ? "<span>fora deste mês</span>" : ""}${c.categoria ? `<span class="etiqueta">${esc(c.categoria)}</span>` : ""}</span></button><span class="valor ${c.tipo}">${c.tipo === "saida" ? "−" : "+"}${dinheiro(c.valor)}</span></li>`).join("")}</ul>` : vazio("Contas que se repetem todo mês (aluguel, salário, assinaturas, parcelas) entram sozinhas no previsto.")}`;
+    <section class="cartao"><div class="cartao-titulo"><span>Contas fixas <span class="conta">${lista.length}</span></span>${botao(`${ico("plus", 14)}Nova conta fixa`, "conta-nova", { class: "botao mini" })}</div>
+    ${lista.length ? `<ul class="lista">${lista.map((c) => `<li class="${c.ativa ? "" : "pausada"}"><button type="button" class="texto-linha" data-acao="conta-editar" data-id="${c.id}"><span class="titulo">${esc(c.motivo)}</span><span class="meta">${c.dia ? `<span>dia ${c.dia}</span>` : ""}${c.meses ? `<span>${c.meses} parcelas desde ${c.desde ?? "?"}</span>` : ""}${!c.ativa ? "<span>pausada</span>" : !valeNoMes(c, m) ? "<span>fora deste mês</span>" : ""}${c.categoria ? `<span class="etiqueta">${esc(c.categoria)}</span>` : ""}</span></button><span class="valor ${c.tipo}">${c.tipo === "saida" ? "−" : "+"}${dinheiro(c.valor)}</span></li>`).join("")}</ul>` : vazio("Contas que se repetem todo mês (aluguel, salário, assinaturas, parcelas) entram sozinhas no previsto.")}</section>`;
 }
 
 function patrimonio(ctx, m) {
@@ -151,29 +188,32 @@ function patrimonio(ctx, m) {
   const custo = custoFixo(ctx.estado.contas, m);
   const meses = custo ? r.reservas / custo : null;
   return `
-    <div class="resumo">
-      <div class="numero ${r.liquido < 0 ? "negativo" : "positivo"}"><b>${dinheiro(r.liquido)}</b><span>patrimônio líquido</span></div>
-      <div class="numero"><b>${dinheiro(r.reservas + r.investimentos)}</b><span>reservas + investimentos</span></div>
-      <div class="numero ${r.dividas ? "negativo" : ""}"><b>${dinheiro(r.dividas)}</b><span>dívidas</span></div>
-      <div class="numero"><b>${meses === null ? "—" : `${meses.toFixed(1).replace(".", ",")} meses`}</b><span>a reserva cobre do custo fixo</span></div>
+    <div class="numeros">
+      <div><span class="rotulo">patrimônio líquido</span><b class="${r.liquido < 0 ? "negativo" : "positivo"}">${dinheiro(r.liquido)}</b></div>
+      <div><span class="rotulo">reservas + investimentos</span><b class="">${dinheiro(r.reservas + r.investimentos)}</b></div>
+      <div><span class="rotulo">dívidas</span><b class="${r.dividas ? "negativo" : ""}">${dinheiro(r.dividas)}</b></div>
+      <div><span class="rotulo">a reserva cobre do custo fixo</span><b class="">${meses === null ? "—" : `${meses.toFixed(1).replace(".", ",")} meses`}</b></div>
     </div>
-    <div class="acoes-form">${botao("Adicionar", "pat-novo")}</div>
+    <div class="subbarra"><div class="direita">${botao(`${ico("plus", 14)}Adicionar`, "pat-novo")}</div></div>
     ${TIPOS_PAT.map(([tipo, nome]) => {
       const doTipo = itens.filter((i) => i.tipo === tipo);
-      return doTipo.length ? secao(nome, `<ul class="lista">${doTipo.map((i) => `<li><button type="button" class="tarefa-texto" data-acao="pat-editar" data-id="${i.id}"><span class="titulo">${esc(i.nome)}</span></button><span class="valor ${tipo === "divida" ? "saida" : "entrada"}">${dinheiro(i.valor)}</span></li>`).join("")}</ul>`) : "";
-    }).join("") || vazio("Anote o que você tem guardado e o que deve. Atualize o valor quando mudar.")}`;
+      return doTipo.length ? secao(`${nome} <span class="conta">${dinheiro(doTipo.reduce((a, i) => a + i.valor, 0))}</span>`, `<ul class="lista">${doTipo.map((i) => `<li><button type="button" class="texto-linha" data-acao="pat-editar" data-id="${i.id}"><span class="titulo">${esc(i.nome)}</span></button><span class="valor ${tipo === "divida" ? "saida" : "entrada"}">${dinheiro(i.valor)}</span></li>`).join("")}</ul>`) : "";
+    }).join("") || `<section class="cartao">${vazio("Anote o que você tem guardado e o que deve. Atualize o valor quando mudar.")}</section>`}`;
 }
 
 export const tela = {
   id: "financas",
   nome: "Finanças",
   render(ctx) {
-    const aba = ctx.rota[1] ?? "mes";
+    const aba = ABAS.some(([a]) => a === ctx.rota[1]) ? ctx.rota[1] : "saldos";
     const m = (ctx.cache.finMes ??= mesDe(ctx.hoje()));
-    const corpo = aba === "contas" ? contas(ctx, m) : aba === "patrimonio" ? patrimonio(ctx, m) : mes(ctx, m);
+    const telas = { saldos, totais, lancamentos, contas, patrimonio };
     return `${cabeca("Finanças")}
-      <nav class="abas-internas" aria-label="Seções">${ABAS.map(([a, n]) => `<a href="#financas${a === "mes" ? "" : "/" + a}" ${a === aba ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
-      ${corpo}`;
+      <div class="subbarra">
+        <nav class="segmentos" aria-label="Seções">${ABAS.map(([a, n]) => `<a href="#financas${a === "saldos" ? "" : "/" + a}" ${a === aba ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
+        ${aba === "patrimonio" ? "" : navMes(m)}
+      </div>
+      ${telas[aba](ctx, m)}`;
   },
   acoes: {
     mes: (ctx, d) => {

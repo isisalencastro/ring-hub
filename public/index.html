@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RING Hub</title>
 <meta name="description" content="Seu hub pessoal: tarefas, agenda, estudos, KnowledgeBase, metas, finanças e saúde, no seu computador e no seu celular.">
-<meta name="theme-color" content="#2350ff">
+<meta name="theme-color" content="#e9efea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07090f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RING Hub">
@@ -13,12 +14,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-180.png">
+<link rel="preload" href="fontes/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <div id="app"><p class="vazio carregando">Abrindo seu hub…</p></div>
 <dialog id="folha" aria-label="Formulário"></dialog>
+<dialog id="busca-rapida" aria-label="Buscar"></dialog>
 <p id="aviso" role="status" hidden></p>
 </body>
 </html>

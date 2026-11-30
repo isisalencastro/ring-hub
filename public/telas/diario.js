@@ -1,7 +1,7 @@
 // Diário: uma nota por dia na KnowledgeBase (Diário/AAAA-MM-DD.md). Abre igual no Obsidian (Daily notes).
 import { mesDe, somarMeses, diasDoMes, deData } from "/nucleo/datas.mjs";
 import { paraHtml } from "/nucleo/markdown.mjs";
-import { esc, cabeca, secao, vazio, diaLongo, nomeMes, diaCurto } from "../ui.js";
+import { esc, cabeca, secao, vazio, diaLongo, nomeMes, diaCurto, nomeDia, ico } from "../ui.js";
 import * as comp from "../componentes.js";
 
 const caminhoDoDia = (dia) => `Diário/${dia}.md`;
@@ -38,11 +38,7 @@ export const tela = {
     const dias = diasDoMes(mes);
     const humorDoDia = new Map(ctx.estado.humor.map((h) => [h.data, h.nivel]));
     const calendario = `
-      <div class="navegador">
-        <button type="button" class="botao secundario mini" data-acao="mes" data-n="-1" aria-label="Mês anterior">‹</button>
-        <b>${nomeMes(mes)}</b>
-        <button type="button" class="botao secundario mini" data-acao="mes" data-n="1" aria-label="Próximo mês">›</button>
-      </div>
+      <div class="cartao-titulo"><span>${nomeMes(mes).replace(/^./, (c) => c.toUpperCase())}</span><div class="direita"><button type="button" class="redondo mini" data-acao="mes" data-n="-1" aria-label="Mês anterior">${ico("chevron-left", 15)}</button><button type="button" class="redondo mini" data-acao="mes" data-n="1" aria-label="Próximo mês">${ico("chevron-right", 15)}</button></div></div>
       <div class="mes-grade pequeno">
         ${["S", "T", "Q", "Q", "S", "S", "D"].map((d) => `<span class="mes-cab">${d}</span>`).join("")}
         ${"<span></span>".repeat((deData(dias[0]).getDay() + 6) % 7)}
@@ -57,17 +53,20 @@ export const tela = {
         <div class="acoes-form"><button class="botao">Salvar</button>${existe ? `<button type="button" class="botao secundario" data-acao="cancelar">Cancelar</button>` : ""}</div></form>`;
     else corpo = `<article class="nota-html">${paraHtml(aberto.texto ?? "", ctx.kb.notas.map((n) => n.caminho))}</article><div class="acoes-form"><button type="button" class="botao" data-acao="editar" data-dia="${dia}">Editar</button><a class="botao secundario" href="#kb/${encodeURIComponent(caminhoDoDia(dia))}">Abrir na KB</a></div>`;
     return `
-      ${cabeca("Diário", `${entradas.size} dias escritos`)}
-      <div class="colunas largura-diario">
-        <div>
-          <h2 class="titulo-dia">${diaLongo(dia)}</h2>
+      ${cabeca("Diário")}
+      <div class="grade lateral">
+        <aside class="coluna-pilha">
+          <a href="#diario/${ctx.hoje()}" class="botao cheio">${ico("pencil", 15)}Escrever hoje</a>
+          <section class="cartao">${calendario}</section>
+          ${secao(`Últimos dias <span class="conta">${entradas.size}</span>`, recentes.length ? `<ul class="lista compacta">${recentes.map((d) => `<li><a class="titulo" href="#diario/${d}">${nomeDia(d, { weekday: "short", day: "numeric", month: "short" })}</a></li>`).join("")}</ul>` : vazio("Escreva o primeiro."))}
+        </aside>
+        <section class="cartao">
+          <div class="cartao-titulo"><span>${diaLongo(dia).replace(/^./, (c) => c.toUpperCase())}</span></div>
           ${comp.humor(ctx, dia)}
+          <div style="height:12px"></div>
           ${corpo}
-        </div>
-        <div>
-          ${calendario}
-          ${secao("Últimos dias", recentes.length ? `<ul class="lista">${recentes.map((d) => `<li><a class="titulo" href="#diario/${d}">${diaLongo(d)}</a></li>`).join("")}</ul>` : vazio("Escreva o primeiro."))}
-        </div>
+          <p class="sobre" style="margin-top:12px">As entradas são notas da pasta Diário da KnowledgeBase, as mesmas que abrem no Obsidian.</p>
+        </section>
       </div>`;
   },
   acoes: {

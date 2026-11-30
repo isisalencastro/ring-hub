@@ -1,6 +1,7 @@
 // Pedacinhos de interface usados por todas as telas. Tudo vira texto HTML; `esc` em todo dado que vem do usuário.
 import { CORES } from "/nucleo/esquemas.mjs";
 import { deData } from "/nucleo/datas.mjs";
+import { ico } from "./icones.js";
 
 export const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const attr = (o) =>
@@ -16,16 +17,23 @@ export const nomeMes = (mes) => deData(`${mes}-01`).toLocaleDateString("pt-BR", 
 
 export const cabeca = (titulo, sobre = "", acoes = "") => `
   <header class="cabeca">
-    <div>${sobre ? `<p class="sobre">${sobre}</p>` : ""}<h1>${titulo}</h1></div>
+    <div class="titulos">${sobre ? `<p class="sobre">${sobre}</p>` : ""}<h1>${titulo}</h1></div>
     ${acoes ? `<div class="cabeca-acoes">${acoes}</div>` : ""}
   </header>`;
 
 export const botao = (rotulo, acao, extra = {}) => `<button type="button" ${attr({ class: "botao", "data-acao": acao, ...extra })}>${rotulo}</button>`;
 export const botaoSec = (rotulo, acao, extra = {}) => botao(rotulo, acao, { class: "botao secundario", ...extra });
-export const apagar = (acao, id, rotulo) => `<button type="button" class="apagar" data-acao="${acao}" data-id="${esc(id)}" aria-label="Apagar ${esc(rotulo)}">×</button>`;
+export const apagar = (acao, id, rotulo) => `<button type="button" class="apagar" data-acao="${acao}" data-id="${esc(id)}" aria-label="Apagar ${esc(rotulo)}">${ico("trash-2", 15)}</button>`;
 
 export const vazio = (texto) => `<p class="vazio">${texto}</p>`;
-export const secao = (titulo, conteudo, acoes = "") => `<section class="secao"><div class="secao-cabeca"><h2>${titulo}</h2>${acoes}</div>${conteudo}</section>`;
+/** Cartão branco com título, o bloco básico das telas da RING. */
+export const secao = (titulo, conteudo, acoes = "") => `<section class="cartao"><div class="cartao-titulo"><span>${titulo}</span>${acoes ? `<div class="direita">${acoes}</div>` : ""}</div>${conteudo}</section>`;
+/** Segmentos (a cápsula com o item escolhido em preto). itens: [valor, rótulo, href?] */
+export const segmentos = (itens, atual, acao) =>
+  `<div class="segmentos" role="group">${itens
+    .map(([v, r, href]) => (href ? `<a href="${href}" ${v === atual ? 'aria-current="page"' : ""}>${r}</a>` : `<button type="button" data-acao="${acao}" data-valor="${esc(v)}" aria-pressed="${v === atual}">${r}</button>`))
+    .join("")}</div>`;
+export { ico };
 
 export const opcoes = (lista, atual, vazioRotulo) =>
   (vazioRotulo !== undefined ? `<option value="">${esc(vazioRotulo)}</option>` : "") +

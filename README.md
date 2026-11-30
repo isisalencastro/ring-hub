@@ -20,7 +20,7 @@ pessoa. Saiu o que era só meu: cofre criptografado, empresa, redes sociais e in
 
 | Área | O que faz |
 | --- | --- |
-| **Hoje** | O dia numa tela: agenda, tarefas (com as atrasadas), hábitos, água, humor, provas chegando, cartões para revisar e saldo do mês. |
+| **Hoje** | O dia numa tela: saudação com relógio e o Ringo, os quatro números do dia (tarefas, hábitos, foco, água), avisos de prova e revisão, a captura em linguagem natural, "Sua semana", o próximo compromisso e as tarefas. |
 | **Tarefas** | Prioridade, etiquetas, data e hora, pessoal ou profissional, repetição (todo dia, dias da semana, todo mês), nota, lista agrupada e quadro A fazer / Em andamento / Feito. |
 | **Agenda** | Compromissos com hora e local, repetição e exceções ("tirar só este dia"), semana e mês, lembretes diários, exportar e importar `.ics` (Google, Apple, Outlook). |
 | **Estudos** | Matérias com cor, provas e entregas, links, minutos estudados, quadro de tópicos (A estudar → Dominado), cartões com revisão espaçada (SM-2) e páginas na KnowledgeBase. |
@@ -134,14 +134,20 @@ nucleo/        as regras, usadas igual no servidor e no navegador
   corpo.mjs      treinos (séries, 1RM) e calorias
   markdown.mjs   Markdown do jeito do Obsidian para HTML seguro, modelos de nota
   ics.mjs        exportar e importar agenda
+  linguagem.mjs  a captura em português: "dentista sexta 14:30", "gastei 30 no mercado" (a mesma da RING)
 public/        o app: HTML, CSS e JavaScript sem framework e sem etapa de build
-  app.js         casca: navegação, folhas, lembretes, tempo real
+  app.js         casca: navegação, folhas, lembretes, tempo real, busca rápida (Ctrl K)
   telas/         uma tela por área
+  marca.js       a marca e o Ringo em SVG
+  icones.js      ícones Lucide usados no app
+  fontes/        Geist e Geist Mono (OFL)
 ```
 
 - Cada mudança é uma ação (`criar`, `mudar`, `apagar` numa coleção) que passa por `nucleo/esquemas.mjs`, é gravada em
   `dados/hub.json` de forma atômica e avisada a todos os aparelhos abertos.
 - Uma dependência só: [`qrcode`](https://www.npmjs.com/package/qrcode), para desenhar o QR.
+- O visual é o da RING ("Engaste"): fundo sálvia, cartões brancos, preto na ação e cobalto no destaque. Fonte
+  [Geist](https://vercel.com/font) (OFL) e ícones [Lucide](https://lucide.dev) (ISC), servidos pelo próprio hub.
 
 ### Seus dados
 

@@ -1,5 +1,6 @@
 // "Mais" no celular: todas as áreas numa grade.
-import { cabeca } from "../ui.js";
+import { cabeca, ico } from "../ui.js";
+import { ICONES } from "../icones.js";
 
 const AREAS = [
   ["hoje", "Hoje"],
@@ -24,6 +25,6 @@ export const tela = {
   nome: "Mais",
   render(ctx) {
     const areas = ctx.dono ? [...AREAS, ["celular", "Celular"]] : AREAS;
-    return `${cabeca("Tudo")}<ul class="grade-areas">${areas.map(([id, nome]) => `<li><a href="#${id}"><span class="ico ico-${id}" aria-hidden="true"></span>${nome}</a></li>`).join("")}</ul>`;
+    return `${cabeca("Mais")}<ul class="grade-areas">${areas.map(([id, nome]) => `<li><a href="#${id}"><span>${ico(ICONES[id], 20)}</span>${nome}</a></li>`).join("")}</ul>`;
   },
 };

@@ -1,24 +1,35 @@
 // Peças que aparecem em mais de uma tela (tarefa, hábito, água, humor), com as ações delas.
 import { hoje as hojeDe, ultimosDias } from "/nucleo/datas.mjs";
 import { alternarHabito, alternarTarefa, atrasada, descreverRecorrencia, sequencia, tarefaFeitaEm, valeNoDia, PRIORIDADES } from "/nucleo/vida.mjs";
-import { esc, diaCurto, nomeDia, opcoes, campo, seletorDias, seletorCor, attr, ouNada, numeros } from "./ui.js";
+import { esc, diaCurto, nomeDia, opcoes, campo, seletorDias, seletorCor, attr, ouNada, numeros, ico } from "./ui.js";
 import { corPeloTitulo } from "/nucleo/vida.mjs";
+import { interpretar } from "/nucleo/linguagem.mjs";
+import { categoriaSugerida } from "/nucleo/financas.mjs";
 
+// A linha de tarefa da RING: círculo, título e, embaixo, prioridade, dia (vermelho se atrasou), hora e etiquetas.
 export function linhaTarefa(t, dia = hojeDe()) {
   const feita = tarefaFeitaEm(t, dia);
-  const quando = t.recorrencia ? descreverRecorrencia(t.recorrencia) : t.data ? (t.data === hojeDe() ? "hoje" : diaCurto(t.data)) : "";
+  const hoje = hojeDe();
+  const quando = t.recorrencia
+    ? `${ico("repeat", 12)} ${descreverRecorrencia(t.recorrencia)}`
+    : t.data
+      ? t.data === hoje
+        ? "Hoje"
+        : nomeDia(t.data, { weekday: "short", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase()).replace(".,", ",")
+      : "";
   return `
     <li class="tarefa ${feita ? "feita" : ""} ${t.andamento ? "andamento" : ""}" data-prioridade="${t.prioridade ?? ""}">
       <button type="button" class="marcador" data-acao="tarefa-alternar" data-id="${t.id}" data-dia="${dia}" aria-pressed="${feita}" aria-label="${feita ? "Desmarcar" : "Concluir"} ${esc(t.titulo)}"></button>
-      <button type="button" class="tarefa-texto" data-acao="tarefa-editar" data-id="${t.id}">
+      <button type="button" class="texto-linha" data-acao="tarefa-editar" data-id="${t.id}">
         <span class="titulo">${esc(t.titulo)}</span>
-        <span class="meta">
-          ${t.hora ? `<span>${t.hora}</span>` : ""}
-          ${quando ? `<span class="${atrasada(t, hojeDe()) ? "atrasada" : ""}">${quando}</span>` : ""}
-          ${t.etiquetas.map((e) => `<span class="etiqueta">${esc(e)}</span>`).join("")}
-          ${t.nota ? `<span aria-label="tem nota">✎</span>` : ""}
-        </span>
+        ${t.prioridade === "alta" || quando || t.etiquetas.length || t.nota ? `<span class="meta">
+          ${t.prioridade === "alta" ? `<span class="alta">${ico("flag", 12)} Alta</span>` : ""}
+          ${quando ? `<span class="${atrasada(t, hoje) ? "atrasada" : ""}" style="display:inline-flex;gap:3px;align-items:center">${quando}</span>` : ""}
+          ${t.etiquetas.map((e) => `<span>#${esc(e)}</span>`).join("")}
+          ${t.nota ? ico("file-text", 12) : ""}
+        </span>` : ""}
       </button>
+      ${t.hora ? `<span class="hora-tarefa">${t.hora}</span>` : ""}
     </li>`;
 }
 
@@ -77,7 +88,7 @@ export function cartaoHabito(h, dia = hojeDe()) {
         <span class="seq">${seq > 1 ? `${seq} dias seguidos` : seq ? "1 dia" : "comece hoje"}</span>
         <span class="pontos" aria-label="últimos 7 dias">${pontos}</span>
       </button>
-      <button type="button" class="habito-editar" data-acao="habito-editar" data-id="${h.id}" aria-label="Editar ${esc(h.titulo)}">⋯</button>
+      <button type="button" class="habito-editar" data-acao="habito-editar" data-id="${h.id}" aria-label="Editar ${esc(h.titulo)}">${ico("ellipsis", 16)}</button>
     </li>`;
 }
 
@@ -97,6 +108,22 @@ export const formHabito = (h = {}) => `
     </div>
   </form>`;
 
+const LETRAS = ["D", "S", "T", "Q", "Q", "S", "S"];
+/** Lista de hábitos do Bem-estar no computador: caixa, emoji e nome, os dias em que vale e a sequência. */
+export const checklistHabitos = (habitos, dia = hojeDe()) => `<ul class="checklist">${habitos
+  .map((h) => {
+    const feito = h.feitosEm.includes(dia);
+    const vale = valeNoDia(h, dia);
+    const seq = sequencia(h, dia);
+    return `<li class="${feito ? "feito" : ""} ${vale ? "" : "folga-dia"}" data-cor="${h.cor}">
+      <button type="button" class="caixa" data-acao="habito-marcar" data-id="${h.id}" data-dia="${dia}" aria-pressed="${feito}" aria-label="${esc(h.titulo)}">${ico("check", 13)}</button>
+      <button type="button" class="nome-habito" data-acao="habito-editar" data-id="${h.id}">${esc(h.icone ?? "")} ${esc(h.titulo)}</button>
+      ${seq > 1 ? `<span class="seq-mini">${ico("flame", 12)}${seq}</span>` : ""}
+      ${h.dias.length ? `<span class="dias-letras">${h.dias.map((d) => LETRAS[d]).join("")}</span>` : ""}
+    </li>`;
+  })
+  .join("")}</ul>`;
+
 export const listaHabitos = (habitos, dia) => `<ul class="habitos">${habitos.map((h) => cartaoHabito(h, dia)).join("")}</ul>`;
 
 export function agua(ctx, dia = hojeDe()) {
@@ -105,9 +132,9 @@ export function agua(ctx, dia = hojeDe()) {
   const meta = ctx.estado.config.metaAgua ?? 8;
   return `<div class="agua" aria-label="Água: ${copos} de ${meta} copos">
     <div class="copos">${Array.from({ length: Math.max(meta, copos) }, (_, i) => `<i class="${i < copos ? "cheio" : ""}"></i>`).join("")}</div>
-    <span><b>${copos}</b>/${meta} copos</span>
-    <button type="button" class="botao secundario mini" data-acao="agua" data-delta="-1" data-dia="${dia}" aria-label="Tirar um copo">−</button>
-    <button type="button" class="botao mini" data-acao="agua" data-delta="1" data-dia="${dia}" aria-label="Mais um copo">+</button>
+    <span><b>${copos}</b> de ${meta} copos</span>
+    <button type="button" class="redondo mini" data-acao="agua" data-delta="-1" data-dia="${dia}" aria-label="Tirar um copo">${ico("minus", 14)}</button>
+    <button type="button" class="redondo mini" data-acao="agua" data-delta="1" data-dia="${dia}" aria-label="Mais um copo">${ico("plus", 14)}</button>
   </div>`;
 }
 
@@ -174,4 +201,75 @@ export const forms = {
     return f.id ? ctx.mudar("habitos", f.id, dados) : ctx.criar("habitos", { ...dados, icone: dados.icone ?? undefined, feitosEm: [] });
   },
   tarefa: (ctx, f) => (f.id ? ctx.mudar("tarefas", f.id, dadosTarefa(f)) : ctx.criar("tarefas", { ...dadosTarefa(f), feita: false })),
+};
+
+// ---------- captura em linguagem natural (a da RING) ----------
+// "ligar pro banco 15h", "dentista sexta 14:30", "gastei 30 no mercado", "nota: ideia", "treinei 40 min".
+
+const NOMES_TIPO = { tarefa: "Tarefa", evento: "Compromisso", lembrete: "Lembrete", gasto: "Gasto", receita: "Entrada", nota: "Nota", link: "Link salvo", treino: "Treino" };
+
+function descreverCaptura(c) {
+  if (!c.titulo && !c.valor) return "";
+  const partes = [`<b>${NOMES_TIPO[c.tipo]}</b>`, esc(c.titulo)];
+  if (c.data) partes.push(c.data === hojeDe() ? "hoje" : nomeDia(c.data, { weekday: "short", day: "numeric", month: "short" }));
+  if (c.hora) partes.push(c.hora);
+  if (c.recorrencia) partes.push(descreverRecorrencia({ dias: [], ...c.recorrencia }));
+  if (c.valor) partes.push(`R$ ${String(c.valor).replace(".", ",")}`);
+  if (c.treino) partes.push(`${c.treino.minutos} min`);
+  if (c.prioridade) partes.push("alta");
+  return partes.join(" · ") + c.etiquetas.map((e) => ` <span class="etiqueta">#${esc(e)}</span>`).join("");
+}
+
+export const campoCaptura = (placeholder = 'Capture qualquer coisa: "ligar pro banco 15h", "gastei 30 no mercado", "nota: ..."') => `
+  <form data-form="captura" class="captura">
+    <input name="texto" data-captura required autocomplete="off" placeholder='${esc(placeholder)}' aria-label="Capturar">
+    <div class="previa-captura" aria-live="polite"></div>
+  </form>`;
+
+document.addEventListener("input", (ev) => {
+  const campo = ev.target.closest("[data-captura]");
+  if (!campo) return;
+  const previa = campo.form.querySelector(".previa-captura");
+  previa.innerHTML = campo.value.trim() ? descreverCaptura(interpretar(campo.value)) : "";
+});
+
+const recDoNucleo = (r) => (r ? { tipo: r.tipo, dias: r.dias ?? [], ...(r.tipo === "mensal" ? { dia: r.dia } : {}) } : null);
+
+/** Grava o que a captura entendeu na coleção certa e devolve o recado para mostrar. */
+export async function capturar(ctx, texto) {
+  const c = interpretar(texto);
+  const dia = hojeDe();
+  if (c.tipo === "nota" || c.tipo === "link") {
+    const nome = (c.titulo || "Nota").replace(/[\\/:*?"<>|#^[\]]/g, " ").trim().slice(0, 80);
+    await ctx.pedir("/api/kb/salvar", { caminho: `Notas rápidas/${dia} ${nome}.md`, texto: `# ${c.titulo}\n\n${c.url ? `${c.url}\n` : ""}`, nova: false });
+    await ctx.carregarKb(true).catch(() => {});
+    return ctx.avisar(c.tipo === "link" ? "Link salvo em Notas rápidas." : "Nota salva em Notas rápidas.");
+  }
+  if (c.tipo === "gasto" || c.tipo === "receita") {
+    if (!c.valor) throw new Error("Faltou o valor. Ex.: gastei 30 no mercado");
+    const descricao = c.titulo || (c.tipo === "gasto" ? "Gasto" : "Entrada");
+    return ctx.criar("lancamentos", { descricao, valor: Math.round(c.valor * 100), tipo: c.tipo === "gasto" ? "saida" : "entrada", data: c.data ?? dia, categoria: categoriaSugerida(descricao) });
+  }
+  if (c.tipo === "treino") {
+    return ctx.criar("treinos", { data: c.data ?? dia, tipo: c.treino.tipo, titulo: c.titulo || undefined, minutos: c.treino.minutos, exercicios: [] });
+  }
+  if (c.tipo === "evento") {
+    return ctx.criar("eventos", { titulo: c.titulo, data: c.data ?? dia, hora: c.hora, recorrencia: recDoNucleo(c.recorrencia), excecoes: [] });
+  }
+  // Tarefa e lembrete: o lembrete é uma tarefa com hora (toca no aparelho aberto).
+  return ctx.criar("tarefas", {
+    titulo: c.titulo || texto,
+    data: c.data ?? (c.recorrencia ? dia : undefined),
+    hora: c.hora,
+    prioridade: c.prioridade,
+    etiquetas: [...c.etiquetas, ...(c.tipo === "lembrete" ? ["lembrete"] : [])],
+    recorrencia: recDoNucleo(c.recorrencia),
+    feita: false,
+  });
+}
+
+forms.captura = (ctx, f, form) => {
+  const ok = capturar(ctx, f.texto);
+  form.querySelector(".previa-captura").innerHTML = "";
+  return ok;
 };

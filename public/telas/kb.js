@@ -1,7 +1,7 @@
 // KnowledgeBase: árvore de pastas, leitura, editor com prévia, backlinks, tags e grafo.
 // Rotas: #kb (início), #kb/<caminho> (ler), #kb/<caminho>/editar, #kb/tag/<tag>, #kb/novo/<título>, #kb/grafo.
 import { paraHtml, tituloDoCaminho, pastaDoCaminho, alternarCaixa, resolverLink, MODELOS } from "/nucleo/markdown.mjs";
-import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes } from "../ui.js";
+import { esc, cabeca, secao, vazio, campo, opcoes, ico } from "../ui.js";
 
 const nota = { caminho: null, texto: "", carregando: false, editada: 0 };
 
@@ -26,8 +26,8 @@ function arvore(kb, atual) {
   for (const n of kb.notas) (pastaDoCaminho(n.caminho) ? pegar(pastaDoCaminho(n.caminho)) : raiz).notas.push(n);
   const aberta = (caminho) => atual?.startsWith(caminho + "/");
   const desenhar = (no, base) => `<ul>
-    ${[...no.pastas].map(([nome, filho]) => `<li><details ${aberta(base + nome) || base === "" && no.pastas.size < 6 ? "open" : ""}><summary>${esc(nome)} <small>${contar(filho)}</small></summary>${desenhar(filho, `${base}${nome}/`)}</details></li>`).join("")}
-    ${no.notas.map((n) => `<li><a href="#kb/${encodeURIComponent(n.caminho)}" ${n.caminho === atual ? 'aria-current="page"' : ""}>${esc(n.titulo)}</a></li>`).join("")}
+    ${[...no.pastas].map(([nome, filho]) => `<li><details ${aberta(base + nome) || base === "" && no.pastas.size < 6 ? "open" : ""}><summary>${ico("chevron-down", 14)}${esc(nome)} <small>${contar(filho)}</small></summary>${desenhar(filho, `${base}${nome}/`)}</details></li>`).join("")}
+    ${no.notas.map((n) => `<li><a href="#kb/${encodeURIComponent(n.caminho)}" ${n.caminho === atual ? 'aria-current="page"' : ""}>${ico("file-text", 14)}${esc(n.titulo)}</a></li>`).join("")}
   </ul>`;
   return `<nav class="kb-arvore" aria-label="Notas">${desenhar(raiz, "")}</nav>`;
 }
@@ -43,34 +43,50 @@ function formNova(ctx, titulo = "", pasta = "") {
   </form>`;
 }
 
+// O painel da esquerda, como na RING: busca, criar nota ou pasta e a árvore.
+function moldura(ctx, atual, conteudo) {
+  return `${cabeca("KnowledgeBase")}
+    <div class="grade lateral">
+      <aside class="cartao">
+        <form data-form="buscar" class="captura"><input type="search" name="q" placeholder="Buscar nas notas" aria-label="Buscar nas notas" value="${esc(ctx.cache.kbBusca?.q ?? "")}" style="min-height:40px;font-size:14px"></form>
+        <div class="acoes-form" style="margin-top:10px">
+          <button type="button" class="botao secundario mini" data-acao="nota-nova">${ico("file-plus", 14)}Nota</button>
+          <button type="button" class="botao secundario mini" data-acao="pasta-nova">${ico("folder-plus", 14)}Pasta</button>
+          <a class="botao secundario mini" href="#kb/grafo">${ico("network", 14)}Rede</a>
+        </div>
+        ${arvore(ctx.kb, atual)}
+      </aside>
+      <div class="coluna-pilha">${conteudo}</div>
+    </div>`;
+}
+
 function inicio(ctx) {
   const kb = ctx.kb;
   const recentes = [...kb.notas].sort((a, b) => b.editada - a.editada).slice(0, 12);
   const tags = new Map();
   for (const n of kb.notas) for (const t of n.tags) tags.set(t, (tags.get(t) ?? 0) + 1);
-  return `
-    ${cabeca("KnowledgeBase", `${kb.notas.length} notas em Markdown, no seu computador`, `${botao("Nova nota", "nota-nova")}${botaoSec("Grafo", "ir", { "data-para": "#kb/grafo" })}`)}
-    <div class="kb-layout">
-      ${arvore(kb, null)}
-      <div>
-        <form data-form="buscar" class="adicionar"><input type="search" name="q" placeholder="Buscar no texto de todas as notas" aria-label="Buscar nas notas" value="${esc(ctx.cache.kbBusca?.q ?? "")}"><button class="botao secundario">Buscar</button></form>
-        ${ctx.cache.kbBusca ? secao(`Resultados para “${esc(ctx.cache.kbBusca.q)}”`, ctx.cache.kbBusca.achados.length ? `<ul class="lista resultados">${ctx.cache.kbBusca.achados.map((a) => `<li><a href="#kb/${encodeURIComponent(a.caminho)}"><b>${esc(a.titulo)}</b><small>${esc(a.trecho)}</small></a></li>`).join("")}</ul>` : vazio("Nada encontrado.")) : ""}
-        ${secao("Modelos para quem programa", `<div class="modelos">${MODELOS.filter((m) => m.id !== "branco").map((m) => `<button type="button" class="modelo" data-acao="nota-nova" data-modelo="${m.id}">${esc(m.nome)}</button>`).join("")}</div>`)}
-        ${secao("Editadas por último", recentes.length ? `<ul class="lista">${recentes.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a><span class="data">${esc(pastaDoCaminho(n.caminho))}</span></li>`).join("")}</ul>` : vazio("Nenhuma nota."))}
-        ${tags.size ? secao("Tags", `<div class="tags">${[...tags].sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#kb/tag/${encodeURIComponent(t)}" class="tag">#${esc(t)} <small>${n}</small></a>`).join("")}</div>`) : ""}
-      </div>
-    </div>`;
+  const { svg, N, arestas } = rede(ctx);
+  return moldura(
+    ctx,
+    null,
+    `${ctx.cache.kbBusca ? secao(`Resultados para “${esc(ctx.cache.kbBusca.q)}”`, ctx.cache.kbBusca.achados.length ? `<ul class="lista resultados">${ctx.cache.kbBusca.achados.map((a) => `<li><a href="#kb/${encodeURIComponent(a.caminho)}"><b>${esc(a.titulo)}</b><small>${esc(a.trecho)}</small></a></li>`).join("")}</ul>` : vazio("Nada encontrado.")) : ""}
+    <section class="cartao"><div class="cartao-titulo"><span>Sua rede <span class="conta">${N} notas · ${arestas} ligações</span></span><a class="botao secundario mini" href="#kb/grafo">${ico("arrow-up-right", 14)}Abrir</a></div>${svg}</section>
+    ${secao("Modelos para quem programa", `<div class="modelos">${MODELOS.filter((m) => m.id !== "branco").map((m) => `<button type="button" class="modelo" data-acao="nota-nova" data-modelo="${m.id}">${ico("file-plus", 14)}${esc(m.nome)}</button>`).join("")}</div>`)}
+    <div class="colunas" style="margin-top:0">
+      ${secao("Editadas por último", recentes.length ? `<ul class="lista">${recentes.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a><span class="data">${esc(pastaDoCaminho(n.caminho))}</span></li>`).join("")}</ul>` : vazio("Nenhuma nota."))}
+      ${secao("Tags", tags.size ? `<div class="tags">${[...tags].sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#kb/tag/${encodeURIComponent(t)}" class="tag">#${esc(t)} <small>${n}</small></a>`).join("")}</div>` : vazio("Escreva #assunto numa nota."))}
+    </div>`,
+  );
 }
 
 function porTag(ctx, tag) {
   const notas = ctx.kb.notas.filter((n) => n.tags.includes(tag));
-  return `<a href="#kb" class="voltar">‹ KnowledgeBase</a>${cabeca(`#${esc(tag)}`, `${notas.length} notas`)}
-    <ul class="lista">${notas.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a><span class="data">${esc(pastaDoCaminho(n.caminho))}</span></li>`).join("")}</ul>`;
+  return moldura(ctx, null, secao(`#${esc(tag)} <span class="conta">${notas.length} notas</span>`, `<ul class="lista">${notas.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a><span class="data">${esc(pastaDoCaminho(n.caminho))}</span></li>`).join("")}</ul>`));
 }
 
 function ler(ctx, caminho, editando) {
   const info = ctx.kb.notas.find((n) => n.caminho === caminho);
-  if (!info) return `<a href="#kb" class="voltar">‹ KnowledgeBase</a>${vazio("Esta nota não existe mais.")}`;
+  if (!info) return moldura(ctx, null, `<section class="cartao">${vazio("Esta nota não existe mais.")}</section>`);
   abrirNota(ctx, caminho, info.editada, editando);
   const caminhos = ctx.kb.notas.map((n) => n.caminho);
   const titulo = tituloDoCaminho(caminho);
@@ -87,23 +103,25 @@ function ler(ctx, caminho, editando) {
             <div class="editor-lados"><textarea name="texto" spellcheck="true" aria-label="Texto da nota" data-acao-tecla="editor">${esc(nota.texto)}</textarea>
             <div class="nota-html previa" aria-label="Prévia">${paraHtml(nota.texto, caminhos)}</div></div></form>`
         : `<article class="nota-html">${paraHtml(nota.texto, caminhos)}</article>`;
-  return `
-    <a href="#kb" class="voltar">‹ KnowledgeBase</a>
-    <div class="kb-layout">
-      ${arvore(ctx.kb, caminho)}
-      <div>
-        ${cabeca(esc(titulo), esc(pastaDoCaminho(caminho) || "raiz"), editando ? "" : `<a class="botao" href="#kb/${encodeURIComponent(caminho)}/editar">Editar</a>${botaoSec("Renomear ou mover", "nota-mover", { "data-caminho": caminho })}${botaoSec("Apagar", "nota-apagar", { "data-caminho": caminho, "data-confirmar": "Mandar para a lixeira?" })}`)}
-        ${corpo}
-        ${!editando && (voltam.length || vao.length) ? `<div class="colunas">
-          ${secao("Notas que citam esta", voltam.length ? `<ul class="lista">${voltam.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a></li>`).join("")}</ul>` : vazio("Nenhuma ainda."))}
-          ${secao("Esta nota cita", vao.length ? `<ul class="lista">${[...new Set(vao)].map((c) => `<li><a class="titulo" href="#kb/${encodeURIComponent(c)}">${esc(tituloDoCaminho(c))}</a></li>`).join("")}</ul>` : vazio("Nenhuma."))}
-        </div>` : ""}
+  return moldura(
+    ctx,
+    caminho,
+    `<section class="cartao">
+      <div class="cartao-titulo"><span class="rotulo">${esc(pastaDoCaminho(caminho) || "raiz")}</span>
+        ${editando ? "" : `<div class="direita"><a class="botao mini" href="#kb/${encodeURIComponent(caminho)}/editar">${ico("pencil", 14)}Editar</a>
+        <button type="button" class="redondo mini" data-acao="nota-mover" data-caminho="${esc(caminho)}" aria-label="Renomear ou mover">${ico("folder", 14)}</button>
+        <button type="button" class="redondo mini" data-acao="nota-apagar" data-caminho="${esc(caminho)}" data-confirmar="?" aria-label="Mandar para a lixeira">${ico("trash-2", 14)}</button></div>`}
       </div>
-    </div>`;
+      ${corpo}
+    </section>
+    ${!editando && (voltam.length || vao.length) ? `<div class="colunas" style="margin-top:0">
+      ${secao("Notas que citam esta", voltam.length ? `<ul class="lista">${voltam.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a></li>`).join("")}</ul>` : vazio("Nenhuma ainda."))}
+      ${secao("Esta nota cita", vao.length ? `<ul class="lista">${[...new Set(vao)].map((c) => `<li><a class="titulo" href="#kb/${encodeURIComponent(c)}">${esc(tituloDoCaminho(c))}</a></li>`).join("")}</ul>` : vazio("Nenhuma."))}
+    </div>` : ""}`,
+  );
 }
 
-// Grafo: força simples (repulsão entre todos, mola nos links), calculado uma vez e desenhado em SVG.
-function grafo(ctx) {
+function rede(ctx) {
   const notas = ctx.kb.notas;
   const caminhos = notas.map((n) => n.caminho);
   const indice = new Map(caminhos.map((c, i) => [c, i]));
@@ -141,11 +159,18 @@ function grafo(ctx) {
   const xs = pos.map((p) => p.x);
   const ys = pos.map((p) => p.y);
   const [x0, x1, y0, y1] = [Math.min(...xs, 0) - 90, Math.max(...xs, 0) + 90, Math.min(...ys, 0) - 30, Math.max(...ys, 0) + 30];
-  return `<a href="#kb" class="voltar">‹ KnowledgeBase</a>${cabeca("Grafo", `${N} notas, ${arestas.length} ligações`)}
-    ${N ? `<svg class="grafo" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" role="img" aria-label="Grafo das notas">
+  const svg = N
+    ? `<svg class="grafo" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" role="img" aria-label="Grafo das notas">
       ${arestas.map(([a, b]) => `<line x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}"/>`).join("")}
       ${notas.map((n, i) => `<a href="#kb/${encodeURIComponent(n.caminho)}"><circle cx="${pos[i].x}" cy="${pos[i].y}" r="${4 + Math.min(10, grau[i] * 1.5)}"/><text x="${pos[i].x}" y="${pos[i].y - 9 - Math.min(10, grau[i] * 1.5)}">${esc(n.titulo.slice(0, 28))}</text></a>`).join("")}
-    </svg>` : vazio("Sem notas ainda.")}`;
+    </svg>`
+    : vazio("Sem notas ainda.");
+  return { svg, N, arestas: arestas.length };
+}
+
+function grafo(ctx) {
+  const { svg, N, arestas } = rede(ctx);
+  return moldura(ctx, null, `<section class="cartao"><div class="cartao-titulo"><span>Sua rede <span class="conta">${N} notas · ${arestas} ligações</span></span></div>${svg}<p class="sobre">Toque numa bolinha para abrir a nota. Quanto mais ligações, maior a bolinha.</p></section>`);
 }
 
 export const tela = {
@@ -199,6 +224,11 @@ export const tela = {
       const pasta = el.form.querySelector('[name="pasta"]');
       if (!pasta.value || MODELOS.some((m) => m.pasta === pasta.value)) pasta.value = MODELOS.find((m) => m.id === el.value)?.pasta ?? "";
     },
+    "pasta-nova": (ctx) =>
+      ctx.folha(
+        "Nova pasta",
+        `<form data-form="pasta" class="pilha">${campo("Nome da pasta", `<input name="caminho" required maxlength="200" placeholder="Estudos/Algoritmos">`, "Use / para criar dentro de outra pasta.")}<div class="acoes-form"><button class="botao">Criar</button></div></form>`,
+      ),
     "nota-mover": (ctx, d) =>
       ctx.folha(
         "Renomear ou mover",
@@ -229,6 +259,11 @@ export const tela = {
       ctx.navegar(`#kb/${encodeURIComponent(f.caminho)}`);
       return false;
     },
+    pasta: async (ctx, f) => {
+      await ctx.pedir("/api/kb/pasta", { caminho: f.caminho.trim() });
+      await ctx.carregarKb(true);
+      ctx.redesenhar();
+    },
     mover: async (ctx, f) => {
       const para = /\.md$/i.test(f.para) ? f.para : `${f.para}.md`;
       const r = await ctx.pedir("/api/kb/mover", { de: f.de, para });
@@ -239,7 +274,8 @@ export const tela = {
     },
     buscar: async (ctx, f) => {
       ctx.cache.kbBusca = f.q.trim() ? { q: f.q.trim(), achados: await ctx.pedir(`/api/kb/busca?q=${encodeURIComponent(f.q.trim())}`) } : null;
-      ctx.redesenhar();
+      if (ctx.rota[1]) ctx.navegar("#kb");
+      else ctx.redesenhar();
       return false;
     },
   },

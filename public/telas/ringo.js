@@ -6,7 +6,8 @@ import { resumoDoMes, dinheiro } from "/nucleo/financas.mjs";
 import { proximasProvas, cartoesParaHoje } from "/nucleo/estudos.mjs";
 import { progresso } from "/nucleo/metas.mjs";
 import { paraHtml } from "/nucleo/markdown.mjs";
-import { esc, cabeca, vazio, botaoSec } from "../ui.js";
+import { esc, cabeca, vazio, botaoSec, ico } from "../ui.js";
+import { ringo } from "../marca.js";
 
 const CHAVE = "hub:ringo";
 const PODE_CRIAR = ["tarefas", "eventos", "lembretes", "lancamentos", "habitos", "cartoes", "marcos", "metas"];
@@ -98,28 +99,28 @@ export const tela = {
       return vazio("Carregando…");
     }
     if (!configIa.ligada)
-      return `${cabeca("Ringo", "IA opcional")}
-        <div class="explica"><p>O hub funciona inteiro sem IA. Se quiser um assistente que conhece seu dia e suas notas, ligue em <a href="#ajustes">Ajustes</a>.</p>
-        <p>O jeito mais simples e grátis é o <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a>: instale no computador do hub, rode <code>ollama pull llama3.2</code> e pronto. Nada sai da sua casa.</p></div>`;
+      return `${cabeca("Ringo")}
+        <section class="cartao ringo-vazio">${ringo("dormindo", 110)}<h2>O Ringo está dormindo</h2><p>O hub funciona inteiro sem IA. Se quiser um assistente que conhece seu dia e suas notas, ligue em <a href="#ajustes">Ajustes</a>.</p>
+        <p>O jeito mais simples e grátis é o <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a>: instale no computador do hub, rode <code>ollama pull llama3.2</code> e pronto. Nada sai da sua casa.</p><a href="#ajustes" class="botao">${ico("settings", 15)}Ligar nos Ajustes</a></section>`;
     const usarNotas = ctx.cache.ringoNotas ?? true;
     return `
-      ${cabeca("Ringo", `${esc(configIa.modelo)}`, mensagens.length ? botaoSec("Nova conversa", "limpar", { "data-confirmar": "Apagar a conversa?" }) : "")}
+      ${cabeca("Ringo", `${esc(configIa.modelo)}`, mensagens.length ? botaoSec(`${ico("rotate-ccw", 14)}Nova conversa`, "limpar", { "data-confirmar": "Apagar a conversa?" }) : "")}
       <div class="conversa" aria-live="polite">
-        ${mensagens.length ? "" : `<div class="sugestoes">${["Como está meu dia?", "Crie uma tarefa para revisar React amanhã às 19h", "Faça 3 cartões sobre closures em JavaScript", "O que eu anotei sobre Docker?"].map((s) => `<button type="button" data-acao="sugestao" data-texto="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
+        ${mensagens.length ? "" : `<div class="ringo-vazio">${ringo("feliz", 104)}<h2>Oi! Sou o Ringo.</h2><p class="sobre">Conheço seu dia e, se você deixar, suas notas. Peço sua confirmação antes de criar qualquer coisa.</p></div><div class="sugestoes">${["Como está meu dia?", "Crie uma tarefa para revisar React amanhã às 19h", "Faça 3 cartões sobre closures em JavaScript", "O que eu anotei sobre Docker?"].map((s) => `<button type="button" data-acao="sugestao" data-texto="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
         ${mensagens
           .map((m, i) => {
             if (m.papel === "eu") return `<div class="msg eu">${esc(m.texto)}</div>`;
             const { limpo, acoes } = partes(m.texto);
-            return `<div class="msg ia"><div class="nota-html">${paraHtml(limpo)}</div>
+            return `<div class="msg ia">${ringo("calmo", 34)}<div><div class="nota-html">${paraHtml(limpo)}</div>
               ${acoes.map((a, j) => `<div class="proposta"><span>${esc(descrever(a))}</span>${m.feitas?.includes(j) ? "<b>feito</b>" : `<button type="button" class="botao mini" data-acao="fazer" data-i="${i}" data-j="${j}">Fazer</button>`}</div>`).join("")}
-              ${m.fontes?.length ? `<p class="fontes">Notas usadas: ${m.fontes.map((c) => `<a href="#kb/${encodeURIComponent(c)}">${esc(c.split("/").pop().replace(/\.md$/, ""))}</a>`).join(", ")}</p>` : ""}</div>`;
+              ${m.fontes?.length ? `<p class="fontes">Notas usadas: ${m.fontes.map((c) => `<a href="#kb/${encodeURIComponent(c)}">${esc(c.split("/").pop().replace(/\.md$/, ""))}</a>`).join(", ")}</p>` : ""}</div></div>`;
           })
           .join("")}
-        ${pensando ? `<div class="msg ia pensando">Pensando…</div>` : ""}
+        ${pensando ? `<div class="msg ia pensando">${ringo("pensando", 34)}<div>Pensando…</div></div>` : ""}
       </div>
       <form data-form="perguntar" class="perguntar">
         <textarea name="texto" rows="2" required placeholder="Pergunte ou peça algo" aria-label="Mensagem"></textarea>
-        <div class="acoes-form"><label class="campo-inline"><input type="checkbox" data-acao="usar-notas" ${usarNotas ? "checked" : ""}> Consultar minhas notas</label><button class="botao" ${pensando ? "disabled" : ""}>Enviar</button></div>
+        <div class="acoes-form"><label class="campo-inline"><input type="checkbox" data-acao="usar-notas" ${usarNotas ? "checked" : ""}> Consultar minhas notas</label><button class="botao" ${pensando ? "disabled" : ""}>${ico("send", 15)}Enviar</button></div>
       </form>`;
   },
   montar(ctx, el) {

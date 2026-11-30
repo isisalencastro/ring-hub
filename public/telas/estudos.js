@@ -1,6 +1,8 @@
 import { CORES } from "/nucleo/esquemas.mjs";
 import { COLUNAS, RESPOSTAS, cartoesParaHoje, formatarMinutos, minutosPorMateria, proximasProvas, responder, revisaoNova, pastaDaMateria } from "/nucleo/estudos.mjs";
-import { esc, cabeca, secao, vazio, botao, botaoSec, campo, seletorCor, diaCurto, barra, opcoes } from "../ui.js";
+import { esc, cabeca, secao, vazio, botao, botaoSec, campo, seletorCor, diaCurto, barra, opcoes, ico } from "../ui.js";
+import { somarDias } from "/nucleo/datas.mjs";
+import { ringo } from "../marca.js";
 
 const formMateria = (m = {}) => `
   <form data-form="materia" class="pilha">
@@ -22,35 +24,49 @@ const formCartao = (materias, c = {}, materia) => `
     ${c.id ? `<button type="button" class="botao perigo" data-acao="cartao-apagar" data-id="${c.id}" data-confirmar="Apagar?">Apagar</button>` : ""}</div>
   </form>`;
 
+// Dias seguidos com estudo registrado até hoje (hoje ainda em aberto não quebra).
+function diasSeguidos(sessoes, dia) {
+  const dias = new Set(sessoes.map((s) => s.data));
+  let n = 0;
+  for (let d = dia, i = 0; i < 3660; i++, d = somarDias(d, -1)) {
+    if (dias.has(d)) n++;
+    else if (d !== dia) break;
+  }
+  return n;
+}
+
+// O painel da esquerda, como na RING: dias seguidos, minutos da semana, revisar e as matérias.
+function painel(ctx, atual) {
+  const e = ctx.estado;
+  const dia = ctx.hoje();
+  const minutos = minutosPorMateria(e.sessoes, dia, 7);
+  const total = [...minutos.values()].reduce((a, b) => a + b, 0);
+  const pendentes = cartoesParaHoje(e.cartoes, dia);
+  const materias = e.materias.filter((m) => !m.arquivada || m.id === atual);
+  return `<aside class="coluna-pilha">
+    <div class="mini-blocos">
+      <div><b>${ico("flame", 15)} ${diasSeguidos(e.sessoes, dia)}</b><small>dias seguidos</small></div>
+      <div><b>${formatarMinutos(total)}</b><small>nesta semana</small></div>
+    </div>
+    ${pendentes.length ? `<a href="#estudos/revisar" class="botao cheio">${ico("layers", 15)}Revisar ${pendentes.length} ${pendentes.length === 1 ? "cartão" : "cartões"}</a>` : `<span class="botao secundario cheio" aria-disabled="true">${ico("layers", 15)}Nada para revisar hoje</span>`}
+    <ul class="lista-materias">
+      ${materias.map((m) => `<li data-cor="${m.cor}"><a href="#estudos/materia/${m.id}" ${m.id === atual ? 'aria-current="page"' : ""}><span class="bolinha"></span>${esc(m.titulo)}<small>${formatarMinutos(minutos.get(m.id) ?? 0)}</small></a></li>`).join("")}
+    </ul>
+    <button type="button" class="link" data-acao="materia-nova" style="justify-self:start;display:inline-flex;gap:4px;align-items:center">${ico("plus", 14)}Nova matéria</button>
+  </aside>`;
+}
+
 function visaoGeral(ctx) {
   const e = ctx.estado;
   const dia = ctx.hoje();
-  const materias = e.materias.filter((m) => !m.arquivada);
   const minutos = minutosPorMateria(e.sessoes, dia, 7);
-  const total = [...minutos.values()].reduce((a, b) => a + b, 0);
   const maior = Math.max(1, ...minutos.values());
-  const pendentes = cartoesParaHoje(e.cartoes, dia);
   const provas = proximasProvas(e.materias, dia).slice(0, 6);
+  if (!e.materias.length)
+    return `<section class="cartao parabens">${ico("graduation-cap", 32)}<h2>Comece pela primeira matéria</h2><p class="sobre">Uma para cada assunto: faculdade, curso, linguagem nova. Cada matéria tem provas, links, quadro de tópicos, cartões e páginas na KnowledgeBase.</p>${botao(`${ico("plus", 15)}Nova matéria`, "materia-nova")}</section>`;
   return `
-    ${cabeca("Estudos", `${formatarMinutos(total)} nos últimos 7 dias`, `${pendentes.length ? botao(`Revisar ${pendentes.length}`, "ir", { "data-para": "#estudos/revisar" }) : ""}${botaoSec("Nova matéria", "materia-nova")}`)}
-    ${
-      materias.length
-        ? `<ul class="materias">${materias
-            .map((m) => {
-              const p = provas.find((x) => x.materia.id === m.id);
-              const n = pendentes.filter((c) => c.materia === m.id).length;
-              return `<li data-cor="${m.cor}"><a href="#estudos/materia/${m.id}">
-                <b>${esc(m.titulo)}</b>
-                <span>${formatarMinutos(minutos.get(m.id) ?? 0)} esta semana</span>
-                ${n ? `<span class="etiqueta">${n} para revisar</span>` : ""}
-                ${p ? `<span class="prova">${esc(p.titulo)} ${p.faltam === 0 ? "hoje" : `em ${p.faltam} d`}</span>` : ""}
-              </a></li>`;
-            })
-            .join("")}</ul>`
-        : vazio("Crie uma matéria para cada assunto que você estuda: faculdade, curso, linguagem nova.")
-    }
-    <div class="colunas">
-      ${secao("Próximas provas", provas.length ? `<ul class="lista">${provas.map((p) => `<li><span class="titulo">${esc(p.titulo)} <small>${esc(p.materia.titulo)}</small></span><span class="data">${diaCurto(p.data)} · ${p.faltam === 0 ? "hoje" : `${p.faltam} d`}</span></li>`).join("")}</ul>` : vazio("Nenhuma prova marcada."))}
+    <div class="coluna-pilha">
+      ${secao("Próximas provas", provas.length ? `<ul class="lista">${provas.map((p) => `<li data-cor="${p.materia.cor}"><span class="bolinha"></span><span class="titulo">${esc(p.titulo)} <small>${esc(p.materia.titulo)}</small></span><span class="data">${diaCurto(p.data)} · ${p.faltam === 0 ? "hoje" : `em ${p.faltam} d`}</span></li>`).join("")}</ul>` : vazio("Nenhuma prova marcada."))}
       ${secao(
         "Tempo por matéria (7 dias)",
         minutos.size
@@ -83,25 +99,27 @@ function materia(ctx, id, aba = "visao") {
   let corpo = "";
   if (aba === "visao") {
     corpo = `
-      <div class="resumo">
-        <div class="numero"><b>${formatarMinutos(semana)}</b><span>esta semana</span></div>
-        <div class="numero"><b>${formatarMinutos(total)}</b><span>no total</span></div>
-        <div class="numero"><b>${cartoesParaHoje(e.cartoes, dia, id).length}</b><span>cartões para hoje</span></div>
+      <div class="numeros" style="margin:0">
+        <div><span class="rotulo">Esta semana</span><b>${formatarMinutos(semana)}</b></div>
+        <div><span class="rotulo">No total</span><b>${formatarMinutos(total)}</b></div>
+        <div><span class="rotulo">Cartões hoje</span><b>${cartoesParaHoje(e.cartoes, dia, id).length}</b></div>
       </div>
-      <div class="acoes-form">
-        <button type="button" class="botao" data-acao="foco-iniciar" data-materia="${id}" data-assunto="${esc(m.titulo)}">Estudar agora (foco)</button>
-      </div>
-      <form data-form="minutos" class="adicionar"><input type="hidden" name="materia" value="${id}">
-        <input name="minutos" type="number" min="1" max="1440" required placeholder="Minutos" aria-label="Minutos estudados">
-        <input name="data" type="date" value="${dia}" aria-label="Dia"><button class="botao secundario">Registrar estudo</button></form>
+      <section class="cartao">
+        <div class="acoes-form">
+          <button type="button" class="botao" data-acao="foco-iniciar" data-materia="${id}" data-assunto="${esc(m.titulo)}">${ico("play", 15)}Estudar agora (foco)</button>
+        </div>
+        <form data-form="minutos" class="adicionar"><input type="hidden" name="materia" value="${id}">
+          <input name="minutos" type="number" min="1" max="1440" required placeholder="Minutos" aria-label="Minutos estudados">
+          <input name="data" type="date" value="${dia}" aria-label="Dia"><button class="botao secundario">Registrar estudo</button></form>
+      </section>
       ${secao(
         "Provas e entregas",
-        `${m.provas.length ? `<ul class="lista">${[...m.provas].sort((a, b) => a.data.localeCompare(b.data)).map((p, i) => `<li class="${p.data < dia ? "passou" : ""}"><span class="titulo">${esc(p.titulo)}</span><span class="data">${diaCurto(p.data)}</span><button type="button" class="apagar" data-acao="prova-apagar" data-id="${id}" data-i="${m.provas.indexOf(p)}" aria-label="Apagar">×</button></li>`).join("")}</ul>` : ""}
+        `${m.provas.length ? `<ul class="lista">${[...m.provas].sort((a, b) => a.data.localeCompare(b.data)).map((p, i) => `<li class="${p.data < dia ? "passou" : ""}"><span class="titulo">${esc(p.titulo)}</span><span class="data">${diaCurto(p.data)}</span><button type="button" class="apagar" data-acao="prova-apagar" data-id="${id}" data-i="${m.provas.indexOf(p)}" aria-label="Apagar">${ico("x", 15)}</button></li>`).join("")}</ul>` : ""}
          <form data-form="prova" class="adicionar"><input type="hidden" name="materia" value="${id}"><input name="titulo" required placeholder="Prova 1, trabalho final" aria-label="Prova"><input name="data" type="date" required aria-label="Data"><button class="botao secundario">Adicionar</button></form>`,
       )}
       ${secao(
         "Links",
-        `${m.links.length ? `<ul class="lista">${m.links.map((l, i) => `<li><a class="titulo" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.titulo)}</a><button type="button" class="apagar" data-acao="link-apagar" data-id="${id}" data-i="${i}" aria-label="Apagar">×</button></li>`).join("")}</ul>` : ""}
+        `${m.links.length ? `<ul class="lista">${m.links.map((l, i) => `<li><a class="titulo" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.titulo)}</a><button type="button" class="apagar" data-acao="link-apagar" data-id="${id}" data-i="${i}" aria-label="Apagar">${ico("x", 15)}</button></li>`).join("")}</ul>` : ""}
          <form data-form="link" class="adicionar"><input type="hidden" name="materia" value="${id}"><input name="titulo" required placeholder="Nome" aria-label="Nome do link"><input name="url" type="url" required placeholder="https://" aria-label="Endereço"><button class="botao secundario">Adicionar</button></form>`,
       )}`;
   } else if (aba === "quadro") {
@@ -116,7 +134,7 @@ function materia(ctx, id, aba = "visao") {
             (t) => `<li><span class="titulo">${esc(t.titulo)}</span>
             ${i > 0 ? `<button type="button" class="mini-botao" data-acao="topico-mover" data-id="${t.id}" data-para="${COLUNAS[i - 1][0]}" aria-label="Voltar para ${COLUNAS[i - 1][1]}">‹</button>` : ""}
             ${i < 3 ? `<button type="button" class="mini-botao" data-acao="topico-mover" data-id="${t.id}" data-para="${COLUNAS[i + 1][0]}" aria-label="Avançar para ${COLUNAS[i + 1][1]}">›</button>` : ""}
-            <button type="button" class="apagar" data-acao="topico-apagar" data-id="${t.id}" data-confirmar="?" aria-label="Apagar">×</button></li>`,
+            <button type="button" class="apagar" data-acao="topico-apagar" data-id="${t.id}" data-confirmar="?" aria-label="Apagar">${ico("x", 15)}</button></li>`,
           )
           .join("")}</ul></section>`,
       ).join("")}</div>`;
@@ -125,7 +143,7 @@ function materia(ctx, id, aba = "visao") {
     const hojeN = cartoesParaHoje(e.cartoes, dia, id).length;
     corpo = `
       <div class="acoes-form">${botao("Novo cartão", "cartao-novo", { "data-materia": id })}${hojeN ? botaoSec(`Revisar ${hojeN} agora`, "ir", { "data-para": `#estudos/revisar/${id}` }) : ""}</div>
-      ${cartoes.length ? `<ul class="lista">${cartoes.map((c) => `<li><button type="button" class="tarefa-texto" data-acao="cartao-editar" data-id="${c.id}"><span class="titulo">${esc(c.frente)}</span><span class="meta"><span>próxima: ${c.revisao.proxima <= dia ? "hoje" : diaCurto(c.revisao.proxima)}</span><span>${c.revisao.repeticoes} acertos seguidos</span></span></button></li>`).join("")}</ul>` : vazio("Cartões são perguntas e respostas que voltam no dia certo para você não esquecer (revisão espaçada).")}`;
+      ${cartoes.length ? `<ul class="lista">${cartoes.map((c) => `<li><button type="button" class="texto-linha" data-acao="cartao-editar" data-id="${c.id}"><span class="titulo">${esc(c.frente)}</span><span class="meta"><span>próxima: ${c.revisao.proxima <= dia ? "hoje" : diaCurto(c.revisao.proxima)}</span><span>${c.revisao.repeticoes} acertos seguidos</span></span></button></li>`).join("")}</ul>` : vazio("Cartões são perguntas e respostas que voltam no dia certo para você não esquecer (revisão espaçada).")}`;
   } else {
     if (!ctx.kb) {
       ctx.carregarKb().then(ctx.redesenhar);
@@ -140,9 +158,11 @@ function materia(ctx, id, aba = "visao") {
     }
   }
   return `
-    <a href="#estudos" class="voltar">‹ Estudos</a>
-    <div data-cor="${m.cor}" class="cabeca-materia">${cabeca(esc(m.titulo), "", botaoSec("Editar", "materia-editar", { "data-id": id }))}</div>
-    <nav class="abas-internas" aria-label="Seções da matéria">${ABAS.map(([a, n]) => `<a href="#estudos/materia/${id}/${a}" ${a === aba ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
+    <div data-cor="${m.cor}" class="cabeca-materia">
+      <h2>${esc(m.titulo)}</h2>
+      <button type="button" class="redondo mini" data-acao="materia-editar" data-id="${id}" aria-label="Editar matéria">${ico("pencil", 14)}</button>
+      <nav class="segmentos" aria-label="Seções da matéria">${ABAS.map(([a, n]) => `<a href="#estudos/materia/${id}/${a}" ${a === aba ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
+    </div>
     ${corpo}`;
 }
 
@@ -150,13 +170,12 @@ function revisar(ctx, materiaId) {
   const dia = ctx.hoje();
   const fila = cartoesParaHoje(ctx.estado.cartoes, dia, materiaId);
   const voltar = materiaId ? `#estudos/materia/${materiaId}/cartoes` : "#estudos";
-  if (!fila.length) return `<a href="${voltar}" class="voltar">‹ Voltar</a>${cabeca("Revisão")}<div class="parabens"><p>Nada para revisar hoje.</p><p class="sobre">Os cartões voltam sozinhos no dia certo.</p></div>`;
+  if (!fila.length) return `<section class="cartao parabens">${ringo("comemorando", 96)}<h2>Nada para revisar hoje</h2><p class="sobre">Os cartões voltam sozinhos no dia certo.</p><a href="${voltar}" class="botao secundario">Voltar</a></section>`;
   const c = fila[0];
   const m = ctx.estado.materias.find((x) => x.id === c.materia);
   const mostrando = ctx.cache.revelado === c.id;
   return `
-    <a href="${voltar}" class="voltar">‹ Voltar</a>
-    ${cabeca("Revisão", `${fila.length} ${fila.length === 1 ? "cartão" : "cartões"} hoje`)}
+    <div class="cabeca-materia"><h2 style="--h:var(--marinho)">Revisão</h2><span class="conta">${fila.length} ${fila.length === 1 ? "cartão" : "cartões"} hoje</span></div>
     <article class="flashcard" data-cor="${m?.cor ?? "azul"}">
       <p class="sobre">${esc(m?.titulo ?? "")}</p>
       <p class="frente">${esc(c.frente)}</p>
@@ -174,9 +193,8 @@ export const tela = {
   nome: "Estudos",
   render(ctx) {
     const [, sub, id, aba] = ctx.rota;
-    if (sub === "materia") return materia(ctx, id, aba);
-    if (sub === "revisar") return revisar(ctx, id);
-    return visaoGeral(ctx);
+    const corpo = sub === "materia" ? materia(ctx, id, aba) : sub === "revisar" ? revisar(ctx, id) : visaoGeral(ctx);
+    return `${cabeca("Estudos")}<div class="grade lateral">${painel(ctx, sub === "materia" ? id : null)}<div class="coluna-pilha">${corpo}</div></div>`;
   },
   acoes: {
     ir: (ctx, d) => ctx.navegar(d.para),

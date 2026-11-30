@@ -4,17 +4,17 @@
 import { hoje, agoraHora } from "/nucleo/datas.mjs";
 import { lembretesDaHora, tarefasDoDia, eventosDoDia } from "/nucleo/vida.mjs";
 import { esc, lerForm } from "./ui.js";
+import { ico, ICONES } from "./icones.js";
+import { marca } from "./marca.js";
 import * as foco from "./foco.js";
+import * as busca from "./busca-rapida.js";
 
 const MODULOS = ["hoje", "tarefas", "agenda", "estudos", "kb", "diario", "metas", "financas", "bemestar", "treinos", "calorias", "marcos", "ringo", "busca", "ajustes", "celular", "mais"];
 const TELAS = Object.fromEntries((await Promise.all(MODULOS.map((m) => import(`./telas/${m}.js`)))).map((m) => [m.tela.id, m.tela]));
-const GRUPOS = [
-  ["Dia", ["hoje", "tarefas", "agenda"]],
-  ["Mente", ["estudos", "kb", "diario"]],
-  ["Vida", ["metas", "financas", "bemestar", "treinos", "calorias", "marcos"]],
-  ["", ["ringo", "busca", "ajustes", "celular"]],
-];
-const NO_CELULAR = ["hoje", "tarefas", "agenda", "estudos", "mais"];
+const NO_TRILHO = ["tarefas", "agenda", "bemestar", "estudos", "financas", "kb", "diario", "metas", "treinos", "calorias", "marcos", "ringo"];
+const EMBAIXO = ["celular", "ajustes"];
+// No celular, as cinco do app do iPhone da RING: Hoje, Tarefas, Hábitos, Finanças e Mais.
+const NO_CELULAR = [["hoje", "Hoje"], ["tarefas", "Tarefas"], ["bemestar", "Hábitos"], ["financas", "Finanças"], ["mais", "Mais"]];
 
 const $ = (s) => document.querySelector(s);
 
@@ -40,6 +40,7 @@ const ctx = {
   redesenhar: () => desenhar(),
   folha,
   fecharFolha,
+  telas: () => TELAS,
   carregarKb,
   foco,
   cache: {}, // memória por tela (filtros, rascunhos) enquanto a página está aberta
@@ -179,19 +180,32 @@ const lerRota = () => {
 };
 
 function nav() {
-  const link = (id) => {
+  const item = (id) => {
     const t = TELAS[id];
     if (!t || (id === "celular" && !ctx.dono)) return "";
-    // No celular, as áreas que não cabem na barra acendem o "Mais".
-    const atual = ctx.rota[0] === id || (id === "mais" && !NO_CELULAR.includes(ctx.rota[0]));
-    return `<a href="#${id}" class="aba" ${atual ? 'aria-current="page"' : ""}><span class="ico ico-${id}" aria-hidden="true"></span><span>${t.nome}</span></a>`;
+    return `<a href="#${id}" class="item" ${ctx.rota[0] === id ? 'aria-current="page"' : ""} aria-label="${t.nome}">${ico(ICONES[id], 19)}<span class="dica-item">${t.nome}</span></a>`;
+  };
+  const aba = ([id, nome]) => {
+    const atual = ctx.rota[0] === id || (id === "mais" && !NO_CELULAR.some(([x]) => x === ctx.rota[0]));
+    return `<a href="#${id}" class="aba" ${atual ? 'aria-current="page"' : ""}>${ico(ICONES[id], 22)}<span>${nome}</span></a>`;
   };
   return `
     <nav class="trilho" aria-label="Áreas">
-      <span class="marca"><img src="icone.svg" alt="" width="28" height="28">RING Hub</span>
-      ${GRUPOS.map(([g, ids]) => `<div class="grupo">${g ? `<p class="grupo-nome">${g}</p>` : ""}${ids.map(link).join("")}</div>`).join("")}
+      <a href="#hoje" class="logo" aria-label="Hoje" ${ctx.rota[0] === "hoje" ? 'aria-current="page"' : ""}>${marca(34)}</a>
+      ${NO_TRILHO.map(item).join("")}
+      <span class="separa"></span>
+      ${EMBAIXO.map(item).join("")}
     </nav>
-    <nav class="abas" aria-label="Áreas principais">${NO_CELULAR.map(link).join("")}</nav>`;
+    <nav class="abas" aria-label="Áreas principais">${NO_CELULAR.map(aba).join("")}</nav>`;
+}
+
+// Busca e foco no canto de cima, como na barra do sistema da RING.
+function barraGlobal() {
+  const f = foco.atual();
+  return `<div class="barra-global">
+    <button type="button" class="pilula" data-acao="abrir-busca">${ico("search", 15)}Buscar <kbd>Ctrl K</kbd></button>
+    ${f ? "" : `<button type="button" class="pilula foco" data-acao="foco-iniciar">${ico("play", 15)}Foco ${ctx.estado.config.pomodoro ?? 25} min</button>`}
+  </div>`;
 }
 
 function desenhar() {
@@ -210,7 +224,7 @@ function desenhar() {
     console.error(e);
     corpo = `<p class="vazio">Esta tela falhou: ${esc(e.message)}</p>`;
   }
-  $("#app").innerHTML = `${nav()}<main id="tela" class="tela-${tela.id}" tabindex="-1">${corpo}</main>${foco.pilula(ctx)}`;
+  $("#app").innerHTML = `${nav()}<main id="tela" class="tela-${tela.id}" tabindex="-1">${barraGlobal()}${corpo}</main>${foco.pilula(ctx)}`;
   document.body.dataset.tela = ctx.rota.join("/");
   for (const [nome, campos] of rascunhos)
     for (const [k, v] of campos) {
@@ -227,6 +241,7 @@ let enviando = null;
 
 const ACOES_GERAIS = {
   "fechar-folha": () => fecharFolha(),
+  "abrir-busca": () => busca.abrir(ctx),
   ...foco.acoes,
 };
 
@@ -288,6 +303,14 @@ document.addEventListener("submit", async (ev) => {
   } finally {
     enviando = null;
     if (botao) botao.disabled = false;
+  }
+});
+
+// Ctrl K (ou Cmd K) abre a busca de qualquer tela.
+addEventListener("keydown", (ev) => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k" && ctx.estado) {
+    ev.preventDefault();
+    busca.abrir(ctx);
   }
 });
 

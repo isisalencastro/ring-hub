@@ -2,7 +2,7 @@
 import { PILARES_SUGERIDOS, TIPOS_MEDIDA, PERIODOS, progresso } from "/nucleo/metas.mjs";
 import { dinheiro, paraCentavos } from "/nucleo/financas.mjs";
 import { diasAte } from "/nucleo/datas.mjs";
-import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, seletorCor, barra, anel, diaCurto, ouNada } from "../ui.js";
+import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, seletorCor, anel, diaCurto, ouNada, ico } from "../ui.js";
 
 function formMeta(ctx, m = {}) {
   const md = m.medida ?? { tipo: "manual", alvo: 1 };
@@ -48,7 +48,7 @@ function cartaoMeta(ctx, m) {
         <span class="meta">${pilar ? `<span class="etiqueta">${esc(pilar.nome)}</span>` : ""}${prazo !== null && !m.concluidaEm ? `<span class="${prazo < 0 ? "atrasada" : ""}">${prazo < 0 ? "prazo passou" : prazo === 0 ? "prazo hoje" : `${prazo} dias`}</span>` : ""}${m.concluidaEm ? `<span>concluída em ${diaCurto(m.concluidaEm)}</span>` : ""}</span>
       </span>
     </button>
-    ${m.medida.tipo === "manual" && !m.concluidaEm ? `<div class="meta-mais"><button type="button" class="botao secundario mini" data-acao="meta-somar" data-id="${m.id}" data-n="-1" aria-label="Menos um">−</button><button type="button" class="botao mini" data-acao="meta-somar" data-id="${m.id}" data-n="1" aria-label="Mais um">+</button></div>` : ""}
+    ${m.medida.tipo === "manual" && !m.concluidaEm ? `<div class="meta-mais"><button type="button" class="redondo mini" data-acao="meta-somar" data-id="${m.id}" data-n="-1" aria-label="Menos um">${ico("minus", 14)}</button><button type="button" class="redondo mini" data-acao="meta-somar" data-id="${m.id}" data-n="1" aria-label="Mais um">${ico("plus", 14)}</button></div>` : ""}
   </li>`;
 }
 
@@ -72,15 +72,25 @@ export const tela = {
   nome: "Metas",
   render(ctx) {
     const e = ctx.estado;
+    const visao = ctx.rota[1] === "roda" ? "roda" : "metas";
     const abertas = e.metas.filter((m) => !m.concluidaEm);
     const concluidas = e.metas.filter((m) => m.concluidaEm);
-    return `
-      ${cabeca("Metas", `${abertas.length} em andamento`, `${botao("Nova meta", "meta-nova")}${botaoSec("Pilares", "pilares")}`)}
-      ${abertas.length ? `<ul class="metas">${abertas.map((m) => cartaoMeta(ctx, m)).join("")}</ul>` : vazio("Uma meta pode se medir sozinha: minutos de estudo, vezes que fez um hábito, tarefas de uma etiqueta, dinheiro que sobrou ou treinos.")}
-      <div class="colunas">
-        ${secao("Roda da vida", `${roda(e.pilares)}<p class="sobre">Dê uma nota de 0 a 10 para cada pilar em <button type="button" class="link" data-acao="pilares">Pilares</button>.</p>`)}
-        ${concluidas.length ? secao("Concluídas", `<ul class="metas">${concluidas.map((m) => cartaoMeta(ctx, m)).join("")}</ul>`) : ""}
-      </div>`;
+    const grupos = [...e.pilares.map((p) => ({ p, metas: abertas.filter((m) => m.pilar === p.id) })), { p: null, metas: abertas.filter((m) => !m.pilar || !e.pilares.some((p) => p.id === m.pilar)) }].filter((g) => g.p || g.metas.length);
+    const barra = `<div class="subbarra">
+      <nav class="segmentos" aria-label="Visões"><a href="#metas" ${visao === "metas" ? 'aria-current="page"' : ""}>Metas</a><a href="#metas/roda" ${visao === "roda" ? 'aria-current="page"' : ""}>Roda da vida</a></nav>
+      <div class="direita"><button type="button" class="botao secundario mini" data-acao="pilares">Pilares</button><button type="button" class="botao" data-acao="meta-nova">${ico("plus", 15)}Nova meta</button></div>
+    </div>`;
+    if (visao === "roda")
+      return `${cabeca("Metas")}${barra}
+        <div class="grade lateral-dir">
+          <section class="cartao">${roda(e.pilares)}</section>
+          ${secao("Notas de 0 a 10", e.pilares.length ? `<ul class="lista">${e.pilares.map((p) => `<li data-cor="${p.cor}"><span class="bolinha"></span><span class="titulo">${esc(p.nome)}</span><input type="number" min="0" max="10" value="${p.nota ?? ""}" data-acao="pilar-nota" data-id="${p.id}" aria-label="Nota de ${esc(p.nome)}" style="width:70px"></li>`).join("")}</ul><p class="sobre">Como você se sente em cada parte da vida hoje. Refaça de tempos em tempos.</p>` : `<p class="sobre">Crie pilares para ver a roda.</p>${botaoSec("Usar os sugeridos", "pilares-sugeridos")}`)}
+        </div>`;
+    return `${cabeca("Metas")}${barra}
+      ${abertas.length || e.pilares.length
+        ? `<div class="colunas-pilares">${grupos.map(({ p, metas }) => `<section data-cor="${p?.cor ?? "azul"}"><h2><span class="bolinha"></span>${esc(p?.nome ?? "Sem pilar")} <span class="conta">${metas.length}</span></h2>${metas.length ? metas.map((m) => cartaoMeta(ctx, m)).join("") : `<p class="sobre">Sem metas neste pilar.</p>`}</section>`).join("")}</div>`
+        : `<section class="cartao parabens">${ico("target", 30)}<h2>Sua primeira meta</h2><p class="sobre">Uma meta pode se medir sozinha: minutos de estudo, vezes que fez um hábito, tarefas de uma etiqueta, dinheiro que sobrou ou treinos.</p>${botao(`${ico("plus", 15)}Nova meta`, "meta-nova")}</section>`}
+      ${concluidas.length ? `<details class="grupo" style="margin-top:18px"><summary>${ico("chevron-down", 16)}Concluídas <span class="conta">${concluidas.length}</span></summary><div class="colunas-pilares"><section>${concluidas.map((m) => cartaoMeta(ctx, m)).join("")}</section></div></details>` : ""}`;
   },
   acoes: {
     "meta-nova": (ctx) => {
@@ -107,7 +117,7 @@ export const tela = {
         "Pilares da vida",
         `${e.pilares.length ? `<ul class="lista">${e.pilares.map((p) => `<li data-cor="${p.cor}"><span class="bolinha"></span><span class="titulo">${esc(p.nome)}</span>
           <label class="nota-pilar">Nota <input type="number" min="0" max="10" value="${p.nota ?? ""}" data-acao="pilar-nota" data-id="${p.id}" aria-label="Nota de ${esc(p.nome)}"></label>
-          <button type="button" class="apagar" data-acao="pilar-apagar" data-id="${p.id}" data-confirmar="?" aria-label="Apagar ${esc(p.nome)}">×</button></li>`).join("")}</ul>` : `<p class="sobre">Pilares agrupam as metas e formam a roda da vida.</p>${botaoSec("Usar os sugeridos", "pilares-sugeridos")}`}
+          <button type="button" class="apagar" data-acao="pilar-apagar" data-id="${p.id}" data-confirmar="?" aria-label="Apagar ${esc(p.nome)}">${ico("x", 15)}</button></li>`).join("")}</ul>` : `<p class="sobre">Pilares agrupam as metas e formam a roda da vida.</p>${botaoSec("Usar os sugeridos", "pilares-sugeridos")}`}
         <form data-form="pilar" class="pilha">${campo("Novo pilar", `<input name="nome" required maxlength="40" placeholder="Carreira">`)}${seletorCor()}<button class="botao">Adicionar</button></form>`,
       );
     },

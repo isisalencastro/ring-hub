@@ -19,7 +19,7 @@ const gravar = (f) => {
 
 export const atual = ler;
 const decorrido = (f) => f.acumulado + (f.pausadoEm ? 0 : Date.now() - f.inicio);
-const restante = (f) => Math.max(0, f.minutos * 60_000 - decorrido(f));
+export const restante = (f) => Math.max(0, f.minutos * 60_000 - decorrido(f));
 export const formatar = (ms) => {
   const s = Math.ceil(ms / 1000);
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;

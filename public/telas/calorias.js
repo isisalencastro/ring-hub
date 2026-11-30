@@ -2,7 +2,7 @@
 // alimentos para conferir antes de salvar. A IA só estima; o que vale é o que você salva.
 import { agoraHora, somarDias } from "/nucleo/datas.mjs";
 import { TIPOS_REFEICAO, nomeDaRefeicao, tipoPelaHora, somarItens, metasDoDia, lerAnalise } from "/nucleo/corpo.mjs";
-import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, barra, diaLongo, ouNada } from "../ui.js";
+import { esc, cabeca, secao, vazio, botao, botaoSec, campo, opcoes, barra, diaLongo, ouNada, ico } from "../ui.js";
 
 const PROMPT = `Você é nutricionista. Liste os alimentos da refeição com a porção estimada.
 Responda SÓ com JSON: {"itens":[{"nome":"Arroz branco","gramas":150,"kcal":195,"proteina":4,"carboidrato":42,"gordura":0.4}]}
@@ -18,7 +18,7 @@ function linhaItem(i, idx) {
     <input name="proteina${idx}" type="number" min="0" step="0.1" value="${i.proteina}" aria-label="Proteína (g)"><span>P</span>
     <input name="carboidrato${idx}" type="number" min="0" step="0.1" value="${i.carboidrato}" aria-label="Carboidrato (g)"><span>C</span>
     <input name="gordura${idx}" type="number" min="0" step="0.1" value="${i.gordura}" aria-label="Gordura (g)"><span>G</span>
-    <button type="button" class="apagar" data-acao="item-tirar" data-i="${idx}" aria-label="Tirar">×</button>
+    <button type="button" class="apagar" data-acao="item-tirar" data-i="${idx}" aria-label="Tirar">${ico("x", 15)}</button>
   </li>`;
 }
 
@@ -85,20 +85,29 @@ export const tela = {
     const t = somarItens(doDia.flatMap((r) => r.itens));
     const macro = (nome, v, meta) => `<li><span>${nome}</span>${barra(v / meta)}<b>${Math.round(v)} / ${meta} g</b></li>`;
     return `
-      ${cabeca("Calorias", diaLongo(dia), `${botao("Nova refeição", "refeicao-nova")}${botaoSec("Metas", "metas")}`)}
-      <div class="navegador">
-        <a class="botao secundario mini" href="#calorias/${somarDias(dia, -1)}" aria-label="Dia anterior">‹</a>
-        <b>${Math.round(t.kcal)} de ${metas.kcal} kcal</b>
-        <a class="botao secundario mini" href="#calorias/${somarDias(dia, 1)}" aria-label="Próximo dia">›</a>
+      ${cabeca("Calorias")}
+      <div class="subbarra">
+        <a class="redondo mini" href="#calorias/${somarDias(dia, -1)}" aria-label="Dia anterior">${ico("chevron-left", 16)}</a>
+        <b class="periodo">${dia === ctx.hoje() ? "Hoje" : diaLongo(dia)}</b>
+        <a class="redondo mini" href="#calorias/${somarDias(dia, 1)}" aria-label="Próximo dia">${ico("chevron-right", 16)}</a>
+        <div class="direita"><button type="button" class="botao secundario mini" data-acao="metas">Metas</button><button type="button" class="botao" data-acao="refeicao-nova">${ico("plus", 15)}Nova refeição</button></div>
       </div>
-      ${barra(t.kcal / metas.kcal, "Calorias do dia")}
-      <ul class="barras macros">${macro("Proteína", t.proteina, metas.proteina)}${macro("Carboidrato", t.carboidrato, metas.carboidrato)}${macro("Gordura", t.gordura, metas.gordura)}</ul>
-      ${doDia.length
-        ? doDia.map((r) => {
-            const s = somarItens(r.itens);
-            return secao(`${nomeDaRefeicao(r.tipo)} <small>${r.hora}</small>`, `<ul class="lista compacta">${r.itens.map((i) => `<li><span class="titulo">${esc(i.nome)} <small>${Math.round(i.gramas)} g</small></span><span class="data">${Math.round(i.kcal)} kcal</span></li>`).join("")}</ul>`, `<span class="sobre">${Math.round(s.kcal)} kcal</span>${botaoSec("Editar", "refeicao-editar", { class: "botao secundario mini", "data-id": r.id })}`);
-          }).join("")
-        : vazio("Nenhuma refeição anotada neste dia.")}`;
+      <div class="grade lateral-dir">
+        <div class="coluna-pilha">
+          ${doDia.length
+            ? doDia.map((r) => {
+                const s = somarItens(r.itens);
+                return secao(`${nomeDaRefeicao(r.tipo)} <span class="conta">${r.hora}</span>`, `<ul class="lista compacta">${r.itens.map((i) => `<li><span class="titulo">${esc(i.nome)} <small>${Math.round(i.gramas)} g</small></span><span class="data">${Math.round(i.kcal)} kcal</span></li>`).join("")}</ul>`, `<span class="sobre">${Math.round(s.kcal)} kcal</span><button type="button" class="redondo mini" data-acao="refeicao-editar" data-id="${r.id}" aria-label="Editar">${ico("pencil", 13)}</button>`);
+              }).join("")
+            : `<section class="cartao parabens">${ico("utensils", 28)}<h2>Nenhuma refeição neste dia</h2><p class="sobre">Anote o que comeu. Com a IA ligada, dá para descrever ou fotografar o prato.</p>${botao(`${ico("plus", 15)}Nova refeição`, "refeicao-nova")}</section>`}
+        </div>
+        <section class="cartao">
+          <div class="kcal-grande"><b>${Math.round(t.kcal)}</b><span class="sobre">de ${metas.kcal} kcal</span></div>
+          ${barra(t.kcal / metas.kcal, "Calorias do dia")}
+          <p class="sobre">${t.kcal <= metas.kcal ? `Faltam ${Math.round(metas.kcal - t.kcal)} kcal.` : `Passou ${Math.round(t.kcal - metas.kcal)} kcal.`}</p>
+          <ul class="barras macros" style="margin-top:14px">${macro("Proteína", t.proteina, metas.proteina)}${macro("Carboidrato", t.carboidrato, metas.carboidrato)}${macro("Gordura", t.gordura, metas.gordura)}</ul>
+        </section>
+      </div>`;
   },
   acoes: {
     "refeicao-nova": (ctx) => {
