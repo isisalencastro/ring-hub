@@ -1,7 +1,8 @@
 // Guarda a casca do app para ele abrir rápido. Os dados (/api) vêm sempre do computador: sem rede, sem dados velhos.
 // Funciona em localhost e em HTTPS (por exemplo, pelo tailscale serve); em http://IP o navegador não liga o service worker.
-const VERSAO = "ring-hub-1";
-const CASCA = ["./", "index.html", "app.css", "app.js", "nucleo.mjs", "icone.svg", "manifest.webmanifest"];
+const VERSAO = "ring-hub-2";
+// Só o essencial para abrir; o resto (telas, núcleo) entra no cache na primeira vez que é usado.
+const CASCA = ["./", "index.html", "app.css", "app.js", "ui.js", "foco.js", "componentes.js", "icone.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (ev) => ev.waitUntil(caches.open(VERSAO).then((c) => c.addAll(CASCA)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (ev) =>

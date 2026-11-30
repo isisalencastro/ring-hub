@@ -1,7 +1,7 @@
 {
   "name": "RING Hub",
   "short_name": "RING Hub",
-  "description": "Tarefas, hábitos e dinheiro, no seu computador e no seu celular.",
+  "description": "Seu hub pessoal: tarefas, agenda, estudos, KnowledgeBase, metas, finanças e saúde.",
   "lang": "pt-BR",
   "start_url": "./#hoje",
   "scope": "./",

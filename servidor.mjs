@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// O servidor do RING Hub: roda no seu computador, guarda tudo num arquivo JSON e serve o app para o celular.
+// O servidor do RING Hub: roda no seu computador, guarda tudo num arquivo JSON (e a KnowledgeBase em arquivos .md)
+// e serve o app para o celular.
 // O computador em que ele roda é o "deck": quem abre http://localhost é dono; qualquer outro aparelho entra com o
 // código de 6 dígitos que aparece na tela do computador.
 import { createServer } from "node:http";
@@ -9,10 +10,13 @@ import { networkInterfaces } from "node:os";
 import { join, normalize, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import QRCode from "qrcode";
-import { aplicar, ErroAcao, estadoVazio } from "./nucleo.mjs";
+import { aplicar, COLECOES, ErroAcao, estadoVazio, validar } from "./nucleo/esquemas.mjs";
+import { criarKb } from "./kb.mjs";
+import { IA_PADRAO, perguntar, validarConfigIa } from "./ia.mjs";
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
 const PUBLICO = join(RAIZ, "public");
+const NUCLEO = join(RAIZ, "nucleo");
 const DADOS = process.env.HUB_DADOS || join(RAIZ, "dados");
 const PORTA = Number(process.env.PORT || 4747);
 const VALIDADE_CODIGO = 5 * 60_000;
@@ -36,8 +40,20 @@ async function gravarJson(arquivo, valor) {
   await rename(destino + ".tmp", destino);
 }
 
-let estado = { ...estadoVazio(), ...(await lerJson("hub.json", {})) };
+// Dados da versão 1.0 (tarefas com `dia`, lançamentos com `dia`) passam para o formato atual na leitura.
+function migrar(e) {
+  const v = { ...estadoVazio(), ...e };
+  v.tarefas = v.tarefas.map(({ dia, ...t }) => ({ etiquetas: [], feitasEm: [], ...t, ...(dia ? { data: dia } : {}) }));
+  v.lancamentos = v.lancamentos.map(({ dia, ...l }) => ({ ...l, data: l.data ?? dia }));
+  v.habitos = v.habitos.map((h) => ({ dias: [], ...h, icone: h.icone || undefined }));
+  return v;
+}
+
+let estado = migrar(await lerJson("hub.json", {}));
 let aparelhos = await lerJson("aparelhos.json", []);
+let configIa = { ...IA_PADRAO, ligada: false, ...(await lerJson("ia.json", {})) };
+const kb = criarKb(join(DADOS, "kb"), join(DADOS, "lixeira"));
+await kb.semear();
 
 // Uma ação por vez, para duas mudanças ao mesmo tempo não se atropelarem no arquivo.
 let fila = Promise.resolve();
@@ -84,8 +100,8 @@ function enderecosNaRede() {
 // ---------- tempo real ----------
 
 const ouvintes = new Set();
-function avisarTodos() {
-  for (const res of ouvintes) res.write("event: mudou\ndata: {}\n\n");
+function avisarTodos(o = "estado") {
+  for (const res of ouvintes) res.write(`event: mudou\ndata: ${JSON.stringify({ o })}\n\n`);
 }
 
 // ---------- http ----------
@@ -97,11 +113,12 @@ const TIPOS = {
   ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".ics": "text/calendar; charset=utf-8",
   ".webmanifest": "application/manifest+json",
 };
 
 const CABECALHOS = {
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
 };
@@ -111,13 +128,13 @@ function responder(res, status, corpo, extra = {}) {
   res.end(JSON.stringify(corpo));
 }
 
-async function lerCorpo(req) {
+async function lerCorpo(req, limite = 256 * 1024) {
   if (!String(req.headers["content-type"]).startsWith("application/json")) throw new ErroAcao("envie JSON");
   let tamanho = 0;
   const partes = [];
   for await (const p of req) {
     tamanho += p.length;
-    if (tamanho > 64 * 1024) throw new ErroAcao("pedido grande demais");
+    if (tamanho > limite) throw new ErroAcao("pedido grande demais");
     partes.push(p);
   }
   try {
@@ -167,7 +184,7 @@ async function api(req, res, caminho) {
   if (caminho === "/api/dados" && req.method === "GET") return responder(res, 200, { estado, dono: ehDono(req) });
 
   if (caminho === "/api/acao" && req.method === "POST") {
-    const acao = await lerCorpo(req);
+    const acao = await lerCorpo(req, 2 * 1024 * 1024);
     await emFila(async () => {
       estado = aplicar(estado, acao);
       await gravarJson("hub.json", estado);
@@ -188,7 +205,37 @@ async function api(req, res, caminho) {
     return;
   }
 
-  // Daqui para baixo, só o próprio computador: ver o código, o QR e tirar aparelhos.
+  // ---------- KnowledgeBase ----------
+  const q = new URL(req.url, "http://x").searchParams;
+  if (caminho === "/api/kb" && req.method === "GET") return responder(res, 200, await kb.listar());
+  if (caminho === "/api/kb/nota" && req.method === "GET") return responder(res, 200, { caminho: q.get("caminho"), texto: await kb.ler(q.get("caminho")) });
+  if (caminho === "/api/kb/busca" && req.method === "GET") return responder(res, 200, await kb.buscar(q.get("q")));
+  if (caminho === "/api/kb/tudo" && req.method === "GET") return responder(res, 200, await kb.tudo());
+  if (caminho.startsWith("/api/kb/") && req.method === "POST") {
+    const c = await lerCorpo(req, 2 * 1024 * 1024);
+    let resposta = { ok: true };
+    await emFila(async () => {
+      if (caminho === "/api/kb/salvar") resposta.caminho = await kb.salvar(c.caminho, c.texto, { nova: c.nova === true });
+      else if (caminho === "/api/kb/mover") resposta.caminho = await kb.mover(c.de, c.para);
+      else if (caminho === "/api/kb/apagar") await kb.apagar(c.caminho, { pasta: c.pasta === true });
+      else if (caminho === "/api/kb/pasta") await kb.criarPasta(c.caminho);
+      else throw new ErroAcao("não existe");
+    });
+    avisarTodos("kb");
+    return responder(res, 200, resposta);
+  }
+
+  // ---------- IA ----------
+  if (caminho === "/api/ia" && req.method === "POST") {
+    const c = await lerCorpo(req, 5 * 1024 * 1024);
+    return responder(res, 200, { texto: await perguntar(configIa, c) });
+  }
+  if (caminho === "/api/ia/config" && req.method === "GET") {
+    const { chave, ...resto } = configIa;
+    return responder(res, 200, { ...resto, temChave: !!chave, podeMudar: ehDono(req) });
+  }
+
+  // Daqui para baixo, só o próprio computador: ver o código, o QR, tirar aparelhos, configurar a IA e o backup.
   if (!ehDono(req)) return responder(res, 403, { erro: "só no computador do hub" });
 
   if (caminho === "/api/deck" && req.method === "GET") {
@@ -208,12 +255,47 @@ async function api(req, res, caminho) {
     return responder(res, 200, { ok: true });
   }
 
+  if (caminho === "/api/ia/config" && req.method === "POST") {
+    const c = await lerCorpo(req);
+    configIa = validarConfigIa(c, configIa);
+    await gravarJson("ia.json", configIa);
+    return responder(res, 200, { ok: true });
+  }
+
+  if (caminho === "/api/backup" && req.method === "GET") {
+    const nome = `ring-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    return responder(res, 200, { app: "ring-hub", versao: 2, criado: new Date().toISOString(), estado, kb: await kb.tudo() }, { "Content-Disposition": `attachment; filename="${nome}"` });
+  }
+
+  // Restaurar troca tudo pelo backup; o estado atual vai antes para dados/antes-de-restaurar.json.
+  if (caminho === "/api/restaurar" && req.method === "POST") {
+    const b = await lerCorpo(req, 100 * 1024 * 1024);
+    if (b?.app !== "ring-hub" || typeof b.estado !== "object") throw new ErroAcao("isso não é um backup do RING Hub");
+    // Cada item passa pela mesma validação de uma ação; um item ruim recusa o backup inteiro.
+    const lido = migrar(b.estado);
+    const novo = aplicar(estadoVazio(), { tipo: "config", dados: lido.config ?? {} });
+    for (const colecao of Object.keys(COLECOES))
+      novo[colecao] = (Array.isArray(lido[colecao]) ? lido[colecao] : []).map((x) => ({
+        id: /^[\w-]{1,64}$/.test(x?.id) ? x.id : randomBytes(8).toString("hex"),
+        ...validar(COLECOES[colecao], x, colecao),
+      }));
+    await emFila(async () => {
+      await gravarJson("antes-de-restaurar.json", estado);
+      estado = novo;
+      await gravarJson("hub.json", estado);
+      for (const n of Array.isArray(b.kb) ? b.kb : []) await kb.salvar(n.caminho, n.texto);
+    });
+    avisarTodos("estado");
+    avisarTodos("kb");
+    return responder(res, 200, { ok: true });
+  }
+
   responder(res, 404, { erro: "não existe" });
 }
 
 async function arquivo(res, caminho) {
-  // As regras ficam na raiz para o servidor e o app usarem o mesmo arquivo.
-  if (caminho === "/nucleo.mjs") return enviar(res, join(RAIZ, "nucleo.mjs"));
+  // As regras ficam em nucleo/ para o servidor e o app usarem os mesmos arquivos.
+  if (/^\/nucleo\/[a-z]+\.mjs$/.test(caminho)) return enviar(res, join(NUCLEO, caminho.slice(8)));
   const relativo = normalize(caminho === "/" ? "/index.html" : caminho).replace(/^([/\\])+/, "");
   const alvo = join(PUBLICO, relativo);
   if (!alvo.startsWith(PUBLICO + "/") && alvo !== PUBLICO) return responder(res, 404, { erro: "não existe" });
