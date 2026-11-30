@@ -786,3 +786,17 @@ dialog { color: var(--tinta); }
   .boas-vindas .ringo { width: 84px; height: 84px; }
 }
 .meta-cartao { list-style: none; }
+
+/* Agentes e memória da IA. */
+.convite-ia { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; background: linear-gradient(135deg, var(--pastel-azul), var(--pastel-lilas)); }
+.convite-ia h2 { font-size: 22px; margin-bottom: 6px; }
+@media (max-width: 600px) { .convite-ia { grid-template-columns: 1fr; } }
+.codigo-trecho { background: #0b0b0f; color: #e6ebff; padding: 12px 14px; border-radius: 14px; font: 12.5px/1.6 "Geist Mono", monospace; white-space: pre-wrap; word-break: break-all; margin: 0; user-select: all; }
+.perfil-curto { max-height: 420px; overflow: auto; font-size: 14px; }
+.perfil-curto h1 { display: none; }
+.por-ia { display: inline-flex; gap: 3px; align-items: center; color: var(--azul); font-weight: 600; }
+.faixa.ia { box-shadow: inset 3px 0 0 var(--azul), var(--sombra); background: linear-gradient(90deg, var(--pastel-azul), var(--pedra) 55%); }
+.faixa .ico:first-child { display: inline-block; vertical-align: -3px; color: var(--azul); }
+.cartao-titulo .ico { display: inline-block; vertical-align: -3px; }
+.meta .ico, .sobre .ico, .texto-linha .ico { display: inline-block; vertical-align: -2px; }
+.meta > span { display: inline-flex; align-items: center; gap: 3px; }

@@ -61,6 +61,16 @@ function suaSemana(e, dia, modo) {
     <div class="eixo">${dias.map((d, i) => (i === 6 ? `<b>${nomeDia(d, { weekday: "short" }).replace(".", "")}</b>` : `<span>${nomeDia(d, { weekday: "short" }).replace(".", "")}</span>`)).join("")}</div>`;
 }
 
+// O que os agentes fizeram hoje, numa linha: "Sua IA aprendeu 2 coisas sobre você e criou 1 tarefa".
+function faixaIa(ctx, dia) {
+  const hoje = (ctx.agentes?.atividade ?? []).filter((a) => a.ok && a.em.slice(0, 10) === dia && a.escreveu);
+  if (!hoje.length) return [];
+  const aprendeu = hoje.filter((a) => a.ferramenta === "lembrar").length;
+  const criou = hoje.length - aprendeu;
+  const partes = [aprendeu && `aprendeu ${aprendeu} ${aprendeu === 1 ? "coisa" : "coisas"} sobre você`, criou && `fez ${criou} ${criou === 1 ? "mudança" : "mudanças"} no hub`].filter(Boolean);
+  return [`<a href="#agentes/${aprendeu ? "memoria" : "atividade"}" class="faixa ia">${ico("bot", 16)} <b>Sua IA</b> ${partes.join(" e ")} hoje.${ico("arrow-up-right", 16)}</a>`];
+}
+
 export const tela = {
   id: "hoje",
   nome: "Hoje",
@@ -84,6 +94,7 @@ export const tela = {
     const avisos = [
       ctx.dono && ctx.deck && !ctx.deck.aparelhos.length ? `<a href="#celular" class="faixa"><b>Leve o hub para o celular.</b> Aponte a câmera para o QR code e instale como app.${ico("arrow-up-right", 16)}</a>` : "",
       ...provas.map((p) => `<a href="#estudos/materia/${p.materia.id}" class="faixa alerta"><b>${esc(p.titulo)}</b> de ${esc(p.materia.titulo)} ${p.faltam === 0 ? "é hoje" : p.faltam === 1 ? "é amanhã" : `em ${p.faltam} dias`}.${ico("arrow-up-right", 16)}</a>`),
+      ...faixaIa(ctx, dia),
       cartoes ? `<a href="#estudos/revisar" class="faixa"><b>${cartoes} ${cartoes === 1 ? "cartão" : "cartões"} para revisar.</b> Leva poucos minutos.${ico("arrow-up-right", 16)}</a>` : "",
     ].filter(Boolean);
     return `

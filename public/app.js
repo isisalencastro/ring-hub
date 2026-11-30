@@ -9,9 +9,9 @@ import { marca } from "./marca.js";
 import * as foco from "./foco.js";
 import * as busca from "./busca-rapida.js";
 
-const MODULOS = ["hoje", "tarefas", "agenda", "estudos", "kb", "diario", "metas", "financas", "bemestar", "treinos", "calorias", "marcos", "ringo", "busca", "ajustes", "celular", "mais"];
+const MODULOS = ["hoje", "tarefas", "agenda", "estudos", "kb", "diario", "metas", "financas", "bemestar", "treinos", "calorias", "marcos", "agentes", "ringo", "busca", "ajustes", "celular", "mais"];
 const TELAS = Object.fromEntries((await Promise.all(MODULOS.map((m) => import(`./telas/${m}.js`)))).map((m) => [m.tela.id, m.tela]));
-const NO_TRILHO = ["tarefas", "agenda", "bemestar", "estudos", "financas", "kb", "diario", "metas", "treinos", "calorias", "marcos", "ringo"];
+const NO_TRILHO = ["tarefas", "agenda", "bemestar", "estudos", "financas", "kb", "diario", "metas", "treinos", "calorias", "marcos", "agentes", "ringo"];
 const EMBAIXO = ["celular", "ajustes"];
 // No celular, as cinco do app do iPhone da RING: Hoje, Tarefas, Hábitos, Finanças e Mais.
 const NO_CELULAR = [["hoje", "Hoje"], ["tarefas", "Tarefas"], ["bemestar", "Hábitos"], ["financas", "Finanças"], ["mais", "Mais"]];
@@ -42,6 +42,11 @@ const ctx = {
   fecharFolha,
   telas: () => TELAS,
   carregarKb,
+  agentes: null, // { agentes, atividade, dono } da área Agentes
+  carregarAgentes: async () => {
+    ctx.agentes = await pedir("/api/agentes").catch(() => ctx.agentes);
+    desenhar();
+  },
   foco,
   cache: {}, // memória por tela (filtros, rascunhos) enquanto a página está aberta
 };
@@ -79,6 +84,7 @@ async function carregar() {
     return avisar("Sem conexão com o hub. Ele está rodando no computador?");
   }
   if (ctx.dono) ctx.deck = await pedir("/api/deck").catch(() => null);
+  ctx.agentes = await pedir("/api/agentes").catch(() => null);
   desenhar();
 }
 
@@ -90,7 +96,11 @@ function ouvir() {
     const { o } = JSON.parse(ev.data || "{}");
     pendente = async () => {
       if (o === "kb") {
+        dispatchEvent(new Event("hub:kb"));
         if (ctx.kb) await carregarKb(true);
+        desenhar();
+      } else if (o === "agentes") {
+        ctx.agentes = await pedir("/api/agentes").catch(() => ctx.agentes);
         desenhar();
       } else await carregar();
     };

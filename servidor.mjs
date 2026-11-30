@@ -320,7 +320,7 @@ async function api(req, res, caminho) {
     });
     avisarTodos("agentes");
     // A chave só aparece agora; o hub guarda apenas o hash.
-    return responder(res, 200, { id: agente.id, chave, url: `http://localhost:${PORTA}/mcp` });
+    return responder(res, 200, { id: agente.id, chave, url: `http://localhost:${PORTA}/mcp`, raiz: RAIZ });
   }
   if (caminho === "/api/agentes/escopo" && req.method === "POST") {
     const { id, escopo } = await lerCorpo(req);

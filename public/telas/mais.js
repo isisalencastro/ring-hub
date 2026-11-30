@@ -15,6 +15,7 @@ const AREAS = [
   ["treinos", "Treinos"],
   ["calorias", "Calorias"],
   ["marcos", "Marcos"],
+  ["agentes", "Agentes"],
   ["ringo", "Ringo (IA)"],
   ["busca", "Buscar"],
   ["ajustes", "Ajustes"],

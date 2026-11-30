@@ -22,11 +22,12 @@ export function linhaTarefa(t, dia = hojeDe()) {
       <button type="button" class="marcador" data-acao="tarefa-alternar" data-id="${t.id}" data-dia="${dia}" aria-pressed="${feita}" aria-label="${feita ? "Desmarcar" : "Concluir"} ${esc(t.titulo)}"></button>
       <button type="button" class="texto-linha" data-acao="tarefa-editar" data-id="${t.id}">
         <span class="titulo">${esc(t.titulo)}</span>
-        ${t.prioridade === "alta" || quando || t.etiquetas.length || t.nota ? `<span class="meta">
+        ${t.prioridade === "alta" || quando || t.etiquetas.length || t.nota || t.origem ? `<span class="meta">
           ${t.prioridade === "alta" ? `<span class="alta">${ico("flag", 12)} Alta</span>` : ""}
           ${quando ? `<span class="${atrasada(t, hoje) ? "atrasada" : ""}" style="display:inline-flex;gap:3px;align-items:center">${quando}</span>` : ""}
           ${t.etiquetas.map((e) => `<span>#${esc(e)}</span>`).join("")}
           ${t.nota ? ico("file-text", 12) : ""}
+          ${t.origem ? `<span class="por-ia" title="Criada por ${esc(t.origem)}">${ico("bot", 12)} ${esc(t.origem)}</span>` : ""}
         </span>` : ""}
       </button>
       ${t.hora ? `<span class="hora-tarefa">${t.hora}</span>` : ""}

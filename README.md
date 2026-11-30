@@ -1,8 +1,9 @@
 # RING Hub
 
-Seu hub pessoal: tarefas, agenda, estudos, uma KnowledgeBase de dev, diário, metas, finanças e saúde num lugar só.
-Ele roda no seu computador e vira app no seu celular, sem conta, sem nuvem e sem mensalidade. O que você marca no
-celular aparece no computador na hora, e o contrário também.
+Seu hub pessoal e o **harness da sua IA**: tarefas, agenda, estudos, uma KnowledgeBase de dev, diário, metas,
+finanças e saúde num lugar só, com um **servidor MCP** para a sua IA pessoal (Claude, Cursor, Hermes ou qualquer
+agente) ler a sua vida, agir nela e **guardar o que aprende sobre você** em Markdown que você controla.
+Roda no seu computador e vira app no seu celular, sem conta, sem nuvem e sem mensalidade.
 
 **Página do projeto:** https://isisalencastro.github.io/ring-hub/ · **Vídeo demo:** [docs/img/demo.mp4](docs/img/demo.mp4) · **Marca:** https://isisalencastro.github.io/ring-hub/marca/
 
@@ -32,6 +33,7 @@ pessoa. Saiu o que era só meu: cofre criptografado, empresa, redes sociais e in
 | **Treinos** | Treino com exercícios e séries (`3x12 40`), esforço, plano da semana, meta semanal, "repetir" e recordes (1RM estimado). |
 | **Calorias** | Refeições com alimentos e macros e metas do dia. Com a IA ligada, a foto do prato ou a descrição vira a lista de alimentos para você conferir. |
 | **Marcos** | Mapa de calor da atividade, conquistas automáticas e a linha do tempo dos seus marcos. |
+| **Agentes (MCP)** | Conecte qualquer agente de IA com uma chave própria (só leitura ou leitura e escrita). Veja e edite a memória que a IA guarda sobre você e tudo o que cada agente fez. |
 | **Ringo (IA)** | Opcional. Conversa sabendo do seu dia e, se você deixar, consulta suas notas. Propõe tarefas, compromissos, cartões e lançamentos; nada é criado sem o seu toque em Fazer. |
 | **Celular, Busca, Ajustes** | QR code para conectar aparelhos, busca em tudo, backup e restauração num arquivo. |
 
@@ -111,6 +113,47 @@ Tudo funciona sem IA. Para ligar o Ringo e a foto do prato, vá em **Ajustes** n
 - **Na nuvem:** qualquer serviço compatível com a API da OpenAI (OpenRouter, DeepSeek, OpenAI…). A chave fica só em
   `dados/ia.json`, no computador do hub, e nunca vai para o celular.
 
+## Sua IA pessoal, conectada (MCP)
+
+O hub é **AI native** sem obrigar ninguém a usar IA: tudo funciona sem ela, e quem usa ganha um agente que conhece a
+própria vida. O caminho é o [Model Context Protocol](https://modelcontextprotocol.io).
+
+1. Abra **Agentes** no computador do hub, dê um nome (ex.: Claude Code) e crie a chave.
+2. Cole no seu agente o trecho que aparece:
+
+   ```bash
+   # Claude Code
+   claude mcp add --transport http ring-hub http://localhost:4747/mcp --header "Authorization: Bearer <chave>"
+   ```
+
+   ```json
+   // Cursor, Windsurf e clientes com HTTP
+   { "mcpServers": { "ring-hub": { "url": "http://localhost:4747/mcp", "headers": { "Authorization": "Bearer <chave>" } } } }
+   ```
+
+   ```json
+   // Claude Desktop e clientes só stdio (a ponte vem no repositório)
+   { "mcpServers": { "ring-hub": { "command": "node", "args": ["/caminho/ring-hub/mcp-stdio.mjs"],
+     "env": { "HUB_CHAVE": "<chave>", "HUB_URL": "http://localhost:4747" } } } }
+   ```
+
+3. Peça: *“leia minhas memórias no RING Hub e me diga o que tenho hoje”*.
+
+### O que o agente pode fazer
+
+| Lê (qualquer chave) | Escreve (chave de leitura e escrita) |
+| --- | --- |
+| `resumo_do_dia`, `listar_tarefas`, `agenda`, `estudos`, `financas`, `habitos_e_metas`, `buscar`, `listar_notas`, `ler_nota`, `memorias` | `capturar` (frase em português), `criar_tarefa`, `concluir_tarefa`, `criar_compromisso`, `marcar_habito`, `criar_cartao`, `escrever_nota`, `lembrar` |
+
+Nada apaga. Cada chamada fica em **Agentes → Atividade**, e o que um agente criar aparece no app com o nome dele.
+
+### A memória da IA
+
+O que os agentes aprendem sobre você vira nota na pasta `Memória/` da KnowledgeBase: `Perfil.md` (você escreve quem é
+e como quer ser tratado) e um arquivo por assunto (`Estudos.md`, `Rotina.md`…) com um fato por linha, a fonte e o dia.
+Fato repetido não entra de novo, e o hub recusa guardar o que parece senha ou segredo. Você lê, corrige e apaga em
+**Agentes → Memória** ou no próprio Obsidian. O Ringo, a IA de dentro do app, lê e propõe memórias do mesmo jeito.
+
 ## Como funciona
 
 ```
@@ -125,6 +168,8 @@ Tudo funciona sem IA. Para ligar o Ringo e a foto do prato, vá em **Ajustes** n
 servidor.mjs   servidor HTTP: app, API, pareamento, tempo real, backup
 kb.mjs         a KnowledgeBase: arquivos .md, índice de links e tags, busca, lixeira
 ia.mjs         ponte opcional para a IA (API compatível com OpenAI)
+mcp.mjs        o servidor MCP: ferramentas, escopos e instruções para os agentes
+mcp-stdio.mjs  ponte stdio → HTTP para clientes MCP que só abrem processo
 nucleo/        as regras, usadas igual no servidor e no navegador
   esquemas.mjs   formato de cada coleção e a validação de toda ação que chega da rede
   vida.mjs       tarefas, recorrência, agenda, hábitos
@@ -134,6 +179,7 @@ nucleo/        as regras, usadas igual no servidor e no navegador
   corpo.mjs      treinos (séries, 1RM) e calorias
   markdown.mjs   Markdown do jeito do Obsidian para HTML seguro, modelos de nota
   ics.mjs        exportar e importar agenda
+  memoria.mjs    a memória da IA: um fato por linha, sem repetir
   linguagem.mjs  a captura em português: "dentista sexta 14:30", "gastei 30 no mercado" (a mesma da RING)
 public/        o app: HTML, CSS e JavaScript sem framework e sem etapa de build
   app.js         casca: navegação, folhas, lembretes, tempo real, busca rápida (Ctrl K)
@@ -164,6 +210,8 @@ Para guardar em outro lugar, rode com `HUB_DADOS=/caminho/da/pasta npm start`. P
 - Pedido que chega por proxy (como o `tailscale serve`) nunca é tratado como dono, mesmo vindo de `127.0.0.1`.
 - Escritas só da mesma origem e com JSON; tudo que chega da rede é validado. Caminhos de nota não saem de `dados/kb`.
 - O Markdown vira HTML com todo texto escapado; links externos só `http(s)`.
+- Agentes entram em `/mcp` só com chave própria (`Authorization: Bearer`), com escopo ler ou escrever; pedido com
+  `Origin` de outro site é recusado. Nenhuma ferramenta apaga.
 - Pelo Wi-Fi o tráfego é HTTP comum: use em redes em que você confia, ou o Tailscale fora delas.
 
 ### Limites

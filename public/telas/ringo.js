@@ -51,11 +51,17 @@ function contexto(ctx) {
   return linhas.join("\n");
 }
 
-const SISTEMA = (ctx, notas) => `Você é o Ringo, assistente do RING Hub, um hub pessoal. Responda em português do Brasil, curto e direto.
+const SISTEMA = (ctx, notas, memoria) => `Você é o Ringo, assistente do RING Hub, um hub pessoal. Responda em português do Brasil, curto e direto.
 Use o contexto abaixo; não invente dados que não estão nele.
 
 ${contexto(ctx)}
+${memoria ? `\nO que você já sabe sobre a pessoa (pasta Memória, escrita por ela e pelas IAs):\n${memoria}\n` : ""}
 ${notas ? `\nTrechos das notas da pessoa (KnowledgeBase):\n${notas}\n` : ""}
+Quando aprender algo duradouro sobre a pessoa (preferência, rotina, objetivo), proponha guardar assim, um fato por bloco:
+\`\`\`lembrar
+{"assunto":"Estudos","fato":"Prefere estudar à noite"}
+\`\`\`
+Nunca proponha guardar senhas ou segredos.
 Quando a pessoa pedir para criar algo, proponha a ação num bloco assim (uma ação por bloco, datas AAAA-MM-DD, valores de dinheiro em centavos):
 \`\`\`acao
 {"tipo":"criar","colecao":"tarefas","dados":{"titulo":"Estudar React","data":"${ctx.hoje()}","feita":false}}
@@ -68,17 +74,26 @@ marcos {titulo, data, nota?}. A pessoa confirma antes de aplicar: diga "proponho
 /** Separa o texto dos blocos ```acao```. */
 function partes(texto) {
   const acoes = [];
-  const limpo = texto.replace(/```acao\s*([\s\S]*?)```/g, (_, json) => {
+  const limpo = texto.replace(/```(acao|lembrar)\s*([\s\S]*?)```/g, (_, tipo, json) => {
     try {
       const a = JSON.parse(json);
-      if (a?.tipo === "criar" && PODE_CRIAR.includes(a.colecao)) acoes.push(a);
+      if (tipo === "lembrar" && typeof a?.fato === "string") acoes.push({ tipo: "lembrar", assunto: String(a.assunto || "Geral"), fato: a.fato });
+      else if (a?.tipo === "criar" && PODE_CRIAR.includes(a.colecao)) acoes.push(a);
     } catch {}
     return "";
   });
   return { limpo: limpo.trim(), acoes };
 }
 
-const descrever = (a) => `${{ tarefas: "Tarefa", eventos: "Compromisso", lembretes: "Lembrete", lancamentos: "Lançamento", habitos: "Hábito", cartoes: "Cartão", marcos: "Marco", metas: "Meta" }[a.colecao]}: ${a.dados?.titulo ?? a.dados?.texto ?? a.dados?.descricao ?? a.dados?.frente ?? ""}${a.dados?.data ? ` (${a.dados.data}${a.dados.hora ? ` ${a.dados.hora}` : ""})` : ""}${a.dados?.valor ? ` ${dinheiro(a.dados.valor)}` : ""}`;
+const descrever = (a) => a.tipo === "lembrar" ? `Lembrar (${a.assunto}): ${a.fato}` : `${{ tarefas: "Tarefa", eventos: "Compromisso", lembretes: "Lembrete", lancamentos: "Lançamento", habitos: "Hábito", cartoes: "Cartão", marcos: "Marco", metas: "Meta" }[a.colecao]}: ${a.dados?.titulo ?? a.dados?.texto ?? a.dados?.descricao ?? a.dados?.frente ?? ""}${a.dados?.data ? ` (${a.dados.data}${a.dados.hora ? ` ${a.dados.hora}` : ""})` : ""}${a.dados?.valor ? ` ${dinheiro(a.dados.valor)}` : ""}`;
+
+// Perfil e fatos aprendidos (pasta Memória), no máximo ~6 mil caracteres.
+async function lerMemoria(ctx) {
+  const { notas } = await ctx.carregarKb(true).catch(() => ({ notas: [] }));
+  const da = notas.filter((n) => n.caminho.startsWith("Memória/"));
+  const textos = await Promise.all(da.map((n) => ctx.pedir(`/api/kb/nota?caminho=${encodeURIComponent(n.caminho)}`).then((x) => x.texto, () => "")));
+  return textos.join("\n\n").slice(0, 6000);
+}
 
 async function trechosDasNotas(ctx, pergunta) {
   const palavras = pergunta.toLowerCase().match(/[\p{L}\d]{4,}/gu) ?? [];
@@ -144,7 +159,8 @@ export const tela = {
     fazer: async (ctx, d) => {
       const m = mensagens[Number(d.i)];
       const a = partes(m.texto).acoes[Number(d.j)];
-      if (await ctx.agir(a)) {
+      const feito = a.tipo === "lembrar" ? await ctx.pedir("/api/memoria/lembrar", { assunto: a.assunto, fato: a.fato, fonte: "Ringo" }).then(() => true, (e) => (ctx.avisar(e.message), false)) : await ctx.agir(a);
+      if (feito) {
         m.feitas = [...(m.feitas ?? []), Number(d.j)];
         gravar(mensagens);
         ctx.redesenhar();
@@ -160,7 +176,7 @@ export const tela = {
       ctx.redesenhar();
       try {
         const notas = (ctx.cache.ringoNotas ?? true) ? await trechosDasNotas(ctx, texto) : { texto: "", fontes: [] };
-        const r = await ctx.pedir("/api/ia", { sistema: SISTEMA(ctx, notas.texto), mensagens: mensagens.slice(-12).map(({ papel, texto }) => ({ papel, texto })) });
+        const r = await ctx.pedir("/api/ia", { sistema: SISTEMA(ctx, notas.texto, await lerMemoria(ctx)), mensagens: mensagens.slice(-12).map(({ papel, texto }) => ({ papel, texto })) });
         mensagens.push({ papel: "ia", texto: r.texto, fontes: notas.fontes });
       } catch (e) {
         mensagens.push({ papel: "ia", texto: `Não consegui responder: ${e.message}` });
