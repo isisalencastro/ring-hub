@@ -1,0 +1,22 @@
+{
+  "name": "ring-hub",
+  "version": "1.0.0",
+  "description": "Hub pessoal que roda no seu computador e vira app no seu celular: tarefas, hábitos e dinheiro, sem conta e sem nuvem.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Isis Alencastro (https://isisalencastro.site)",
+  "repository": "github:isisalencastro/ring-hub",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "ring-hub": "servidor.mjs"
+  },
+  "scripts": {
+    "start": "node servidor.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}
