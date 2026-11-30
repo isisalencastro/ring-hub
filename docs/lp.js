@@ -2,7 +2,17 @@
 // conteúdo aparece direto. As curvas são as da RING: chega devagar (0.22, 1, 0.36, 1) e mola só no que salta.
 import { ico } from "./marca/icones.js";
 
-for (const el of document.querySelectorAll("[data-ico]")) el.innerHTML = ico(el.dataset.ico, el.classList.contains("ic") ? 18 : 16);
+for (const el of document.querySelectorAll("[data-ico]")) el.innerHTML = ico(el.dataset.ico, el.classList.contains("ic") ? 18 : el.closest(".garantias") ? 17 : el.tagName === "I" ? 14 : 16);
+
+// Copiar o comando de instalação do MCP.
+for (const b of document.querySelectorAll("[data-copiar]"))
+  b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.copiar);
+      b.classList.add("ok");
+      setTimeout(() => b.classList.remove("ok"), 1400);
+    } catch {}
+  });
 
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const video = document.querySelector("#demo video");
@@ -35,7 +45,7 @@ if (!calmo && "IntersectionObserver" in window) {
   // O que entra quando aparece na tela. Filhos de grades entram em cascata (--i).
   const grupos = [".blocos-lp > li", ".passos > li", ".blocos-dados > li", ".grade-telas > figure", ".exemplos > li", ".numeros > div"];
   for (const sel of grupos) document.querySelectorAll(sel).forEach((el, n) => el.style.setProperty("--i", n % 8));
-  const alvos = document.querySelectorAll("section > h2, section > .rotulo, section > .lead, .video, .numeros, .captura-lp, .deck, .perguntas, .final, " + grupos.join(", "));
+  const alvos = document.querySelectorAll("section > h2, section > .rotulo, section > .lead, .video, .numeros, .captura-lp, .deck, .perguntas, .final, .faixa-clientes, .historia-texto > h2, .historia-texto > .rotulo, .ia-texto > *, .ia-demo, " + grupos.join(", "));
   alvos.forEach((el) => el.classList.add("revelar"));
   const olho = new IntersectionObserver(
     (itens) => {
@@ -45,6 +55,7 @@ if (!calmo && "IntersectionObserver" in window) {
         olho.unobserve(it.target);
         if (it.target.matches(".numeros")) contar(it.target);
         if (it.target.matches(".captura-lp")) digitar(it.target);
+        if (it.target.matches(".ia-demo")) conversar();
       }
     },
     { threshold: 0.18, rootMargin: "0px 0px -6% 0px" },
@@ -129,6 +140,94 @@ if (!calmo && "IntersectionObserver" in window) {
       b.addEventListener("pointerleave", () => (b.style.translate = ""));
     }
 }
+
+// ---------- história presa à rolagem: cada trecho da rolagem acende um passo e troca a cena ----------
+const historia = document.querySelector(".historia");
+if (historia && !calmo) {
+  const passos = [...historia.querySelectorAll(".passos-historia li")];
+  const quadros = [...historia.querySelectorAll(".quadro-historia")];
+  const barra = historia.querySelector(".historia-progresso");
+  let atual = -1;
+  const marcar = () => {
+    const r = historia.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    barra.style.setProperty("--p", p.toFixed(3));
+    const i = Math.min(passos.length - 1, Math.floor(p * passos.length * 0.999));
+    if (i === atual) return;
+    atual = i;
+    passos.forEach((el, n) => el.classList.toggle("ativo", n === i));
+    quadros.forEach((el, n) => {
+      el.classList.toggle("ativo", n === i);
+      el.classList.toggle("passou", n < i);
+    });
+  };
+  addEventListener("scroll", marcar, { passive: true });
+  marcar();
+} else document.querySelectorAll(".passos-historia li, .quadro-historia").forEach((el) => el.classList.add("ativo"));
+
+// ---------- o agente conversando com o hub, em loop enquanto está na tela ----------
+const ROTEIRO = [
+  ["voce", "o que eu tenho hoje? e anota que eu estudo melhor à noite"],
+  ["ferr", "ring-hub · memorias"],
+  ["ferr", "ring-hub · resumo_do_dia"],
+  ["ia", "Hoje: aula de algoritmos às 19h, 3 cartões para revisar e a prova de Estruturas de Dados em 4 dias. Separei a revisão para depois das 20h."],
+  ["ferr", "ring-hub · lembrar  {assunto: \"Estudos\"}", "memoria"],
+  ["ferr", "ring-hub · capturar  \"revisar grafos hoje 20h\""],
+  ["ia", "Guardei na sua memória e criei a tarefa “Revisar grafos” às 20h."],
+];
+let conversando = false;
+async function conversar() {
+  const caixa = document.getElementById("terminal");
+  if (!caixa || conversando) return;
+  conversando = true;
+  const espera = (ms) => new Promise((r) => setTimeout(r, calmo ? 0 : ms));
+  const fatos = document.getElementById("fatos-memoria");
+  const nota = document.querySelector(".nota-memoria");
+  do {
+    caixa.innerHTML = "";
+    fatos.querySelector(".nova")?.remove();
+    for (const [tipo, texto, efeito] of ROTEIRO) {
+      const p = document.createElement("p");
+      caixa.append(p);
+      if (tipo === "voce") {
+        p.innerHTML = `<span class="voce">você ›</span> <span class="cursor"></span>`;
+        const alvo = p.lastElementChild;
+        for (const letra of texto) {
+          alvo.before(letra);
+          await espera(26 + Math.random() * 30);
+        }
+        alvo.remove();
+        await espera(500);
+      } else if (tipo === "ferr") {
+        p.className = "ferr rodando";
+        p.textContent = texto;
+        await espera(700);
+        p.classList.remove("rodando");
+        if (efeito === "memoria") {
+          const li = document.createElement("li");
+          li.className = "nova";
+          li.innerHTML = "Estuda melhor à noite, depois das 20h <i>· Claude, hoje</i>";
+          fatos.append(li);
+          nota.classList.remove("brilha");
+          void nota.offsetWidth;
+          nota.classList.add("brilha");
+        }
+        await espera(350);
+      } else {
+        p.className = "cursor";
+        for (const palavra of texto.split(" ")) {
+          p.append(palavra + " ");
+          await espera(45);
+        }
+        p.classList.remove("cursor");
+        await espera(700);
+      }
+    }
+    await espera(4200);
+  } while (!calmo && document.visibilityState !== "hidden");
+  conversando = false;
+}
+if (calmo) conversar();
 
 // O vídeo toca sozinho (sem som) quando aparece, e pausa quando sai. Com "reduzir movimento", só com o play.
 if (video && !calmo && "IntersectionObserver" in window) {

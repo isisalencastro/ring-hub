@@ -222,3 +222,126 @@ details p { color: var(--suave); margin: 0 0 22px; }
   html { scroll-behavior: auto; }
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- hero com órbita: o Ringo no centro, as áreas e os agentes girando em volta (o "harness") ---------- */
+
+.orbita { position: relative; width: min(440px, 80vw); aspect-ratio: 1; justify-self: center; display: grid; place-items: center; }
+.anel-orbita { position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--cobalto) 30%, transparent); animation: girar 60s linear infinite; }
+.anel-orbita.interno { inset: 17%; border-style: solid; border-color: var(--fio); animation-duration: 42s; animation-direction: reverse; }
+.anel-orbita span { --n: 5; position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  transform: rotate(calc(var(--a) * 360deg / var(--n))) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -360deg / var(--n))); }
+.anel-orbita b { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--pedra); box-shadow: 0 10px 24px -12px rgba(16, 38, 110, 0.4); font: 600 13px "Geist", sans-serif; white-space: nowrap; }
+.anel-orbita.externo span { --r: 220px; }
+.anel-orbita.externo b { background: var(--acao); color: #fff; font-family: "Geist Mono", monospace; font-size: 12px; animation: endireitar 60s linear infinite; }
+.anel-orbita.interno span { --n: 6; --r: 146px; }
+.anel-orbita.interno b { animation: endireitar-inv 42s linear infinite; }
+.anel-orbita i { color: var(--cobalto); display: inline-flex; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes endireitar { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(-360deg); } }
+@keyframes endireitar-inv { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (max-width: 700px) { .anel-orbita.externo span { --r: 39vw; } .anel-orbita.interno span { --r: 26vw; } .anel-orbita.interno b { font-size: 11px; } }
+.orbita .ringo-hero { width: 38%; position: relative; z-index: 1; }
+
+/* ---------- faixa de clientes (corre sem parar) ---------- */
+
+.faixa-clientes { margin-top: 14px; overflow: hidden; background: var(--acao); border-radius: 999px; padding: 14px 0; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.trilha-clientes { display: flex; gap: 48px; width: max-content; animation: correr 28s linear infinite; }
+.trilha-clientes span { font: 600 14px "Geist Mono", monospace; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; display: inline-flex; align-items: center; gap: 48px; }
+.trilha-clientes span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9cb0ff; }
+@keyframes correr { to { transform: translateX(-50%); } }
+
+/* ---------- história com rolagem fixa ---------- */
+
+.historia { height: 380vh; margin-top: 110px; }
+.historia-fixa { position: sticky; top: 76px; height: calc(100vh - 96px); display: grid; gap: 40px; align-items: center; grid-template-columns: 1fr 1.1fr; }
+.passos-historia { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 6px; counter-reset: p; }
+.passos-historia li { counter-increment: p; display: grid; gap: 2px; padding: 16px 18px 16px 60px; border-radius: 20px; position: relative; opacity: 0.38; transition: opacity 400ms var(--movimento), background 400ms var(--movimento), transform 500ms var(--movimento); }
+.passos-historia li::before { content: "0" counter(p); position: absolute; left: 18px; top: 17px; font: 700 13px "Geist Mono", monospace; color: var(--suave); }
+.passos-historia li b { font-size: 20px; letter-spacing: -0.02em; }
+.passos-historia li span { color: var(--suave); font-size: 15.5px; }
+.passos-historia li.ativo { opacity: 1; background: var(--pedra); transform: translateX(8px); }
+.passos-historia li.ativo::before { color: #fff; background: var(--cobalto); border-radius: 999px; padding: 1px 7px; left: 12px; }
+.historia-palco { position: relative; height: min(620px, 72vh); }
+.quadro-historia { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; opacity: 0; transform: translateY(40px) scale(0.92) rotate(-2deg); transition: opacity 600ms var(--movimento), transform 800ms var(--movimento); pointer-events: none; }
+.quadro-historia.ativo { opacity: 1; transform: none; }
+.quadro-historia.passou { opacity: 0; transform: translateY(-40px) scale(1.04) rotate(1deg); }
+.q0 img { height: 100%; width: auto; border-radius: 34px; box-shadow: 0 0 0 9px var(--acao), 0 40px 80px -30px rgba(16, 38, 110, 0.5); }
+.q1 img { width: 100%; border-radius: 22px; box-shadow: 0 40px 80px -30px rgba(16, 38, 110, 0.5); }
+.mini-terminal, .mini-nota { width: min(520px, 100%); border-radius: 24px; padding: 28px; box-shadow: 0 40px 80px -30px rgba(16, 38, 110, 0.5); }
+.mini-terminal { background: var(--acao); color: #e6ebff; font: 15px/1.7 "Geist Mono", monospace; }
+.mini-terminal p { margin: 0 0 12px; }
+.mini-terminal .voce { color: #9cb0ff; }
+.mini-terminal .ferr { color: #7ee2a8; font-size: 13px; }
+.mini-nota { background: var(--pedra); }
+.mini-nota h3 { font-size: 26px; margin: 8px 0 14px; }
+.mini-nota p { margin: 0 0 10px; color: var(--suave); font-size: 16px; }
+.mini-nota i { font-style: normal; color: var(--apagado, #7a86a3); font-size: 13px; }
+.mini-nota .nova { color: var(--tinta); background: var(--p-menta); border-radius: 12px; padding: 8px 12px; margin-left: -12px; }
+.historia-progresso { position: absolute; left: 0; right: 0; bottom: -22px; height: 4px; border-radius: 999px; background: var(--fio); overflow: hidden; }
+.historia-progresso i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--cobalto); }
+@media (max-width: 900px) {
+  .historia { height: auto; }
+  .historia-fixa { position: static; height: auto; grid-template-columns: 1fr; }
+  .historia-palco { display: none; }
+  .passos-historia li { opacity: 1; background: var(--pedra); }
+}
+
+/* ---------- sua IA: terminal animado + a nota de memória se formando ---------- */
+
+.ia { padding: clamp(28px, 5vw, 56px); display: grid; gap: 36px; align-items: center; overflow: hidden; }
+@media (min-width: 1000px) { .ia { grid-template-columns: 0.9fr 1.1fr; } }
+.garantias { list-style: none; padding: 0; margin: 26px 0; display: grid; gap: 10px; }
+.garantias li { display: flex; gap: 12px; align-items: center; font-weight: 500; }
+.garantias li > span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--p-azul); color: var(--marinho); flex: none; }
+.comando { display: flex; align-items: center; gap: 8px; background: var(--acao); border-radius: 16px; padding: 10px 10px 10px 18px; overflow: hidden; }
+.comando code { background: none; color: #e6ebff; padding: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.copiar { border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; flex: none; }
+.copiar.ok { background: var(--verde, #18a35f); }
+.ia-demo { position: relative; display: grid; gap: 14px; }
+.terminal { background: var(--acao); border-radius: 22px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(16, 38, 110, 0.5); }
+.terminal-topo { display: flex; align-items: center; gap: 7px; padding: 14px 18px; background: #16171f; }
+.terminal-topo i { width: 11px; height: 11px; border-radius: 50%; background: #3a3c4a; }
+.terminal-topo span { margin-left: 10px; font: 500 12.5px "Geist Mono", monospace; color: #8b95c9; }
+.terminal-corpo { padding: 20px 22px; min-height: 330px; font: 14.5px/1.7 "Geist Mono", monospace; color: #e6ebff; }
+.terminal-corpo p { margin: 0 0 10px; animation: linha 400ms var(--movimento); }
+.terminal-corpo .voce { color: #9cb0ff; }
+.terminal-corpo .ferr { color: #7ee2a8; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.terminal-corpo .ferr::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7ee2a8; box-shadow: 0 0 0 4px rgba(126, 226, 168, 0.2); }
+.terminal-corpo .ferr.rodando::before { animation: piscar 0.6s steps(1) infinite; }
+.terminal-corpo .cursor::after { content: ""; display: inline-block; width: 8px; height: 1.1em; vertical-align: -3px; margin-left: 2px; background: #9cb0ff; animation: piscar 0.8s steps(1) infinite; }
+@keyframes linha { from { opacity: 0; transform: translateY(6px); } }
+.nota-memoria { background: var(--pedra); border-radius: 22px; padding: 20px 22px; box-shadow: 0 24px 60px -30px rgba(16, 38, 110, 0.45), inset 0 0 0 1px var(--fio); width: min(420px, 100%); justify-self: end; margin-top: -60px; position: relative; }
+@media (max-width: 999px) { .nota-memoria { margin-top: 0; justify-self: stretch; width: auto; } }
+.nota-topo { display: flex; gap: 8px; align-items: center; font: 600 12px "Geist Mono", monospace; color: var(--suave); }
+.nota-topo span { color: var(--cobalto); display: inline-flex; }
+.nota-memoria h3 { font-size: 22px; margin: 8px 0 10px; }
+.nota-memoria ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+.nota-memoria li i { font-style: normal; color: var(--suave); font-size: 12.5px; }
+.nota-memoria li.nova { animation: fato-novo 1.6s var(--movimento); border-radius: 10px; }
+@keyframes fato-novo { 0% { opacity: 0; transform: translateX(-16px); background: var(--p-menta); } 30% { opacity: 1; transform: none; background: var(--p-menta); } 100% { background: transparent; } }
+.nota-memoria.brilha { animation: brilho 1.2s var(--movimento); }
+@keyframes brilho { 30% { box-shadow: 0 0 0 4px var(--p-menta), 0 24px 60px -30px rgba(16, 38, 110, 0.45); transform: translateY(-4px); } }
+
+/* Títulos de seção: a palavra em destaque sublinha ao aparecer. */
+.anima section > h2 em, .ia h2 em { font-style: normal; background: linear-gradient(var(--p-azul), var(--p-azul)) 0 88% / 0 30% no-repeat; transition: background-size 900ms var(--movimento) 300ms; }
+.anima .visivel > h2 em, .anima .visivel h2 em { background-size: 100% 30%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anel-orbita, .anel-orbita b, .trilha-clientes { animation: none !important; }
+  .quadro-historia { transition: none; }
+}
+
+/* Ajustes da versão com órbita e história. */
+.hero h1 { font-size: clamp(38px, 5.2vw, 66px); max-width: 14ch; }
+.q0 img { height: auto; max-height: min(600px, 66vh); width: auto; }
+.terminal-corpo { height: 380px; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding-bottom: 70px; mask-image: linear-gradient(transparent, #000 18%); }
+.nota-memoria { margin-top: -56px; }
+.ia > *, .ia-texto, .ia-demo { min-width: 0; }
+@media (max-width: 700px) {
+  .orbita { width: 84vw; }
+  .anel-orbita.externo span { --r: 34vw; }
+  .anel-orbita.interno span { --r: 23vw; }
+  .anel-orbita b { padding: 4px 9px; font-size: 11px; }
+}
+@media (max-width: 999px) { .nota-memoria { margin-top: 0; } }
+@media (max-width: 700px) { .fio span { white-space: normal; width: 130px; } }

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RING Hub · seu hub pessoal no celular, morando no seu computador</title>
-<meta name="description" content="Tarefas, agenda, estudos com revisão espaçada, KnowledgeBase de dev em Markdown, metas, finanças e saúde num app que você instala no celular. Roda no seu computador: sem conta, sem nuvem. Open source.">
-<meta property="og:title" content="RING Hub">
-<meta property="og:description" content="Seu hub pessoal no celular, morando no seu computador. Sem conta, sem nuvem, open source.">
+<title>RING Hub · o hub da sua vida e a memória da sua IA</title>
+<meta name="description" content="Hub pessoal open source e harness da sua IA: tarefas, agenda, estudos, KnowledgeBase de dev, metas, finanças e saúde no celular, com servidor MCP para Claude, Cursor ou qualquer agente ler sua vida e guardar o que aprende sobre você. No seu computador, sem nuvem.">
+<meta property="og:title" content="RING Hub · o hub da sua vida e a memória da sua IA">
+<meta property="og:description" content="Open source, no seu computador, com MCP para a sua IA pessoal. Sem conta, sem nuvem.">
 <meta property="og:image" content="https://isisalencastro.github.io/ring-hub/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,10 +21,10 @@
 <header class="topo">
   <a href="#" class="marca-lp" aria-label="RING Hub"><img src="marca/arquivos/simbolo.svg" alt="" width="30" height="30"><b>RING</b><span class="pilula-hub">Hub</span></a>
   <nav aria-label="Página">
-    <a href="#demo">Demo</a>
+    <a href="#como">Como funciona</a>
+    <a href="#ia">Sua IA</a>
     <a href="#areas">O que tem</a>
     <a href="#instalar">Instalar</a>
-    <a href="marca/">Marca</a>
     <a href="https://github.com/isisalencastro/ring-hub" class="botao mini">GitHub</a>
   </nav>
 </header>
@@ -33,16 +33,27 @@
 
 <section class="hero cartao">
   <div class="hero-texto">
-    <p class="rotulo">Open source · grátis · sem conta</p>
-    <h1>Seu hub pessoal no celular, <em>morando no seu computador.</em></h1>
-    <p class="lead">Tarefas, agenda, estudos, uma KnowledgeBase de dev, metas, finanças e saúde num app que você instala no celular. Tudo fica no seu PC: nada de nuvem, cadastro ou mensalidade.</p>
+    <p class="rotulo">Open source · MCP · sem nuvem</p>
+    <h1>O hub da sua vida. <em>A memória da sua IA.</em></h1>
+    <p class="lead">Tarefas, agenda, estudos, notas, metas, dinheiro e saúde num app no seu celular, morando no seu computador. E um servidor MCP para a sua IA pessoal ler tudo isso, agir e guardar o que aprende sobre você.</p>
     <div class="acoes">
       <a href="#instalar" class="botao">Instalar agora</a>
       <a href="#demo" class="botao secundario"><span data-ico="play"></span>Ver o demo</a>
     </div>
   </div>
-  <img class="ringo-hero" src="marca/arquivos/ringo-feliz.svg" alt="Ringo, o mascote do RING Hub" width="260" height="260">
+  <div class="orbita" aria-hidden="true">
+    <div class="anel-orbita externo"><span style="--a:0"><b>Claude</b></span><span style="--a:1"><b>Cursor</b></span><span style="--a:2"><b>Hermes</b></span><span style="--a:3"><b>Ollama</b></span><span style="--a:4"><b>MCP</b></span></div>
+    <div class="anel-orbita interno"><span style="--a:0"><b><i data-ico="list-checks"></i>Tarefas</b></span><span style="--a:1"><b><i data-ico="calendar-days"></i>Agenda</b></span><span style="--a:2"><b><i data-ico="notebook-pen"></i>Notas</b></span><span style="--a:3"><b><i data-ico="brain"></i>Memória</b></span><span style="--a:4"><b><i data-ico="wallet"></i>Finanças</b></span><span style="--a:5"><b><i data-ico="book-open"></i>Estudos</b></span></div>
+    <img class="ringo-hero" src="marca/arquivos/ringo-feliz.svg" alt="" width="200" height="200">
+  </div>
 </section>
+
+<div class="faixa-clientes" aria-label="Funciona com">
+  <div class="trilha-clientes">
+    <span>Claude Code</span><span>Claude Desktop</span><span>Cursor</span><span>Windsurf</span><span>Hermes</span><span>Ollama</span><span>Obsidian</span><span>qualquer cliente MCP</span>
+    <span aria-hidden="true">Claude Code</span><span aria-hidden="true">Claude Desktop</span><span aria-hidden="true">Cursor</span><span aria-hidden="true">Windsurf</span><span aria-hidden="true">Hermes</span><span aria-hidden="true">Ollama</span><span aria-hidden="true">Obsidian</span><span aria-hidden="true">qualquer cliente MCP</span>
+  </div>
+</div>
 
 <section class="demo" id="demo" aria-label="Vídeo demo">
   <div class="video cartao">
@@ -55,16 +66,67 @@
 </section>
 
 <div class="numeros">
-  <div><span class="rotulo">Áreas da vida</span><b>13</b></div>
+  <div><span class="rotulo">Áreas da vida</span><b>14</b></div>
+  <div><span class="rotulo">Ferramentas MCP</span><b>18</b></div>
   <div><span class="rotulo">Contas para criar</span><b>0</b></div>
-  <div><span class="rotulo">Dependências</span><b>1</b></div>
   <div><span class="rotulo">Licença</span><b>MIT</b></div>
 </div>
+
+<section class="historia" id="como" aria-labelledby="como-titulo">
+  <div class="historia-fixa">
+    <div class="historia-texto">
+      <p class="rotulo">Como funciona</p>
+      <h2 id="como-titulo">Você vive. O hub organiza. A IA aprende.</h2>
+      <ol class="passos-historia">
+        <li data-passo="0"><b>Você captura</b><span>“dentista sexta 14:30”, “gastei 32 no almoço”. Do celular ou do computador, do jeito que fala.</span></li>
+        <li data-passo="1"><b>O hub organiza</b><span>Cada coisa vai para o lugar: agenda, tarefas, dinheiro, estudos. Tudo num arquivo no seu PC.</span></li>
+        <li data-passo="2"><b>Sua IA lê</b><span>Pelo MCP, o seu agente sabe o que você tem hoje, o que estuda e o que anotou. Sem copiar e colar.</span></li>
+        <li data-passo="3"><b>Sua IA aprende</b><span>O que ela descobre sobre você vira nota na pasta Memória. Você lê, corrige e apaga.</span></li>
+      </ol>
+    </div>
+    <div class="historia-palco" aria-hidden="true">
+      <figure class="quadro-historia q0"><img src="img/cel-hoje.webp" alt="" width="390" height="844"></figure>
+      <figure class="quadro-historia q1"><img src="img/pc.webp" alt="" width="1440" height="900"></figure>
+      <figure class="quadro-historia q2"><div class="mini-terminal"><p><span class="voce">você ›</span> o que eu tenho hoje?</p><p class="ferr">⚙ ring-hub · resumo_do_dia</p><p>Aula de algoritmos às 19h, prova de Estruturas de Dados em 4 dias e 3 cartões para revisar.</p></div></figure>
+      <figure class="quadro-historia q3"><div class="mini-nota"><p class="rotulo">Memória/Estudos.md</p><h3>Estudos</h3><p>- Usa cartões para revisar · <i>Claude, 28 nov</i></p><p class="nova">- Estuda melhor à noite, depois das 20h · <i>Claude, hoje</i></p></div></figure>
+      <div class="historia-progresso"><i></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="ia cartao" id="ia" aria-labelledby="ia-titulo">
+  <div class="ia-texto">
+    <p class="rotulo">Sua IA, conectada</p>
+    <h2 id="ia-titulo">Um agente que conhece a sua vida. Porque você deixou.</h2>
+    <p class="lead">Conecte o Claude, o Cursor, o seu Hermes ou qualquer cliente MCP com uma chave só dele. Ele lê seu dia, cria tarefas a partir do que você disser e guarda o que aprende em Markdown, na sua KnowledgeBase.</p>
+    <ul class="garantias">
+      <li><span data-ico="key-round"></span>Uma chave por agente, só leitura ou leitura e escrita</li>
+      <li><span data-ico="history"></span>Tudo o que cada agente fez fica registrado</li>
+      <li><span data-ico="brain"></span>A memória é sua: um fato por linha, editável</li>
+      <li><span data-ico="shield-check"></span>Nada apaga, e segredo não entra na memória</li>
+    </ul>
+    <div class="comando"><code>claude mcp add --transport http ring-hub http://localhost:4747/mcp</code><button type="button" class="copiar" data-copiar="claude mcp add --transport http ring-hub http://localhost:4747/mcp --header &quot;Authorization: Bearer SUA_CHAVE&quot;" aria-label="Copiar comando"><span data-ico="copy"></span></button></div>
+  </div>
+  <div class="ia-demo" aria-label="Exemplo de conversa de um agente com o RING Hub">
+    <div class="terminal">
+      <div class="terminal-topo"><i></i><i></i><i></i><span>claude · ring-hub</span></div>
+      <div class="terminal-corpo" id="terminal"></div>
+    </div>
+    <div class="nota-memoria">
+      <div class="nota-topo"><span data-ico="brain"></span>Memória/Estudos.md</div>
+      <h3>Estudos</h3>
+      <ul id="fatos-memoria">
+        <li>Usa cartões para revisar <i>· Claude, 28 nov</i></li>
+        <li>Prova de Estruturas de Dados dia 4 <i>· Cursor, 29 nov</i></li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 <section class="areas" id="areas" aria-labelledby="areas-titulo">
   <p class="rotulo">O que tem</p>
   <h2 id="areas-titulo">Tudo o que o dia de quem estuda e programa pede.</h2>
-  <p class="lead">É a versão aberta da RING, o assistente pessoal que eu uso todo dia. Mesmo visual, mesmas mecânicas. Ficou tudo o que serve para qualquer pessoa; saiu o que era só meu.</p>
+  <p class="lead">É a versão aberta da RING, o assistente pessoal que eu uso todo dia. Mesmo visual, mesmas mecânicas, e nativa de IA: cada área também é uma ferramenta para o seu agente.</p>
   <ul class="blocos-lp">
     <li><span class="ic" data-ico="sun"></span><b>Hoje</b><span>O dia numa tela: relógio, os números do dia, a captura, o próximo compromisso e as tarefas.</span></li>
     <li><span class="ic" data-ico="list-checks"></span><b>Tarefas</b><span>Escreva “pagar internet todo dia 10” e pronto. Prioridade, etiquetas, repetição e quadro.</span></li>
@@ -78,6 +140,7 @@
     <li><span class="ic" data-ico="dumbbell"></span><b>Treinos</b><span>Séries, plano da semana, semanas seguidas na meta e recordes.</span></li>
     <li><span class="ic" data-ico="utensils"></span><b>Calorias</b><span>Refeições e macros. Com IA, a foto do prato vira a lista de alimentos.</span></li>
     <li><span class="ic" data-ico="trophy"></span><b>Marcos</b><span>Linha do tempo por ano, conquistas e o mapa dos últimos 6 meses.</span></li>
+    <li><span class="ic" data-ico="bot"></span><b>Agentes (MCP)</b><span>Conecte sua IA com uma chave. Ela lê seu dia, age e guarda o que aprende na Memória.</span></li>
     <li><span class="ic" data-ico="sparkles"></span><b>Ringo (IA)</b><span>Opcional. Conhece seu dia e suas notas e propõe; nada acontece sem o seu toque.</span></li>
   </ul>
 </section>
@@ -125,7 +188,7 @@
 
 <section class="instalar" id="instalar" aria-labelledby="instalar-titulo">
   <p class="rotulo">Instalar</p>
-  <h2 id="instalar-titulo">Do zero ao app no celular, em 4 passos.</h2>
+  <h2 id="instalar-titulo">Do zero ao app no celular, em 5 passos.</h2>
   <p class="lead">Nunca abriu um terminal? Sem problema. São quatro comandos, e a gente explica cada um.</p>
   <ol class="passos">
     <li class="cartao">
@@ -159,6 +222,15 @@ npm start</code></pre>
       </div>
       <p class="nota">O ícone azul fica junto dos seus apps e abre em tela cheia.</p>
     </li>
+    <li class="cartao">
+      <span class="num">05</span>
+      <h3>Conecte sua IA (opcional)</h3>
+      <p>Em <b>Agentes</b>, crie uma chave e cole no seu agente. No Claude Code:</p>
+      <pre><code>claude mcp add --transport http ring-hub \
+  http://localhost:4747/mcp \
+  --header "Authorization: Bearer SUA_CHAVE"</code></pre>
+      <p class="nota">Cursor, Windsurf e Claude Desktop têm o trecho pronto na tela. Depois peça: “leia minhas memórias no RING Hub e me diga o que tenho hoje”.</p>
+    </li>
   </ol>
 </section>
 
@@ -168,7 +240,7 @@ npm start</code></pre>
   <ul class="blocos-dados">
     <li class="cartao"><span class="ic" data-ico="folder"></span><b>Arquivos no seu computador.</b><span>Tudo vive na pasta <code>dados/</code>: um JSON e as notas em <code>.md</code>. Backup é copiar a pasta.</span></li>
     <li class="cartao"><span class="ic" data-ico="qr-code"></span><b>Só entra quem você deixa.</b><span>Cada aparelho entra com um código que muda a cada 5 minutos e trava depois de 5 erros. Um toque desconecta.</span></li>
-    <li class="cartao"><span class="ic" data-ico="sparkles"></span><b>IA só se você quiser.</b><span>Com o Ollama no seu PC, nada sai de casa. A chave de um serviço na nuvem fica só no computador do hub.</span></li>
+    <li class="cartao"><span class="ic" data-ico="sparkles"></span><b>IA com rédea.</b><span>Cada agente tem chave e permissão próprias, tudo fica registrado e nada apaga. Com o Ollama, nada sai de casa.</span></li>
     <li class="cartao"><span class="ic" data-ico="link"></span><b>Código aberto.</b><span>JavaScript puro, sem framework e sem etapa de build. Leia, rode, mude.</span></li>
   </ul>
 </section>
@@ -179,14 +251,17 @@ npm start</code></pre>
   <details><summary>Funciona no Windows, Mac e Linux?</summary><p>Funciona onde o Node.js roda: Windows, macOS e Linux. No celular, qualquer navegador moderno, no iPhone e no Android.</p></details>
   <details><summary>Dá para usar fora de casa?</summary><p>Pelo Wi-Fi, só em casa. Para a rua, instale o <a href="https://tailscale.com">Tailscale</a> (grátis para uso pessoal) no computador e no celular e rode <code>tailscale serve --bg 4747</code>. O passo a passo está no <a href="https://github.com/isisalencastro/ring-hub#5-fora-de-casa-opcional">README</a>.</p></details>
   <details><summary>Posso usar a KnowledgeBase no Obsidian?</summary><p>Pode. As notas são arquivos <code>.md</code> comuns em <code>dados/kb</code>, com <code>[[links]]</code> e <code>#tags</code> do jeito do Obsidian. Abra a pasta como cofre; o que mudar lá aparece no hub.</p></details>
-  <details><summary>Precisa de IA? Quanto custa?</summary><p>Não precisa. Tudo funciona sem IA, inclusive a captura em linguagem natural. Se quiser o Ringo e a foto do prato, ligue em Ajustes: com o Ollama no seu computador é grátis; com um serviço na nuvem, você paga direto a ele.</p></details>
+  <details><summary>Precisa de IA? Quanto custa?</summary><p>Não precisa: o hub é nativo de IA, mas tudo funciona sem ela, inclusive a captura em linguagem natural. Se quiser o Ringo e a foto do prato, ligue em Ajustes: com o Ollama no seu computador é grátis; com um serviço na nuvem, você paga direto a ele.</p></details>
   <details><summary>Lembretes funcionam com o app fechado?</summary><p>Os lembretes tocam no aparelho em que o hub estiver aberto. Notificação com o app fechado precisaria de um servidor de push na internet, e o hub não usa nenhum de propósito.</p></details>
+  <details><summary>O que é MCP e por que importa?</summary><p>O Model Context Protocol é o jeito padrão de dar ferramentas e contexto a uma IA. Com ele, o Claude, o Cursor ou o seu agente usam o RING Hub direto: leem o seu dia, criam tarefas e guardam memórias, sem você copiar e colar nada.</p></details>
+  <details><summary>A IA vê tudo? Posso limitar?</summary><p>Cada agente entra com uma chave só dele. Você escolhe se ele só lê ou também escreve, vê tudo o que ele fez em Agentes → Atividade e desconecta quando quiser. Nenhuma ferramenta apaga dados.</p></details>
+  <details><summary>Onde fica o que a IA aprende sobre mim?</summary><p>Na pasta <code>Memória</code> da sua KnowledgeBase, em Markdown: um Perfil que você escreve e um arquivo por assunto, um fato por linha, com a fonte e o dia. O hub recusa guardar o que parece senha ou segredo.</p></details>
   <details><summary>Qual a diferença para a RING?</summary><p>A RING é o meu assistente pessoal completo, com cofre criptografado, empresa e redes sociais. O RING Hub traz as áreas dela, com o mesmo visual e as mesmas mecânicas, sem o que era só meu, simples o bastante para qualquer pessoa instalar e estudar.</p></details>
 </section>
 
 <section class="final">
   <img src="marca/arquivos/ringo-comemorando.svg" alt="" width="120" height="120">
-  <h2>Quatro passos e o seu dia está no bolso.</h2>
+  <h2>Sua vida organizada. Sua IA, finalmente por dentro.</h2>
   <div class="acoes">
     <a href="#instalar" class="botao claro">Começar a instalação</a>
     <a href="https://github.com/isisalencastro/ring-hub" class="botao contorno">Dar uma estrela no GitHub</a>
