@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marca · RING Hub</title>
+<meta name="description" content="Identidade visual do RING Hub: símbolo, logotipo, cores, tipografia, ícones, o mascote Ringo, componentes, voz e movimento.">
+<meta property="og:image" content="https://isisalencastro.github.io/ring-hub/img/og.png">
+<meta name="theme-color" content="#e9efea">
+<link rel="icon" href="arquivos/icone-app.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Geist"; src: url(../fontes/geist-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist"; src: url(../fontes/geist-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1E9F; }
+@font-face { font-family: "Geist Mono"; src: url(../fontes/geist-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --cobalto: #2350ff; --marinho: #1e3a8a; --acao: #0b0b0f; --pedra: #ffffff; --salvia: #e9efea; --fio: #dfe6e0;
+  --tinta: #0b0b0f; --suave: #5d6b8a; --apagado: #7a86a3; --tom: #e9eeff;
+  --p-azul: #dde7ff; --p-rosa: #ffe1e6; --p-menta: #d9f1e3; --p-lilas: #e9e2fd;
+  --verde: #18a35f; --vermelho: #e5484d; --laranja: #e8763a;
+  --raio: 24px; --largura: 1180px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--salvia); color: var(--tinta); font: 15px/1.6 "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: var(--cobalto); }
+h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.05; }
+code, .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+code { font-size: 0.88em; background: var(--tom); padding: 1px 6px; border-radius: 6px; }
+.rotulo { font: 600 11px "Geist Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--suave); margin: 0 0 10px; }
+.topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 14px max(20px, calc((100% - var(--largura)) / 2)); background: color-mix(in srgb, var(--salvia) 88%, transparent); backdrop-filter: blur(12px); }
+.topo img { height: 30px; width: auto; }
+.topo nav { margin-left: auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.topo nav a { color: var(--suave); text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.topo nav a:hover { background: var(--pedra); color: var(--tinta); }
+main { padding: 8px max(20px, calc((100% - var(--largura)) / 2)) 80px; }
+section { margin-top: 64px; }
+section > h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; margin-bottom: 10px; }
+section > .lead { color: var(--suave); font-size: 17px; max-width: 680px; margin: 0 0 28px; }
+.numero-secao { font: 600 12px "Geist Mono", monospace; color: var(--cobalto); margin-bottom: 8px; display: block; }
+.cartao { background: var(--pedra); border-radius: var(--raio); padding: 26px; box-shadow: 0 1px 2px rgba(11, 11, 15, 0.04); }
+.grade { display: grid; gap: 14px; }
+@media (min-width: 860px) { .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } }
+.capa { margin-top: 24px; min-height: min(64vh, 620px); display: grid; align-content: center; justify-items: start; gap: 22px; background: var(--pedra); border-radius: 32px; padding: clamp(28px, 6vw, 72px); position: relative; overflow: hidden; }
+.capa .logo-capa { width: min(520px, 90%); height: auto; }
+.capa h1 { font-size: clamp(34px, 5vw, 64px); font-weight: 800; max-width: 16ch; letter-spacing: -0.04em; }
+.capa p { color: var(--suave); font-size: 18px; max-width: 560px; margin: 0; }
+.capa .ringo-capa { position: absolute; right: clamp(16px, 5vw, 70px); bottom: clamp(16px, 4vw, 50px); width: clamp(120px, 18vw, 230px); }
+.palco { display: grid; place-items: center; min-height: 220px; border-radius: 20px; background: var(--salvia); padding: 24px; }
+.palco.branco { background: var(--pedra); box-shadow: inset 0 0 0 1px var(--fio); }
+.palco.marinho { background: var(--marinho); }
+.palco.preto { background: var(--acao); }
+.palco.cobalto { background: var(--cobalto); }
+.palco img { max-height: 150px; width: auto; }
+.legenda { font-size: 13px; color: var(--suave); margin-top: 10px; }
+.construcao { position: relative; background: var(--pedra); border-radius: 20px; min-height: 340px; display: grid; place-items: center; background-image: linear-gradient(var(--fio) 1px, transparent 1px), linear-gradient(90deg, var(--fio) 1px, transparent 1px); background-size: calc(100% / 24) calc(100% / 24); aspect-ratio: 1; }
+.construcao img { width: 82%; }
+.medida { position: absolute; font: 600 11px "Geist Mono", monospace; color: var(--cobalto); background: var(--pedra); padding: 2px 6px; border-radius: 6px; }
+ul.regras { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--suave); }
+ul.regras b { color: var(--tinta); }
+.nao { position: relative; }
+.nao .palco { min-height: 150px; }
+.nao::after { content: "✕"; position: absolute; top: 10px; right: 14px; font-weight: 800; color: var(--vermelho); font-size: 18px; }
+.nao .legenda b { color: var(--vermelho); }
+.cor { border-radius: 20px; overflow: hidden; background: var(--pedra); }
+.cor .amostra { height: 140px; display: flex; align-items: flex-end; padding: 14px; font: 600 12px "Geist Mono", monospace; }
+.cor .dados { padding: 14px 16px; display: grid; gap: 2px; font-size: 13px; color: var(--suave); }
+.cor .dados b { color: var(--tinta); font-size: 15px; }
+.proporcao { display: flex; height: 54px; border-radius: 16px; overflow: hidden; margin-top: 14px; }
+.proporcao span { display: grid; place-items: center; font: 600 11px "Geist Mono", monospace; }
+.tipo-grande { font-size: clamp(64px, 12vw, 150px); font-weight: 800; letter-spacing: -0.06em; line-height: 0.9; }
+.escala { display: grid; gap: 14px; }
+.escala > div { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; gap: 16px; padding-bottom: 14px; box-shadow: 0 1px 0 var(--fio); }
+.escala .mono { color: var(--suave); font-size: 12px; }
+.icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.icones div { background: var(--salvia); border-radius: 16px; padding: 16px 8px; display: grid; justify-items: center; gap: 8px; font-size: 12px; color: var(--suave); text-align: center; }
+.icones svg { width: 24px; height: 24px; color: var(--tinta); }
+.humores { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.humores div { background: var(--pedra); border-radius: 20px; padding: 16px; display: grid; justify-items: center; gap: 4px; text-align: center; }
+.humores img { width: 96px; height: 96px; }
+.humores b { font-size: 14px; }
+.humores small { color: var(--suave); font-size: 12px; line-height: 1.4; }
+/* componentes, iguais aos do app */
+.botao { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--acao); color: #fff; font: 600 14px "Geist", sans-serif; }
+.botao.sec { background: var(--pedra); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--fio); }
+.segmentos { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--pedra); box-shadow: inset 0 0 0 1px var(--fio); }
+.segmentos span { padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--suave); }
+.segmentos span.on { background: var(--acao); color: #fff; }
+.bloco { border-radius: 24px; padding: 16px 18px; display: grid; gap: 4px; min-height: 140px; align-content: start; }
+.bloco .topo-bloco { display: flex; align-items: center; gap: 10px; color: var(--suave); font-weight: 500; margin-bottom: 8px; }
+.bloco .ic { width: 32px; height: 32px; border-radius: 50%; background: var(--acao); color: #fff; display: grid; place-items: center; }
+.bloco .ic svg { width: 16px; height: 16px; }
+.bloco b { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.bloco small { color: var(--suave); }
+.proximo { background: var(--marinho); color: #fff; border-radius: 24px; padding: 22px 24px; display: grid; gap: 4px; }
+.proximo .rotulo { color: rgba(255,255,255,.7); margin: 0; }
+.proximo b { font-size: 46px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.faixa { background: var(--pedra); border-radius: 16px; padding: 12px 16px; box-shadow: inset 3px 0 0 var(--cobalto); }
+.faixa b { color: var(--marinho); }
+.chip { font: 600 11px "Geist Mono", monospace; background: var(--tom); color: var(--suave); border-radius: 999px; padding: 2px 8px; }
+.voz { display: grid; gap: 10px; }
+.voz div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.voz p { margin: 0; padding: 12px 14px; border-radius: 14px; font-size: 14px; }
+.voz .sim { background: var(--p-menta); }
+.voz .nao-p { background: var(--p-rosa); text-decoration: line-through; text-decoration-color: rgba(229,72,77,.5); }
+.curvas { display: grid; gap: 12px; }
+.curva { background: var(--salvia); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.trilha { height: 10px; background: var(--pedra); border-radius: 999px; position: relative; overflow: hidden; }
+.trilha i { position: absolute; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--cobalto); animation: andar 2.4s infinite; }
+.curva.mola .trilha i { animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
+.curva.chegar .trilha i { animation-timing-function: cubic-bezier(.22,1,.36,1); }
+@keyframes andar { 0%, 15% { left: 0; } 70%, 100% { left: calc(100% - 10px); } }
+.aplicacao img { border-radius: 20px; }
+.downloads { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.downloads a { display: flex; gap: 12px; align-items: center; background: var(--pedra); border-radius: 16px; padding: 12px; text-decoration: none; color: inherit; font-weight: 600; font-size: 14px; }
+.downloads a img { width: 48px; height: 48px; object-fit: contain; background: var(--salvia); border-radius: 10px; padding: 6px; }
+.downloads small { display: block; color: var(--suave); font-weight: 500; font: 500 11px "Geist Mono", monospace; }
+footer { margin-top: 70px; color: var(--suave); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { .trilha i { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <a href="../"><img src="arquivos/logo.svg" alt="RING Hub" width="125" height="30"></a>
+  <nav aria-label="Seções">
+    <a href="#essencia">Essência</a><a href="#simbolo">Símbolo</a><a href="#logo">Logotipo</a><a href="#cores">Cores</a><a href="#tipografia">Tipografia</a><a href="#icones">Ícones</a><a href="#ringo">Ringo</a><a href="#componentes">Componentes</a><a href="#voz">Voz</a><a href="#movimento">Movimento</a><a href="#arquivos">Arquivos</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="capa">
+  <p class="rotulo">Manual da marca · versão 1 · 2026</p>
+  <img class="logo-capa" src="arquivos/logo.svg" alt="RING Hub" width="520" height="125">
+  <h1>Tudo nasce de um anel.</h1>
+  <p>A identidade do RING Hub vem da RING, o assistente pessoal que deu origem ao projeto: um anel cobalto, uma pedra lapidada, o preto como ação e um fundo calmo, verde-acinzentado, onde cartões brancos flutuam.</p>
+  <img class="ringo-capa" src="arquivos/ringo-feliz.svg" alt="Ringo, o mascote" width="230" height="230">
+</div>
+
+<section id="essencia">
+  <span class="numero-secao">01</span>
+  <h2>Essência</h2>
+  <p class="lead">O RING Hub é um hub pessoal que mora no seu computador e vira app no seu celular. Sem conta, sem nuvem, sem mensalidade. A marca precisa passar o mesmo que o produto: calma, cuidado e posse.</p>
+  <div class="grade g4">
+    <div class="cartao"><p class="rotulo">Promessa</p><b>Seu dia no bolso, seus dados em casa.</b></div>
+    <div class="cartao"><p class="rotulo">Personalidade</p><b>Útil, calmo, honesto e sem pressa.</b> Fala pouco e faz bastante.</div>
+    <div class="cartao"><p class="rotulo">Para quem</p><b>Quem estuda e programa</b> e quer organizar a vida sem entregar os dados para ninguém.</div>
+    <div class="cartao"><p class="rotulo">Família</p><b>Edição aberta da RING.</b> Mesmo anel, mesmo Ringo, mesmo jeito de desenhar.</div>
+  </div>
+</section>
+
+<section id="simbolo">
+  <span class="numero-secao">02</span>
+  <h2>Símbolo</h2>
+  <p class="lead">Um anel (ring, em inglês) em metal cobalto, com uma pedra lapidada presa por duas garras. De longe também lê como um planeta em órbita: o celular girando em volta do computador, que é o centro.</p>
+  <div class="grade g2">
+    <div class="construcao" aria-label="Construção do símbolo numa grade de 24 por 24">
+      <img src="arquivos/simbolo.svg" alt="Símbolo do RING Hub">
+      <span class="medida" style="left:8%;top:6%">grade 24 × 24</span>
+      <span class="medida" style="right:8%;top:56%">aro: raio 7 · traço 3,4</span>
+      <span class="medida" style="left:30%;top:2%">pedra: 9,6 × 7,4</span>
+    </div>
+    <div class="cartao">
+      <p class="rotulo">Como foi desenhado</p>
+      <ul class="regras">
+        <li><b>Aro</b>: círculo de raio 7 com traço 3,4, centro em (12; 14,2). O metal vai do cobalto claro <code>#9CB0FF</code> ao cobalto <code>#2350FF</code> e ao cobalto escuro <code>#1938B3</code>, na diagonal.</li>
+        <li><b>Brilho</b>: um arco branco a 75% no canto de cima, à esquerda. Some no monocromático.</li>
+        <li><b>Pedra</b>: lapidação brilhante vista de lado, com a mesa clara e três facetas. Corpo em <code>#869FFF</code>.</li>
+        <li><b>Garras</b>: dois traços de 1,2 ligando a pedra ao aro. Sem elas a pedra parece solta.</li>
+        <li><b>Movimento</b>: ao passar o mouse, a pedra gira 18° e volta, com mola. Carregando, ela dá a volta no aro.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="logo">
+  <span class="numero-secao">03</span>
+  <h2>Logotipo</h2>
+  <p class="lead">O símbolo, a palavra RING em Geist ExtraBold com o espaçamento fechado e o “Hub” numa pílula, como os selos do app da RING. A pílula é o que separa o Hub da RING.</p>
+  <div class="grade g2">
+    <div><div class="palco branco"><img src="arquivos/logo.svg" alt="Logotipo horizontal" width="300" height="72"></div><p class="legenda">Horizontal, a versão principal.</p></div>
+    <div><div class="palco branco"><img src="arquivos/logo-vertical.svg" alt="Logotipo vertical" width="240" height="230"></div><p class="legenda">Vertical, para espaços quadrados.</p></div>
+    <div><div class="palco marinho"><img src="arquivos/logo-negativo.svg" alt="Logotipo em negativo" width="300" height="72"></div><p class="legenda">Negativo, sobre o marinho. A pílula fica branca e o Hub, marinho.</p></div>
+    <div><div class="palco preto"><img src="arquivos/logo-branco.svg" alt="Logotipo branco" width="300" height="72"></div><p class="legenda">Monocromático branco, para fundos escuros e fotos.</p></div>
+    <div><div class="palco branco"><img src="arquivos/logo-preto.svg" alt="Logotipo preto" width="300" height="72"></div><p class="legenda">Monocromático preto, para impressão em uma cor.</p></div>
+    <div><div class="palco cobalto"><img src="arquivos/icone-app.svg" alt="Ícone do app" width="150" height="150" style="border-radius:30px;box-shadow:0 0 0 2px rgba(255,255,255,.3)"></div><p class="legenda">Ícone do app: o anel branco no quadrado cobalto com cantos de 116/512.</p></div>
+  </div>
+  <div class="grade g2" style="margin-top:14px">
+    <div class="cartao">
+      <p class="rotulo">Área de proteção e tamanho mínimo</p>
+      <ul class="regras">
+        <li><b>Área livre</b> em volta do logotipo igual à altura da pedra (um terço da altura do símbolo).</li>
+        <li><b>Mínimo</b>: logotipo horizontal com 96 px (ou 25 mm) de largura; símbolo sozinho com 16 px.</li>
+        <li>Abaixo de 96 px, use só o símbolo. A pílula com “Hub” não pode ficar ilegível.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <p class="rotulo">Junto da RING</p>
+      <ul class="regras">
+        <li>Na RING o símbolo vem sozinho ou com a palavra RING. No Hub, sempre com a pílula.</li>
+        <li>Para dizer de onde veio: “RING Hub, a edição aberta da RING”.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="rotulo" style="margin-top:28px">Não faça</p>
+  <div class="grade g4">
+    <div class="nao"><div class="palco branco"><img src="arquivos/logo.svg" alt="" width="300" height="72" style="transform:scaleX(1.5)"></div><p class="legenda"><b>Esticar</b> ou achatar.</p></div>
+    <div class="nao"><div class="palco branco"><img src="arquivos/logo.svg" alt="" width="300" height="72" style="filter:hue-rotate(160deg) saturate(3)"></div><p class="legenda"><b>Trocar as cores</b>. Amarelo, nunca.</p></div>
+    <div class="nao"><div class="palco branco"><img src="arquivos/logo.svg" alt="" width="300" height="72" style="filter:drop-shadow(4px 6px 3px rgba(0,0,0,.5))"></div><p class="legenda"><b>Sombra</b>, brilho ou contorno.</p></div>
+    <div class="nao"><div class="palco" style="background:linear-gradient(135deg,#ff8a3d,#e4558f)"><img src="arquivos/logo.svg" alt="" width="300" height="72"></div><p class="legenda"><b>Fundo agitado</b> que briga com o cobalto.</p></div>
+  </div>
+</section>
+
+<section id="cores">
+  <span class="numero-secao">04</span>
+  <h2>Cores</h2>
+  <p class="lead">Poucas cores, cada uma com um papel. O fundo é calmo, o branco carrega o conteúdo, o preto é a ação e o cobalto é o destaque. Os pastéis só aparecem nos números do dia. Sem amarelo: é a regra da marca desde a RING.</p>
+  <div class="grade g4">
+    <div class="cor"><div class="amostra" style="background:#2350ff;color:#fff">#2350FF</div><div class="dados"><b>Cobalto</b>destaque, símbolo, links, ponto do item ativo<br>RGB 35 80 255</div></div>
+    <div class="cor"><div class="amostra" style="background:#1e3a8a;color:#fff">#1E3A8A</div><div class="dados"><b>Marinho</b>o cartão “Próximo”, gráficos, barras<br>RGB 30 58 138</div></div>
+    <div class="cor"><div class="amostra" style="background:#0b0b0f;color:#fff">#0B0B0F</div><div class="dados"><b>Preto ação</b>botões, segmento escolhido, texto<br>RGB 11 11 15</div></div>
+    <div class="cor"><div class="amostra" style="background:#e9efea;box-shadow:inset 0 0 0 1px #dfe6e0">#E9EFEA</div><div class="dados"><b>Sálvia</b>o fundo de tudo; no escuro, #07090F<br>RGB 233 239 234</div></div>
+  </div>
+  <p class="rotulo" style="margin-top:22px">Pastéis do dia (um por assunto)</p>
+  <div class="grade g4">
+    <div class="cor"><div class="amostra" style="background:#dde7ff">#DDE7FF</div><div class="dados"><b>Azul</b>Tarefas</div></div>
+    <div class="cor"><div class="amostra" style="background:#ffe1e6">#FFE1E6</div><div class="dados"><b>Rosa</b>Hábitos</div></div>
+    <div class="cor"><div class="amostra" style="background:#d9f1e3">#D9F1E3</div><div class="dados"><b>Menta</b>Foco</div></div>
+    <div class="cor"><div class="amostra" style="background:#e9e2fd">#E9E2FD</div><div class="dados"><b>Lilás</b>Água e compromissos</div></div>
+  </div>
+  <p class="rotulo" style="margin-top:22px">Apoio</p>
+  <div class="grade g4">
+    <div class="cor"><div class="amostra" style="background:#5d6b8a;color:#fff">#5D6B8A</div><div class="dados"><b>Suave</b>texto de apoio, ícones parados (4,5:1 no branco)</div></div>
+    <div class="cor"><div class="amostra" style="background:#18a35f;color:#fff">#18A35F</div><div class="dados"><b>Verde</b>entrou dinheiro, situação tranquila</div></div>
+    <div class="cor"><div class="amostra" style="background:#e5484d;color:#fff">#E5484D</div><div class="dados"><b>Vermelho</b>atrasado, saldo negativo, apagar</div></div>
+    <div class="cor"><div class="amostra" style="background:#e8763a;color:#fff">#E8763A</div><div class="dados"><b>Laranja</b>atenção: prova chegando, sequência</div></div>
+  </div>
+  <div class="cartao" style="margin-top:14px">
+    <p class="rotulo">Proporção numa tela</p>
+    <div class="proporcao"><span style="flex:45;background:#e9efea">sálvia 45</span><span style="flex:30;background:#fff;box-shadow:inset 0 0 0 1px #dfe6e0">branco 30</span><span style="flex:12;background:#0b0b0f;color:#fff">preto 12</span><span style="flex:7;background:#dde7ff">pastéis 7</span><span style="flex:6;background:#2350ff;color:#fff">cobalto 6</span></div>
+  </div>
+</section>
+
+<section id="tipografia">
+  <span class="numero-secao">05</span>
+  <h2>Tipografia</h2>
+  <p class="lead">Uma família só, a Geist (licença OFL), em duas versões. A Geist dá o tom moderno e direto; a Geist Mono marca o que é dado: hora, rótulo, contagem.</p>
+  <div class="grade g2">
+    <div class="cartao"><p class="rotulo">Geist · títulos e texto</p><div class="tipo-grande">Aa</div><p style="font-size:20px;font-weight:600;margin:14px 0 0">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 ãçéêíóôõú</p></div>
+    <div class="cartao"><p class="rotulo">Geist Mono · dados</p><div class="tipo-grande mono" style="font-weight:500">16:05</div><p class="mono" style="font-size:16px;margin:14px 0 0">SEGUNDA-FEIRA, 30 DE NOVEMBRO<br>4 h 10 min no total · 3 de 5 feitas</p></div>
+  </div>
+  <div class="cartao" style="margin-top:14px">
+    <div class="escala">
+      <div><span class="mono">Título 34/800</span><span style="font-size:34px;font-weight:800;letter-spacing:-.035em">Boa tarde.</span></div>
+      <div><span class="mono">Tela 26/700</span><span style="font-size:26px;font-weight:700;letter-spacing:-.02em">Estudos</span></div>
+      <div><span class="mono">Cartão 16/700</span><span style="font-size:16px;font-weight:700">Tarefas de hoje</span></div>
+      <div><span class="mono">Texto 14/400</span><span>Revisar os cartões de Estruturas de Dados.</span></div>
+      <div><span class="mono">Rótulo 11 mono</span><span class="rotulo" style="margin:0">Treinos na semana</span></div>
+      <div><span class="mono">Número 34/800</span><span style="font-size:34px;font-weight:800;letter-spacing:-.04em">R$ 2.068,23</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="icones">
+  <span class="numero-secao">06</span>
+  <h2>Ícones</h2>
+  <p class="lead">Lucide (licença ISC), traço de 2 px, pontas e cantos redondos, os mesmos da RING. Um ícone por área, sempre na cor do texto; no Hoje, dentro de um círculo preto.</p>
+  <div class="cartao"><div class="icones" id="lista-icones"></div></div>
+</section>
+
+<section id="ringo">
+  <span class="numero-secao">07</span>
+  <h2>Ringo, o mascote</h2>
+  <p class="lead">O próprio anel, com um rosto no miolo e a pedra no topo. Ele mora no Hoje e é a cara da IA. Muda de humor com o dia: comemora quando tudo foi feito, se preocupa com atraso, dorme de madrugada. Nunca sem a pedra, nunca deformado, nunca com outras cores.</p>
+  <div class="humores">
+    <div><img src="arquivos/ringo-calmo.svg" alt=""><b>Calmo</b><small>o padrão</small></div>
+    <div><img src="arquivos/ringo-feliz.svg" alt=""><b>Feliz</b><small>algo foi feito</small></div>
+    <div><img src="arquivos/ringo-comemorando.svg" alt=""><b>Comemorando</b><small>tudo do dia feito, nada para revisar</small></div>
+    <div><img src="arquivos/ringo-orgulhoso.svg" alt=""><b>Orgulhoso</b><small>meta ou sequência batida</small></div>
+    <div><img src="arquivos/ringo-surpreso.svg" alt=""><b>Surpreso</b><small>novidade, primeira vez</small></div>
+    <div><img src="arquivos/ringo-preocupado.svg" alt=""><b>Preocupado</b><small>tarefa atrasada, saldo no vermelho</small></div>
+    <div><img src="arquivos/ringo-focado.svg" alt=""><b>Focado</b><small>pomodoro correndo</small></div>
+    <div><img src="arquivos/ringo-pensando.svg" alt=""><b>Pensando</b><small>a IA respondendo (a pedra gira)</small></div>
+    <div><img src="arquivos/ringo-dormindo.svg" alt=""><b>Dormindo</b><small>madrugada, ou IA desligada</small></div>
+  </div>
+</section>
+
+<section id="componentes">
+  <span class="numero-secao">08</span>
+  <h2>Componentes</h2>
+  <p class="lead">O jeito de montar telas vem do “Engaste” da RING: cartões brancos com raio de 24 px, sem borda, soltos no fundo sálvia; ações em pílulas pretas; trocas de visão em segmentos.</p>
+  <div class="grade g3">
+    <div class="cartao"><p class="rotulo">Ação</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="botao">+ Novo</span><span class="botao sec">Hoje</span></div><p class="legenda">Preto para a ação principal; branco com fio para o resto. Uma ação preta por área.</p></div>
+    <div class="cartao"><p class="rotulo">Segmentos</p><div class="segmentos"><span class="on">Semana</span><span>Mês</span><span>Lista</span></div><p class="legenda">O escolhido fica preto. Para trocar de visão, nunca para ação.</p></div>
+    <div class="cartao"><p class="rotulo">Rótulo e contagem</p><p><span class="chip">3 de 5 feitas</span> <span class="chip">4 h 10 min</span></p><p class="legenda">Geist Mono, sempre dado, nunca frase.</p></div>
+    <div class="bloco" style="background:var(--p-azul)"><span class="topo-bloco"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M3 7l2 2 4-4"/></svg></span>Tarefas</span><b>3/5</b><small>2 para fazer</small></div>
+    <div class="proximo"><p class="rotulo">Próximo · hoje</p><b>19:00</b><span style="font-weight:700;font-size:17px">Aula de algoritmos</span></div>
+    <div style="display:grid;gap:10px;align-content:start"><div class="faixa"><b>Prova 2</b> de Estruturas de Dados em 4 dias.</div><div class="faixa" style="box-shadow:inset 3px 0 0 var(--laranja)"><b style="color:var(--laranja)">Atenção</b> o saldo aperta dia 15.</div></div>
+  </div>
+</section>
+
+<section id="voz">
+  <span class="numero-secao">09</span>
+  <h2>Voz</h2>
+  <p class="lead">Português do Brasil, frases curtas, verbo na frente. O hub conta o que está acontecendo, não ensina nem empolga. Sem travessão, sem emoji em texto da interface (os emojis são dos hábitos de quem usa), sem jargão.</p>
+  <div class="cartao voz">
+    <div><p class="sim">Nada para hoje. Capture algo acima ou planeje o amanhã.</p><p class="nao-p">Uau! 🎉 Você zerou suas tarefas, continue arrasando!</p></div>
+    <div><p class="sim">O saldo fica negativo dia 15. Segure os gastos ou adiante uma entrada.</p><p class="nao-p">Atenção: detectamos uma inconsistência financeira em seu fluxo de caixa.</p></div>
+    <div><p class="sim">Mandar para a lixeira?</p><p class="nao-p">Tem certeza absoluta que deseja excluir permanentemente este item?</p></div>
+    <div><p class="sim">Proponho criar a tarefa “Revisar pilhas” amanhã às 19h.</p><p class="nao-p">Pronto! Já criei sua tarefa — pode confiar em mim.</p></div>
+  </div>
+</section>
+
+<section id="movimento">
+  <span class="numero-secao">10</span>
+  <h2>Movimento</h2>
+  <p class="lead">Tudo desacelera ao chegar, como um anel girando até parar. A mola passa um pouco do ponto e volta, só no que responde ao toque. Com “reduzir movimento” ligado no aparelho, nada se mexe.</p>
+  <div class="grade g2">
+    <div class="curva chegar"><p class="rotulo" style="margin:0">Chegar · cubic-bezier(0.22, 1, 0.36, 1)</p><div class="trilha"><i></i></div><p class="legenda" style="margin:0">Folhas, cartões, barras enchendo. 260 ms.</p></div>
+    <div class="curva mola"><p class="rotulo" style="margin:0">Mola · cubic-bezier(0.34, 1.56, 0.64, 1)</p><div class="trilha"><i></i></div><p class="legenda" style="margin:0">Botão apertado, a pedra girando. 160 ms.</p></div>
+  </div>
+</section>
+
+<section id="aplicacoes">
+  <span class="numero-secao">11</span>
+  <h2>Aplicações</h2>
+  <div class="grade g2 aplicacao">
+    <div><img src="../img/pc.webp" alt="O app no computador" loading="lazy"><p class="legenda">O app no computador: trilho de ícones, cartões brancos, pastéis no Hoje.</p></div>
+    <div><img src="../img/og.png" alt="Imagem de compartilhamento" loading="lazy"><p class="legenda">Imagem de compartilhamento (1200 × 630).</p></div>
+  </div>
+</section>
+
+<section id="arquivos">
+  <span class="numero-secao">12</span>
+  <h2>Arquivos</h2>
+  <p class="lead">SVG com as cores escritas no arquivo (abre igual em qualquer programa) e PNG em alta. Gerados por <code>node scripts/marca.mjs</code>.</p>
+  <div class="downloads">
+    <a href="arquivos/logo.svg" download><img src="arquivos/logo.svg" alt="">Logotipo<small>SVG</small></a>
+    <a href="arquivos/logo.png" download><img src="arquivos/logo.png" alt="">Logotipo<small>PNG</small></a>
+    <a href="arquivos/logo-vertical.svg" download><img src="arquivos/logo-vertical.svg" alt="">Logotipo vertical<small>SVG</small></a>
+    <a href="arquivos/logo-negativo.svg" download><img src="arquivos/logo-negativo.svg" alt="" style="background:#1e3a8a">Negativo<small>SVG</small></a>
+    <a href="arquivos/logo-preto.svg" download><img src="arquivos/logo-preto.svg" alt="">Preto<small>SVG</small></a>
+    <a href="arquivos/logo-branco.svg" download><img src="arquivos/logo-branco.svg" alt="" style="background:#0b0b0f">Branco<small>SVG</small></a>
+    <a href="arquivos/simbolo.svg" download><img src="arquivos/simbolo.svg" alt="">Símbolo<small>SVG</small></a>
+    <a href="arquivos/simbolo.png" download><img src="arquivos/simbolo.png" alt="">Símbolo<small>PNG</small></a>
+    <a href="arquivos/icone-app.svg" download><img src="arquivos/icone-app.svg" alt="">Ícone do app<small>SVG</small></a>
+    <a href="arquivos/icone-app.png" download><img src="arquivos/icone-app.png" alt="">Ícone do app<small>PNG 1024</small></a>
+    <a href="arquivos/ringo-feliz.png" download><img src="arquivos/ringo-feliz.png" alt="">Ringo feliz<small>PNG</small></a>
+    <a href="arquivos/ringo-calmo.svg" download><img src="arquivos/ringo-calmo.svg" alt="">Ringo (todos os humores)<small>SVG</small></a>
+  </div>
+</section>
+
+<footer><span>RING Hub · código aberto (MIT) · <a href="../">página do projeto</a></span><span>Geist e Geist Mono: OFL · ícones Lucide: ISC</span></footer>
+</main>
+
+<script type="module">
+// Os ícones das áreas, os mesmos do app (cópia de public/icones.js).
+const AREAS = [["sun","Hoje"],["list-checks","Tarefas"],["calendar-days","Agenda"],["book-open","Estudos"],["notebook-pen","KnowledgeBase"],["book-heart","Diário"],["target","Metas"],["wallet","Finanças"],["heart-pulse","Bem-estar"],["dumbbell","Treinos"],["utensils","Calorias"],["trophy","Marcos"],["sparkles","Ringo"],["search","Buscar"],["smartphone","Celular"],["settings","Ajustes"]];
+import("./icones.js").then(({ ico }) => {
+  document.getElementById("lista-icones").innerHTML = AREAS.map(([n, r]) => `<div>${ico(n, 24)}<span>${r}</span></div>`).join("");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72">
+  <g transform="translate(0 4) scale(2.7)">
+  <circle cx="12" cy="14.2" r="7" fill="none" stroke="#ffffff" stroke-width="3.4"/>
+  
+  <path d="M10.2 8.4 9.4 6.6M13.8 8.4l.8-1.8" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M9.2 2.8h5.6l2 2.6L12 10.2 7.2 5.4Z" fill="none" stroke="#ffffff" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M9.2 2.8h5.6l2 2.6H7.2Z" fill="none" fill-opacity=".85" stroke="#ffffff" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M10.8 2.8 10 5.4 12 10.2 14 5.4 13.2 2.8" fill="none" stroke="#ffffff" stroke-width=".6" stroke-linejoin="round" opacity=".7"/></g>
+  <text x="74" y="52" font-family="Geist, 'Geist Variable', Inter, system-ui, sans-serif" font-weight="800" font-size="44" letter-spacing="-1.6" fill="#ffffff" text-anchor="start">RING</text>
+  <rect x="196" y="16" width="80" height="46" rx="23" fill="#ffffff"/>
+  <text x="236" y="49" font-family="Geist, 'Geist Variable', Inter, system-ui, sans-serif" font-weight="800" font-size="30" letter-spacing="-.6" fill="#0b0b0f" text-anchor="middle">Hub</text>
+</svg>

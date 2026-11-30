@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72">
+  <g transform="translate(0 4) scale(2.7)"><defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cb0ff"/><stop offset=".55" stop-color="#2350ff"/><stop offset="1" stop-color="#1938b3"/></linearGradient></defs>
+  <circle cx="12" cy="14.2" r="7" fill="none" stroke="url(#metal)" stroke-width="3.4"/>
+  <path d="M6.9 11.6a5.6 5.6 0 0 1 3-3" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M10.2 8.4 9.4 6.6M13.8 8.4l.8-1.8" fill="none" stroke="#2350ff" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M9.2 2.8h5.6l2 2.6L12 10.2 7.2 5.4Z" fill="#869fff" stroke="#2350ff" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M9.2 2.8h5.6l2 2.6H7.2Z" fill="#ffffff" fill-opacity=".85" stroke="#2350ff" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M10.8 2.8 10 5.4 12 10.2 14 5.4 13.2 2.8" fill="none" stroke="#2350ff" stroke-width=".6" stroke-linejoin="round" opacity=".7"/></g>
+  <text x="74" y="52" font-family="Geist, 'Geist Variable', Inter, system-ui, sans-serif" font-weight="800" font-size="44" letter-spacing="-1.6" fill="#ffffff" text-anchor="start">RING</text>
+  <rect x="196" y="16" width="80" height="46" rx="23" fill="#ffffff"/>
+  <text x="236" y="49" font-family="Geist, 'Geist Variable', Inter, system-ui, sans-serif" font-weight="800" font-size="30" letter-spacing="-.6" fill="#1e3a8a" text-anchor="middle">Hub</text>
+</svg>
