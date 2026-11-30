@@ -1,7 +1,7 @@
 {
   "name": "ring-hub",
-  "version": "1.0.0",
-  "description": "Hub pessoal que roda no seu computador e vira app no seu celular: tarefas, hábitos e dinheiro, sem conta e sem nuvem.",
+  "version": "2.0.0",
+  "description": "Hub pessoal open source que roda no seu computador e vira app no celular: tarefas, agenda, estudos, KnowledgeBase de dev, metas, finanças e saúde. Sem conta e sem nuvem.",
   "type": "module",
   "license": "MIT",
   "author": "Isis Alencastro (https://isisalencastro.site)",

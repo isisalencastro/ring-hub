@@ -209,3 +209,15 @@ details p { color: var(--suave); margin: 0 0 22px; }
   html { scroll-behavior: auto; }
   .botao { transition: none; }
 }
+
+/* ---------- áreas ---------- */
+
+.areas .lead { margin: 16px 0 40px; }
+.grade-areas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 14px; }
+.grade-areas li { border: 1px solid var(--traco); border-radius: 16px; padding: 18px 20px; display: grid; gap: 6px; background: #fff; }
+.grade-areas b { font-size: 18px; }
+.grade-areas li:first-letter { color: var(--azul); }
+.grade-areas span { color: var(--suave); font-size: 15px; line-height: 1.5; }
+.tela.larga { grid-template-columns: 1fr; }
+.tela.larga img { border-width: 1px; border-color: var(--traco); border-radius: 16px; box-shadow: 0 30px 80px -30px rgb(13 20 48 / 0.35); }
+.tela.larga p:not(.rotulo) { max-width: 760px; }

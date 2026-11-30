@@ -371,6 +371,7 @@ a.titulo:hover { text-decoration: underline; }
 /* ---------- KnowledgeBase ---------- */
 
 .kb-layout { display: grid; gap: 20px; }
+.kb-layout > *, .colunas > *, .editor-lados > * { min-width: 0; }
 @media (min-width: 1100px) { .kb-layout { grid-template-columns: 240px minmax(0, 1fr); } }
 .kb-arvore { background: var(--superficie); border: 1px solid var(--traco); border-radius: var(--raio); padding: 10px; font-size: 14px; max-height: 70vh; overflow: auto; }
 @media (max-width: 1099px) { .kb-arvore { display: none; } }
@@ -394,7 +395,8 @@ a.titulo:hover { text-decoration: underline; }
 .nota-html .aviso { margin: 12px 0; padding: 8px 14px; border-radius: 12px; background: color-mix(in srgb, var(--azul) 8%, transparent); border-left: 4px solid var(--azul); }
 .nota-html .aviso-warning, .nota-html .aviso-caution { background: color-mix(in srgb, var(--laranja) 12%, transparent); border-color: var(--laranja); }
 .nota-html .aviso-tip, .nota-html .aviso-success { background: color-mix(in srgb, var(--verde) 10%, transparent); border-color: var(--verde); }
-.nota-html .aviso-titulo { font-weight: 700; margin: 4px 0; text-transform: capitalize; }
+.nota-html .aviso-titulo { font-weight: 700; margin: 4px 0; }
+.nota-html .aviso-titulo::first-letter { text-transform: uppercase; }
 .nota-html li.caixa { list-style: none; margin-left: -22px; }
 .nota-html mark { background: color-mix(in srgb, var(--laranja) 35%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
 .nota-html .tabela { overflow-x: auto; }

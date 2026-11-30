@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RING Hub · seu hub pessoal no celular, morando no seu computador</title>
-<meta name="description" content="Tarefas, hábitos e dinheiro num app que você instala no celular em minutos. Roda no seu computador: sem conta, sem nuvem, sem mensalidade. Open source.">
+<meta name="description" content="Tarefas, agenda, estudos com revisão espaçada, KnowledgeBase de dev em Markdown, metas, finanças e saúde num app que você instala no celular. Roda no seu computador: sem conta, sem nuvem. Open source.">
 <meta property="og:title" content="RING Hub">
 <meta property="og:description" content="Seu hub pessoal no celular, morando no seu computador. Sem conta, sem nuvem, open source.">
 <meta property="og:image" content="https://isisalencastro.github.io/ring-hub/img/og.png">
@@ -22,6 +22,7 @@
 <header class="topo">
   <a href="#" class="marca"><img src="img/icone.svg" alt="" width="30" height="30">RING Hub</a>
   <nav aria-label="Página">
+    <a href="#areas">O que tem</a>
     <a href="#deck">Como funciona</a>
     <a href="#instalar">Instalar</a>
     <a href="https://github.com/isisalencastro/ring-hub" class="github">GitHub</a>
@@ -34,7 +35,7 @@
   <div class="hero-texto">
     <p class="selo">Open source · grátis · sem conta</p>
     <h1>Sua vida organizada no celular, <em>morando no seu computador.</em></h1>
-    <p class="lead">Tarefas, hábitos e dinheiro num app que você instala no celular em poucos minutos. Os dados ficam num arquivo no seu PC: nada de nuvem, cadastro ou mensalidade.</p>
+    <p class="lead">Tarefas, agenda, estudos, uma KnowledgeBase de dev, metas, finanças e saúde num app que você instala no celular. Tudo fica no seu PC: nada de nuvem, cadastro ou mensalidade.</p>
     <div class="acoes">
       <a href="#instalar" class="botao">Instalar agora</a>
       <a href="https://github.com/isisalencastro/ring-hub" class="botao secundario">Ver o código</a>
@@ -47,36 +48,73 @@
 </section>
 
 <ul class="fatos" aria-label="Em números">
+  <li><b>13</b> áreas da vida num app só</li>
   <li><b>0</b> contas para criar</li>
   <li><b>1</b> dependência no código</li>
-  <li><b>4</b> passos até o app no celular</li>
+  
   <li><b>MIT</b> use, mude e compartilhe</li>
 </ul>
 
+<section class="areas" id="areas" aria-labelledby="areas-titulo">
+  <h2 id="areas-titulo">Tudo que o dia de quem estuda e programa pede</h2>
+  <p class="lead">É a versão aberta da RING, o assistente pessoal que eu uso todo dia. Ficou tudo o que serve para qualquer pessoa; saiu o que era só meu.</p>
+  <ul class="grade-areas">
+    <li><b>Hoje</b><span>O dia numa tela: agenda, tarefas, hábitos, água, humor, provas chegando e saldo do mês.</span></li>
+    <li><b>Tarefas</b><span>Prioridade, etiquetas, hora, repetição e quadro A fazer, Em andamento, Feito.</span></li>
+    <li><b>Agenda</b><span>Compromissos que se repetem, semana e mês, lembretes e .ics para Google, Apple e Outlook.</span></li>
+    <li><b>Estudos</b><span>Matérias, provas, links, quadro de tópicos, cartões com revisão espaçada e pomodoro.</span></li>
+    <li><b>KnowledgeBase</b><span>Notas em Markdown no seu disco, com [[links]], #tags, grafo e modelos para quem programa.</span></li>
+    <li><b>Diário</b><span>Uma nota por dia, com humor e calendário. Abre igual no Obsidian.</span></li>
+    <li><b>Metas</b><span>Metas que se medem sozinhas pelo que você já faz no hub, e a roda da vida.</span></li>
+    <li><b>Finanças</b><span>Lançamentos, contas fixas e parcelas, saldo dia a dia, previsto e patrimônio.</span></li>
+    <li><b>Bem-estar</b><span>Hábitos com sequência de dias, foco, água, humor e peso.</span></li>
+    <li><b>Treinos</b><span>Exercícios e séries, plano da semana e recordes.</span></li>
+    <li><b>Calorias</b><span>Refeições e macros. Com a IA ligada, a foto do prato vira a lista de alimentos.</span></li>
+    <li><b>Marcos</b><span>Mapa de calor da sua atividade, conquistas e a linha do tempo dos seus marcos.</span></li>
+    <li><b>Ringo (IA)</b><span>Opcional. Conhece seu dia e suas notas e propõe tarefas e cartões; nada acontece sem o seu toque.</span></li>
+  </ul>
+</section>
+
 <section class="telas" aria-labelledby="telas-titulo">
-  <h2 id="telas-titulo">Três telas que cobrem o seu dia</h2>
+  <h2 id="telas-titulo">De perto</h2>
   <article class="tela">
-    <img src="img/cel-hoje.webp" width="390" height="844" alt="Tela Hoje" loading="lazy">
+    <img src="img/cel-hoje.webp" width="390" height="844" alt="Tela Hoje no celular" loading="lazy">
     <div>
       <p class="rotulo">Hoje</p>
       <h3>Abriu o app, já sabe o que fazer.</h3>
-      <p>As tarefas do dia, as atrasadas em vermelho, quantos hábitos já foram e o saldo do mês. Uma tela, sem caçar nada em menus.</p>
+      <p>Compromissos, tarefas do dia e atrasadas, hábitos, água e humor. Se uma prova está chegando, ela aparece aqui antes de você esquecer.</p>
     </div>
   </article>
   <article class="tela">
-    <img src="img/cel-habitos.webp" width="390" height="844" alt="Tela Hábitos" loading="lazy">
+    <img src="img/cel-estudos.webp" width="390" height="844" alt="Revisão de cartões no celular" loading="lazy">
     <div>
-      <p class="rotulo">Hábitos</p>
-      <h3>Um toque marca o dia.</h3>
-      <p>Cada hábito vira um cartão com emoji e cor. Ele mostra quantos dias seguidos você manteve e os últimos 7 dias em bolinhas, para a sequência ficar à vista.</p>
+      <p class="rotulo">Estudos</p>
+      <h3>Revisão espaçada sem planilha.</h3>
+      <p>Cada matéria tem provas, links, um quadro de tópicos e cartões de pergunta e resposta. O cartão volta no dia certo: errou, volta amanhã; acertou fácil, só daqui a uns dias.</p>
+    </div>
+  </article>
+  <article class="tela larga">
+    <img src="img/pc-kb.webp" width="1440" height="900" alt="Nota da KnowledgeBase no computador, com código e aviso" loading="lazy">
+    <div>
+      <p class="rotulo">KnowledgeBase de dev</p>
+      <h3>Seu segundo cérebro, em arquivos que são seus.</h3>
+      <p>Notas em Markdown na pasta <code>dados/kb</code>: abra no Obsidian ou no VS Code quando quiser. Ligue ideias com <code>[[links]]</code>, veja o grafo e comece rápido com modelos de TIL, snippet, decisão técnica (ADR), bug resolvido e resumo de aula. As páginas de cada matéria moram aqui também.</p>
     </div>
   </article>
   <article class="tela">
-    <img src="img/cel-dinheiro.webp" width="390" height="844" alt="Tela Dinheiro" loading="lazy">
+    <img src="img/cel-financas.webp" width="390" height="844" alt="Finanças no celular" loading="lazy">
     <div>
-      <p class="rotulo">Dinheiro</p>
-      <h3>Quanto entrou, quanto saiu, quanto sobrou.</h3>
-      <p>Lance o gasto na hora em que acontece, digitando o valor do jeito brasileiro: <code>1.234,56</code>. O saldo do mês se atualiza sozinho.</p>
+      <p class="rotulo">Finanças</p>
+      <h3>Quanto entrou, quanto saiu e quanto vai sobrar.</h3>
+      <p>Lance o gasto na hora, do jeito brasileiro (<code>1.234,56</code>), e a categoria se sugere sozinha. Aluguel, assinaturas e parcelas entram como previsto até você marcar Paguei.</p>
+    </div>
+  </article>
+  <article class="tela">
+    <img src="img/cel-metas.webp" width="390" height="844" alt="Metas no celular" loading="lazy">
+    <div>
+      <p class="rotulo">Metas</p>
+      <h3>Meta que se mede sozinha.</h3>
+      <p>"Estudar 5 h por semana" soma os minutos de estudo. "Ler todo dia" conta o hábito. "Guardar R$ 1.000" olha o mês. Você só acompanha o anel encher.</p>
     </div>
   </article>
 </section>
@@ -134,10 +172,11 @@ npm start</code></pre>
 <section class="dados" aria-labelledby="dados-titulo">
   <h2 id="dados-titulo">Seus dados ficam com você</h2>
   <ul>
-    <li><b>Um arquivo, no seu computador.</b> Tudo vive em <code>dados/hub.json</code>. Backup é copiar a pasta.</li>
+    <li><b>Arquivos no seu computador.</b> Tudo vive na pasta <code>dados/</code>: um JSON e as notas em <code>.md</code>. Backup é copiar a pasta.</li>
     <li><b>Só entra quem você deixa.</b> Cada aparelho entra com um código que muda a cada 5 minutos e trava depois de 5 erros.</li>
     <li><b>Dá para tirar a qualquer hora.</b> A aba Celular lista os aparelhos conectados; um toque desconecta.</li>
-    <li><b>Código aberto.</b> Leia, rode, mude. São poucos arquivos, sem framework e sem etapa de build.</li>
+    <li><b>IA só se você quiser.</b> Use o Ollama no próprio PC e nada sai de casa. A chave de um serviço na nuvem fica só no computador do hub.</li>
+    <li><b>Código aberto.</b> Leia, rode, mude. JavaScript puro, sem framework e sem etapa de build.</li>
   </ul>
 </section>
 
@@ -160,8 +199,20 @@ npm start</code></pre>
     <p>Todos os aparelhos conectados veem e mudam o mesmo hub. Serve para uma pessoa com vários aparelhos ou para um casal que divide as contas da casa.</p>
   </details>
   <details>
+    <summary>Posso usar a KnowledgeBase no Obsidian?</summary>
+    <p>Pode. As notas são arquivos <code>.md</code> comuns em <code>dados/kb</code>, com <code>[[links]]</code> e <code>#tags</code> do jeito do Obsidian. Abra a pasta como cofre; o que você mudar lá aparece no hub.</p>
+  </details>
+  <details>
+    <summary>Precisa de IA? Quanto custa?</summary>
+    <p>Não precisa. Tudo funciona sem IA. Se quiser o Ringo e a foto do prato, ligue em Ajustes: com o Ollama no seu computador é grátis; com um serviço na nuvem, você paga direto a ele.</p>
+  </details>
+  <details>
+    <summary>Lembretes funcionam com o app fechado?</summary>
+    <p>Os lembretes tocam no aparelho em que o hub estiver aberto. Notificação com o app fechado precisaria de um servidor de push na internet, e o hub não usa nenhum de propósito.</p>
+  </details>
+  <details>
     <summary>Qual a diferença para a RING?</summary>
-    <p>A RING é o meu assistente pessoal completo, com IA, cofre criptografado e várias áreas da vida. O RING Hub é o coração dela em versão aberta: o deck e o app no celular, simples o bastante para qualquer pessoa instalar e estudar.</p>
+    <p>A RING é o meu assistente pessoal completo, com IA, cofre criptografado e várias áreas da vida. O RING Hub traz todas as áreas dela, sem o que era só meu (cofre, empresa, redes sociais), simples o bastante para qualquer pessoa instalar e estudar.</p>
   </details>
 </section>
 

@@ -38,13 +38,13 @@ const mostrarCampos = (form) => {
 function cartaoMeta(ctx, m) {
   const p = progresso(m, ctx.estado, ctx.hoje());
   const pilar = ctx.estado.pilares.find((x) => x.id === m.pilar);
-  const fmt = (v) => (p.unidade === "R$" ? dinheiro(v) : `${Math.round(v * 10) / 10} ${p.unidade}`);
+  const fmt = (v) => (p.unidade === "R$" ? dinheiro(v) : `${Math.round(v * 10) / 10} ${p.unidade === "vezes" && v === 1 ? "vez" : p.unidade}`);
   const prazo = m.prazo ? diasAte(m.prazo, ctx.hoje()) : null;
   return `<li class="meta-cartao ${m.concluidaEm ? "concluida" : ""}" data-cor="${pilar?.cor ?? "azul"}">
     <button type="button" data-acao="meta-editar" data-id="${m.id}">
       ${anel(p.fracao, m.titulo)}
       <span class="meta-texto"><b>${esc(m.titulo)}</b>
-        <span>${p.unidade === "R$" ? `${dinheiro(p.atual)} de ${dinheiro(p.alvo)}` : `${fmt(p.atual)} de ${fmt(p.alvo).replace(` ${p.unidade}`, "")}`} ${m.medida.periodo && m.medida.tipo !== "manual" ? PERIODOS.find(([x]) => x === m.medida.periodo)[1] : ""}</span>
+        <span>${p.unidade === "R$" ? `${dinheiro(p.atual)} de ${dinheiro(p.alvo)}` : `${fmt(p.atual)} de ${Math.round(p.alvo * 10) / 10}`} ${m.medida.periodo && m.medida.tipo !== "manual" ? PERIODOS.find(([x]) => x === m.medida.periodo)[1] : ""}</span>
         <span class="meta">${pilar ? `<span class="etiqueta">${esc(pilar.nome)}</span>` : ""}${prazo !== null && !m.concluidaEm ? `<span class="${prazo < 0 ? "atrasada" : ""}">${prazo < 0 ? "prazo passou" : prazo === 0 ? "prazo hoje" : `${prazo} dias`}</span>` : ""}${m.concluidaEm ? `<span>concluída em ${diaCurto(m.concluidaEm)}</span>` : ""}</span>
       </span>
     </button>
