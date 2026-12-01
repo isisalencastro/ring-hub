@@ -807,3 +807,11 @@ dialog { color: var(--tinta); }
 .abas-kb small { opacity: 0.6; font-size: 11px; }
 .secao-kb .cartao-titulo .ico { display: inline-block; vertical-align: -3px; color: var(--azul); }
 .secao-ia { background: linear-gradient(135deg, var(--pastel-azul), var(--pedra) 60%); }
+
+/* Ditado: gravando, o botão fica coral e pulsa de leve; transcrevendo, o ícone gira. */
+.botao.secundario.ditando { background: var(--pastel-rosa, #ffe1e6); border-color: transparent; color: #8a1c2c; }
+.ditando .ico { color: #d6334a; animation: pulsar-ditado 1.2s ease-in-out infinite; }
+.botao[disabled] .ico { animation: girar-ditado 0.9s linear infinite; }
+@keyframes pulsar-ditado { 50% { opacity: 0.35; } }
+@keyframes girar-ditado { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ditando .ico, .botao[disabled] .ico { animation: none; } }

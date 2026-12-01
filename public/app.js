@@ -8,6 +8,7 @@ import { ico, ICONES } from "./icones.js";
 import { marca } from "./marca.js";
 import * as foco from "./foco.js";
 import * as busca from "./busca-rapida.js";
+import { ditar } from "./ditado.js";
 
 const MODULOS = ["hoje", "tarefas", "agenda", "estudos", "kb", "diario", "metas", "financas", "bemestar", "treinos", "calorias", "marcos", "agentes", "ringo", "busca", "ajustes", "celular", "mais"];
 const TELAS = Object.fromEntries((await Promise.all(MODULOS.map((m) => import(`./telas/${m}.js`)))).map((m) => [m.tela.id, m.tela]));
@@ -253,6 +254,7 @@ const ACOES_GERAIS = {
   "fechar-folha": () => fecharFolha(),
   "abrir-busca": () => busca.abrir(ctx),
   ...foco.acoes,
+  ditar,
 };
 
 async function despachar(nome, el, ev) {

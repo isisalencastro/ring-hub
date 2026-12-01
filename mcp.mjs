@@ -316,7 +316,7 @@ export async function atender(msg, ctx) {
   const p = msg.params ?? {};
   switch (msg.method) {
     case "initialize":
-      return resp({ protocolVersion: VERSAO_PROTOCOLO, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "ring-hub", title: "RING Hub", version: "2.2.0" }, instructions: INSTRUCOES });
+      return resp({ protocolVersion: VERSAO_PROTOCOLO, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "ring-hub", title: "RING Hub", version: "2.3.0" }, instructions: INSTRUCOES });
     case "ping":
       return resp({});
     case "tools/list":

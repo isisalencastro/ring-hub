@@ -132,7 +132,7 @@
     <li><span class="ic" data-ico="list-checks"></span><b>Tarefas</b><span>Escreva “pagar internet todo dia 10” e pronto. Prioridade, etiquetas, repetição e quadro.</span></li>
     <li><span class="ic" data-ico="calendar-days"></span><b>Agenda</b><span>Semana em grade de horas, mês e lista. Lembretes e .ics para Google, Apple e Outlook.</span></li>
     <li><span class="ic" data-ico="book-open"></span><b>Estudos</b><span>Matérias, provas, quadro de tópicos, cartões com revisão espaçada e pomodoro.</span></li>
-    <li><span class="ic" data-ico="notebook-pen"></span><b>KnowledgeBase</b><span>Notas, diário, estudos, sessões de trabalho e os aprendizados da IA, em Markdown no seu disco e prontos para o seu RAG.</span></li>
+    <li><span class="ic" data-ico="notebook-pen"></span><b>KnowledgeBase</b><span>Notas, diário, estudos, sessões de trabalho e os aprendizados da IA, em Markdown no seu disco e prontos para o seu RAG. Dá para ditar: você fala e ela escreve.</span></li>
     <li><span class="ic" data-ico="book-heart"></span><b>Diário</b><span>Uma nota por dia com humor e calendário. Abre igual no Obsidian.</span></li>
     <li><span class="ic" data-ico="target"></span><b>Metas</b><span>Metas que se medem sozinhas pelo que você já faz, e a roda da vida.</span></li>
     <li><span class="ic" data-ico="wallet"></span><b>Finanças</b><span>Saldo dia a dia, contas fixas e parcelas no previsto, e um semáforo do mês.</span></li>
@@ -256,6 +256,7 @@ npm start</code></pre>
   <details><summary>O que é MCP e por que importa?</summary><p>O Model Context Protocol é o jeito padrão de dar ferramentas e contexto a uma IA. Com ele, o Claude, o Cursor ou o seu agente usam o RING Hub direto: leem o seu dia, criam tarefas e guardam memórias, sem você copiar e colar nada.</p></details>
   <details><summary>A IA vê tudo? Posso limitar?</summary><p>Cada agente entra com uma chave só dele. Você escolhe se ele só lê ou também escreve, vê tudo o que ele fez em Agentes → Atividade e desconecta quando quiser. Nenhuma ferramenta apaga dados.</p></details>
   <details><summary>Onde fica o que a IA aprende sobre mim?</summary><p>Na aba <b>Aprendizados da IA</b> da sua KnowledgeBase (pasta <code>Aprendizados da IA</code>), em Markdown: um Perfil que você escreve e um arquivo por assunto, um fato por linha, com a fonte e o dia. O hub recusa guardar o que parece senha ou segredo.</p></details>
+  <details><summary>Dá para ditar as notas?</summary><p>Dá. Na KnowledgeBase e no Diário, o botão <b>Ditar</b> grava a sua voz e o texto entra na nota. Quem transcreve é o Whisper, rodando no seu computador: o áudio não sai de casa.</p></details>
   <details><summary>Dá para vetorizar a KnowledgeBase num RAG?</summary><p>Dá. Tudo é Markdown, e o botão <b>Exportar para RAG</b> gera um JSONL com a KB cortada em pedaços, cada um com seção, tags, links e data. Sobe direto no Pinecone, no Chroma ou no pgvector; o README tem o exemplo.</p></details>
   <details><summary>Qual a diferença para a RING?</summary><p>A RING é o meu assistente pessoal completo, com cofre criptografado, empresa e redes sociais. O RING Hub traz as áreas dela, com o mesmo visual e as mesmas mecânicas, sem o que era só meu, simples o bastante para qualquer pessoa instalar e estudar.</p></details>
 </section>

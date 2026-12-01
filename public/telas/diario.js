@@ -2,6 +2,7 @@
 import { mesDe, somarMeses, diasDoMes, deData } from "/nucleo/datas.mjs";
 import { paraHtml } from "/nucleo/markdown.mjs";
 import { esc, cabeca, secao, vazio, diaLongo, nomeMes, diaCurto, nomeDia, ico } from "../ui.js";
+import { botaoDitado } from "../ditado.js";
 import * as comp from "../componentes.js";
 
 const caminhoDoDia = (dia) => `Diário/${dia}.md`;
@@ -50,7 +51,7 @@ export const tela = {
     else if (editando)
       corpo = `<form data-form="dia" class="pilha"><input type="hidden" name="dia" value="${dia}">
         <textarea name="texto" rows="16" class="diario-texto" aria-label="Texto do dia">${esc(aberto.texto ?? modelo(dia))}</textarea>
-        <div class="acoes-form"><button class="botao">Salvar</button>${existe ? `<button type="button" class="botao secundario" data-acao="cancelar">Cancelar</button>` : ""}</div></form>`;
+        <div class="acoes-form"><button class="botao">Salvar</button>${botaoDitado("dia")}${existe ? `<button type="button" class="botao secundario" data-acao="cancelar">Cancelar</button>` : ""}</div></form>`;
     else corpo = `<article class="nota-html">${paraHtml(aberto.texto ?? "", ctx.kb.notas.map((n) => n.caminho))}</article><div class="acoes-form"><button type="button" class="botao" data-acao="editar" data-dia="${dia}">Editar</button><a class="botao secundario" href="#kb/${encodeURIComponent(caminhoDoDia(dia))}">Abrir na KB</a></div>`;
     return `
       ${cabeca("Diário")}

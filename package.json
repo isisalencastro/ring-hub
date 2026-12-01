@@ -1,6 +1,6 @@
 {
   "name": "ring-hub",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Hub pessoal open source e harness da sua IA: tarefas, agenda, estudos, KnowledgeBase de dev, metas, finanças e saúde no celular, com servidor MCP e memória da IA em Markdown. Sem conta e sem nuvem.",
   "type": "module",
   "license": "MIT",
@@ -28,5 +28,8 @@
     "pwa",
     "local-first",
     "self-hosted"
-  ]
+  ],
+  "optionalDependencies": {
+    "@huggingface/transformers": "^3.8.1"
+  }
 }

@@ -99,6 +99,15 @@ test("KB exportada para RAG em JSONL", async () => {
   assert.equal(new Set(linhas.map((l) => l.id)).size, linhas.length, "ids únicos");
 });
 
+test("ditado: só aceita áudio cru e da mesma origem", async () => {
+  const json = await post("/api/ditado", {});
+  assert.equal(json.status, 400);
+  const fora = await fetch(BASE + "/api/ditado", { method: "POST", headers: { "Content-Type": "application/octet-stream", Origin: "http://mau.com" }, body: new Uint8Array(10) });
+  assert.equal(fora.status, 403);
+  const estado = await (await fetch(BASE + "/api/ditado")).json();
+  assert.equal(typeof estado.disponivel, "boolean");
+});
+
 test("MCP pela ponte stdio", async () => {
   const chave = await criarChave("ler");
   const ponte = spawn(process.execPath, ["mcp-stdio.mjs"], { env: { ...process.env, HUB_URL: BASE, HUB_CHAVE: chave } });

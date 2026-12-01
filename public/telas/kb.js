@@ -3,6 +3,7 @@
 import { paraHtml, tituloDoCaminho, pastaDoCaminho, alternarCaixa, resolverLink, MODELOS } from "/nucleo/markdown.mjs";
 import { esc, cabeca, secao, vazio, campo, opcoes, ico } from "../ui.js";
 import { SECOES, secaoDaNota } from "/nucleo/secoes.mjs";
+import { botaoDitado } from "../ditado.js";
 
 const nota = { caminho: null, texto: "", carregando: false, editada: 0 };
 
@@ -136,7 +137,7 @@ function ler(ctx, caminho, editando) {
       ? vazio("Não deu para abrir.")
       : editando
         ? `<form data-form="salvar" class="editor"><input type="hidden" name="caminho" value="${esc(caminho)}">
-            <div class="editor-barra"><button class="botao">Salvar</button><a class="botao secundario" href="#kb/${encodeURIComponent(caminho)}">Cancelar</a>
+            <div class="editor-barra"><button class="botao">Salvar</button><a class="botao secundario" href="#kb/${encodeURIComponent(caminho)}">Cancelar</a>${botaoDitado("salvar")}
             <span class="sobre">Markdown. <code>[[Nota]]</code> liga notas, <code>#tag</code> marca assunto, <code>- [ ]</code> vira caixa.</span></div>
             <div class="editor-lados"><textarea name="texto" spellcheck="true" aria-label="Texto da nota" data-acao-tecla="editor">${esc(nota.texto)}</textarea>
             <div class="nota-html previa" aria-label="Prévia">${paraHtml(nota.texto, caminhos)}</div></div></form>`

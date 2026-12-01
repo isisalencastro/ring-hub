@@ -14,6 +14,7 @@ import { aplicar, COLECOES, ErroAcao, estadoVazio, validar } from "./nucleo/esqu
 import { criarKb } from "./kb.mjs";
 import { IA_PADRAO, perguntar, validarConfigIa } from "./ia.mjs";
 import { atender } from "./mcp.mjs";
+import { criarDitado, pastaDosModelos, TAXA, MAXIMO_S } from "./ditado.mjs";
 import { PERFIL, TEXTO_PERFIL, PASTA_MEMORIA, PASTA_MEMORIA_ANTIGA, caminhoDoAssunto, comFato } from "./nucleo/memoria.mjs";
 import { PASTA_SESSOES } from "./nucleo/secoes.mjs";
 import { paraJsonl } from "./nucleo/rag.mjs";
@@ -67,6 +68,7 @@ await kb.criarPasta(PASTA_SESSOES);
 // A memória da IA começa com o Perfil (também em hubs criados antes dela existir).
 await kb.ler(PERFIL).catch(() => kb.salvar(PERFIL, TEXTO_PERFIL));
 let atividade = await lerJson("atividade.json", []);
+const ditado = criarDitado(pastaDosModelos(DADOS));
 
 // Uma ação por vez, para duas mudanças ao mesmo tempo não se atropelarem no arquivo.
 let fila = Promise.resolve();
@@ -298,6 +300,28 @@ async function api(req, res, caminho) {
     });
     avisarTodos("kb");
     return responder(res, 200, resposta);
+  }
+
+  // ---------- Ditado (o navegador grava, o Whisper transcreve aqui) ----------
+  if (caminho === "/api/ditado" && req.method === "GET") {
+    if (q.get("preparar") === "1") ditado.preparar();
+    return responder(res, 200, await ditado.estado());
+  }
+  if (caminho === "/api/ditado" && req.method === "POST") {
+    if (req.headers["content-type"] !== "application/octet-stream") throw new ErroAcao("envie o áudio cru");
+    const limite = TAXA * 2 * (MAXIMO_S + 30);
+    const partes = [];
+    let tamanho = 0;
+    for await (const p of req) {
+      tamanho += p.length;
+      if (tamanho > limite) throw new ErroAcao("gravação longa demais (máximo 15 minutos)");
+      partes.push(p);
+    }
+    try {
+      return responder(res, 200, { texto: await ditado.transcrever(Buffer.concat(partes)) });
+    } catch (e) {
+      throw new ErroAcao(e.message);
+    }
   }
 
   // ---------- IA ----------

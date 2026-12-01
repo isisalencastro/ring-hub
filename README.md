@@ -155,6 +155,17 @@ e como quer ser tratado) e um arquivo por assunto (`Estudos.md`, `Rotina.md`…)
 Fato repetido não entra de novo, e o hub recusa guardar o que parece senha ou segredo. Você lê, corrige e apaga em
 **Agentes → Aprendizados**, na KnowledgeBase ou no próprio Obsidian. O Ringo, a IA de dentro do app, lê e propõe memórias do mesmo jeito.
 
+### Ditado nas notas
+
+Na KnowledgeBase e no Diário, o botão **Ditar** grava a sua voz e o texto entra onde está o cursor. A transcrição
+roda no computador do hub, com o Whisper (`onnx-community/whisper-base`, ~80 MB, baixado na primeira vez para
+`dados/modelos`); o áudio fica só na memória e nada vai para a internet. A biblioteca é opcional e pesada (~380 MB):
+o `npm i` já a instala; se der erro no Node mais novo, rode `npm i --ignore-scripts`. Para um modelo maior, use
+`HUB_DITADO_MODELO=onnx-community/whisper-small`.
+
+O navegador só libera o microfone no computador do hub (`localhost`) ou por HTTPS. No celular pelo Wi-Fi comum, use o
+microfone do teclado; pelo Tailscale com HTTPS (`tailscale serve --bg 4747`) o botão funciona também no celular.
+
 ### Sessões de trabalho
 
 Ao fim de uma sessão (código, estudo, projeto), o agente chama `registrar_sessao` e a KnowledgeBase ganha
