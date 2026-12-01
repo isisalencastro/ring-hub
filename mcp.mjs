@@ -1,5 +1,5 @@
 // O RING Hub como servidor MCP (Model Context Protocol): a IA pessoal da pessoa lê o hub, escreve nele e guarda o
-// que aprende sobre ela na pasta Memória da KnowledgeBase. Transporte "Streamable HTTP" sem sessão (cada POST em /mcp
+// que aprende sobre ela na pasta Aprendizados da IA da KnowledgeBase. Transporte "Streamable HTTP" sem sessão (cada POST em /mcp
 // é uma mensagem JSON-RPC e a resposta vem no corpo); clientes só de stdio usam a ponte mcp-stdio.mjs.
 // Cada agente entra com uma chave própria, só leitura ou leitura e escrita. Nada aqui apaga coisa nenhuma.
 import { hoje as hojeDe, mesDe, somarDias } from "./nucleo/datas.mjs";
@@ -10,6 +10,7 @@ import { progresso } from "./nucleo/metas.mjs";
 import { interpretar } from "./nucleo/linguagem.mjs";
 import { PASTA_MEMORIA, PERFIL, caminhoDoAssunto, comFato } from "./nucleo/memoria.mjs";
 import { ErroAcao } from "./nucleo/esquemas.mjs";
+import { SECOES, secaoDaNota, caminhoDaSessao, textoDaSessao } from "./nucleo/secoes.mjs";
 
 export const VERSAO_PROTOCOLO = "2025-06-18";
 
@@ -17,6 +18,7 @@ const INSTRUCOES = `Este é o RING Hub da pessoa: tarefas, agenda, estudos, fina
 Comece lendo "memorias" (o Perfil e o que já foi aprendido) para saber com quem está falando.
 Quando aprender algo duradouro sobre a pessoa (preferência, rotina, objetivo, jeito de estudar), guarde com "lembrar", um fato curto por vez, no assunto certo. Não guarde segredos, senhas ou dados de terceiros.
 Para criar coisas a partir do que ela disser, prefira "capturar" com a frase dela ("dentista sexta 14:30", "gastei 30 no mercado").
+Ao fim de uma sessão de trabalho com a pessoa (código, estudo, projeto), documente com "registrar_sessao": o que foi feito, as decisões e os próximos passos.
 Responda em português do Brasil. Datas no formato AAAA-MM-DD.`;
 
 const obj = (props, req = []) => ({ type: "object", properties: props, required: req, additionalProperties: false });
@@ -131,11 +133,14 @@ const FERRAMENTAS = {
   },
   listar_notas: {
     escopo: "ler",
-    descricao: "Notas da KnowledgeBase (Markdown), com links e tags. Pode filtrar por pasta (ex.: Estudos, TIL, Memória).",
-    entrada: obj({ pasta: S("Pasta, ex.: Estudos/Algoritmos") }),
-    fazer: async ({ kb }, { pasta }) => {
+    descricao: "Notas da KnowledgeBase (Markdown), com links e tags. Filtra por seção (notas, diario, estudos, sessoes, ia) ou por pasta.",
+    entrada: obj({ secao: S("Seção da KB", { enum: SECOES.map((s) => s.id) }), pasta: S("Pasta, ex.: Estudos/Algoritmos") }),
+    fazer: async ({ kb }, { secao, pasta }) => {
       const { notas } = await kb.listar();
-      return notas.filter((n) => !pasta || n.caminho.startsWith(pasta.replace(/\/$/, "") + "/")).slice(0, 300).map((n) => ({ caminho: n.caminho, links: n.links, tags: n.tags }));
+      return notas
+        .filter((n) => (!pasta || n.caminho.startsWith(pasta.replace(/\/$/, "") + "/")) && (!secao || secaoDaNota(n.caminho) === secao))
+        .slice(0, 300)
+        .map((n) => ({ caminho: n.caminho, secao: secaoDaNota(n.caminho), links: n.links, tags: n.tags }));
     },
   },
   ler_nota: {
@@ -146,7 +151,7 @@ const FERRAMENTAS = {
   },
   memorias: {
     escopo: "ler",
-    descricao: "Tudo o que a IA já sabe sobre a pessoa: o Perfil e os fatos aprendidos por assunto (pasta Memória). Leia no começo da conversa.",
+    descricao: "Tudo o que a IA já sabe sobre a pessoa: o Perfil e os fatos aprendidos por assunto (pasta Aprendizados da IA). Leia no começo da conversa.",
     entrada: obj({ assunto: S("Só um assunto, ex.: Estudos") }),
     fazer: async ({ kb }, { assunto }) => {
       const { notas } = await kb.listar();
@@ -156,9 +161,38 @@ const FERRAMENTAS = {
   },
 
   // ---------- escrita ----------
+  registrar_sessao: {
+    escopo: "escrever",
+    descricao: "Documenta uma sessão de trabalho na KnowledgeBase (Sessões/AAAA-MM-DD Título.md): resumo, o que foi feito, decisões e próximos passos. Mesmo título no mesmo dia entra como continuação.",
+    entrada: obj(
+      {
+        titulo: S("Título curto, ex.: Deploy do portfólio"),
+        resumo: S("Duas ou três frases sobre a sessão"),
+        feito: { type: "array", items: { type: "string" }, description: "O que foi feito, um item por linha" },
+        decisoes: { type: "array", items: { type: "string" }, description: "Decisões tomadas e por quê" },
+        proximos: { type: "array", items: { type: "string" }, description: "Próximos passos (viram caixas de marcar)" },
+        projeto: S("Projeto, se houver"),
+      },
+      ["titulo"],
+    ),
+    fazer: async ({ kb, agente }, a) => {
+      const dia = hojeDe();
+      const caminho = caminhoDaSessao(dia, a.titulo);
+      const atual = await kb.ler(caminho).catch(() => "");
+      const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      let texto;
+      try {
+        texto = textoDaSessao(atual, { ...a, autor: agente.nome, dia, hora });
+      } catch (e) {
+        throw new ErroAcao(e.message);
+      }
+      await kb.salvar(caminho, texto);
+      return { caminho, continuacao: !!atual };
+    },
+  },
   lembrar: {
     escopo: "escrever",
-    descricao: "Guarda um fato duradouro sobre a pessoa na memória (Memória/<assunto>.md). Um fato curto por chamada. Repetido não entra de novo. Nunca guarde senhas, dados de cartão ou segredos.",
+    descricao: "Guarda um fato duradouro sobre a pessoa na memória (Aprendizados da IA/<assunto>.md). Um fato curto por chamada. Repetido não entra de novo. Nunca guarde senhas, dados de cartão ou segredos.",
     entrada: obj({ fato: S("O fato, em uma frase. Ex.: Prefere estudar à noite, depois das 20h"), assunto: S("Assunto: Rotina, Estudos, Carreira, Saúde, Dinheiro, Preferências, Projetos…") }, ["fato", "assunto"]),
     fazer: async ({ kb, agente }, { fato, assunto }) => {
       if (/senha|password|cart[aã]o de cr[eé]dito|cvv|token|chave (de )?api/i.test(fato)) throw new ErroAcao("isso parece um segredo; a memória não guarda segredos");
@@ -282,7 +316,7 @@ export async function atender(msg, ctx) {
   const p = msg.params ?? {};
   switch (msg.method) {
     case "initialize":
-      return resp({ protocolVersion: VERSAO_PROTOCOLO, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "ring-hub", title: "RING Hub", version: "2.1.0" }, instructions: INSTRUCOES });
+      return resp({ protocolVersion: VERSAO_PROTOCOLO, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "ring-hub", title: "RING Hub", version: "2.2.0" }, instructions: INSTRUCOES });
     case "ping":
       return resp({});
     case "tools/list":

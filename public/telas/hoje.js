@@ -63,7 +63,7 @@ function suaSemana(e, dia, modo) {
 
 // O que os agentes fizeram hoje, numa linha: "Sua IA aprendeu 2 coisas sobre você e criou 1 tarefa".
 function faixaIa(ctx, dia) {
-  const hoje = (ctx.agentes?.atividade ?? []).filter((a) => a.ok && a.em.slice(0, 10) === dia && a.escreveu);
+  const hoje = (ctx.agentes?.atividade ?? []).filter((a) => a.ok && new Date(a.em).toLocaleDateString("sv") === dia && a.escreveu);
   if (!hoje.length) return [];
   const aprendeu = hoje.filter((a) => a.ferramenta === "lembrar").length;
   const criou = hoje.length - aprendeu;

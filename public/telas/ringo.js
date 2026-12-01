@@ -1,5 +1,6 @@
 // Ringo: a IA do hub (opcional). Conversa sabendo do seu dia e, se você pedir, das suas notas. Pode propor ações
 // (criar tarefa, compromisso, lançamento…), mas nada acontece sem o seu toque em "Fazer".
+import { PASTA_MEMORIA } from "/nucleo/memoria.mjs";
 import { mesDe, somarDias } from "/nucleo/datas.mjs";
 import { tarefasDoDia, eventosDoDia, valeNoDia } from "/nucleo/vida.mjs";
 import { resumoDoMes, dinheiro } from "/nucleo/financas.mjs";
@@ -55,7 +56,7 @@ const SISTEMA = (ctx, notas, memoria) => `Você é o Ringo, assistente do RING H
 Use o contexto abaixo; não invente dados que não estão nele.
 
 ${contexto(ctx)}
-${memoria ? `\nO que você já sabe sobre a pessoa (pasta Memória, escrita por ela e pelas IAs):\n${memoria}\n` : ""}
+${memoria ? `\nO que você já sabe sobre a pessoa (pasta Aprendizados da IA, escrita por ela e pelas IAs):\n${memoria}\n` : ""}
 ${notas ? `\nTrechos das notas da pessoa (KnowledgeBase):\n${notas}\n` : ""}
 Quando aprender algo duradouro sobre a pessoa (preferência, rotina, objetivo), proponha guardar assim, um fato por bloco:
 \`\`\`lembrar
@@ -87,10 +88,10 @@ function partes(texto) {
 
 const descrever = (a) => a.tipo === "lembrar" ? `Lembrar (${a.assunto}): ${a.fato}` : `${{ tarefas: "Tarefa", eventos: "Compromisso", lembretes: "Lembrete", lancamentos: "Lançamento", habitos: "Hábito", cartoes: "Cartão", marcos: "Marco", metas: "Meta" }[a.colecao]}: ${a.dados?.titulo ?? a.dados?.texto ?? a.dados?.descricao ?? a.dados?.frente ?? ""}${a.dados?.data ? ` (${a.dados.data}${a.dados.hora ? ` ${a.dados.hora}` : ""})` : ""}${a.dados?.valor ? ` ${dinheiro(a.dados.valor)}` : ""}`;
 
-// Perfil e fatos aprendidos (pasta Memória), no máximo ~6 mil caracteres.
+// Perfil e fatos aprendidos (pasta Aprendizados da IA), no máximo ~6 mil caracteres.
 async function lerMemoria(ctx) {
   const { notas } = await ctx.carregarKb(true).catch(() => ({ notas: [] }));
-  const da = notas.filter((n) => n.caminho.startsWith("Memória/"));
+  const da = notas.filter((n) => n.caminho.startsWith(PASTA_MEMORIA + "/"));
   const textos = await Promise.all(da.map((n) => ctx.pedir(`/api/kb/nota?caminho=${encodeURIComponent(n.caminho)}`).then((x) => x.texto, () => "")));
   return textos.join("\n\n").slice(0, 6000);
 }

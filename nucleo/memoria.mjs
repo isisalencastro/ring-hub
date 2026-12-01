@@ -1,8 +1,9 @@
-// A memória da IA: o que os agentes aprendem sobre a pessoa vira nota na KnowledgeBase, na pasta Memória.
-// Um arquivo por assunto (Memória/Estudos.md, Memória/Rotina.md…) com um fato por linha, e o Perfil.md, um resumo
+// A memória da IA: o que os agentes aprendem sobre a pessoa vira nota na KnowledgeBase, na pasta Aprendizados da IA.
+// Um arquivo por assunto (Aprendizados da IA/Estudos.md, …/Rotina.md) com um fato por linha, e o Perfil.md, um resumo
 // que a própria pessoa (ou a IA, com permissão) mantém. Tudo Markdown: a pessoa lê, corrige e apaga quando quiser.
 
-export const PASTA_MEMORIA = "Memória";
+export const PASTA_MEMORIA = "Aprendizados da IA";
+export const PASTA_MEMORIA_ANTIGA = "Memória"; // nome até a 2.1; o servidor renomeia a pasta na primeira vez
 export const PERFIL = `${PASTA_MEMORIA}/Perfil.md`;
 
 export const TEXTO_PERFIL = `# Perfil

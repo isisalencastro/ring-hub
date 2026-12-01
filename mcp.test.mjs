@@ -1,7 +1,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -9,6 +9,9 @@ import { join } from "node:path";
 const PORTA = 4900 + Math.floor(Math.random() * 90);
 const BASE = `http://localhost:${PORTA}`;
 const dados = await mkdtemp(join(tmpdir(), "hub-mcp-"));
+// Um hub antigo (2.1), com a memória ainda na pasta "Memória": o servidor precisa renomear sem perder nada.
+await mkdir(join(dados, "kb", "Memória"), { recursive: true });
+await writeFile(join(dados, "kb", "Memória", "Rotina.md"), "# Rotina\n\n- Acorda às 7h · _Você, 2026-11-01_\n");
 const hub = spawn(process.execPath, ["servidor.mjs"], { env: { ...process.env, PORT: String(PORTA), HUB_DADOS: dados }, stdio: "ignore" });
 after(() => hub.kill());
 for (let i = 0; i < 50; i++) {
@@ -58,7 +61,20 @@ test("MCP: a IA captura, cria, conclui e aprende sobre a pessoa", async () => {
   assert.equal(r.isError, true, "não guarda segredos");
   r = await chamar(chave, "memorias", {});
   const textos = r.structuredContent.itens.map((x) => x.caminho);
-  assert.ok(textos.includes("Memória/Perfil.md") && textos.includes("Memória/Estudos.md"));
+  assert.ok(textos.includes("Aprendizados da IA/Perfil.md") && textos.includes("Aprendizados da IA/Estudos.md"));
+  assert.ok(textos.includes("Aprendizados da IA/Rotina.md"), "a pasta antiga Memória foi renomeada");
+  r = await chamar(chave, "registrar_sessao", { titulo: "Deploy do portfólio", resumo: "Subi o site novo.", feito: ["Build", "Deploy"], proximos: ["Revisar SEO"] });
+  assert.equal(r.structuredContent.continuacao, false);
+  const sessao = r.structuredContent.caminho;
+  assert.match(sessao, /^Sessões\/\d{4}-\d{2}-\d{2} Deploy do portfólio\.md$/);
+  r = await chamar(chave, "registrar_sessao", { titulo: "Deploy do portfólio", feito: ["Ajustei o cache"] });
+  assert.equal(r.structuredContent.continuacao, true);
+  r = await chamar(chave, "ler_nota", { caminho: sessao });
+  assert.match(r.structuredContent.texto, /tipo: sessao[\s\S]*- \[ \] Revisar SEO[\s\S]*Continuação[\s\S]*Ajustei o cache/);
+  r = await chamar(chave, "registrar_sessao", { titulo: "Vazia" });
+  assert.equal(r.isError, true, "sessão sem conteúdo é recusada");
+  r = await chamar(chave, "listar_notas", { secao: "sessoes" });
+  assert.deepEqual(r.structuredContent.itens.map((n) => n.caminho), [sessao]);
   r = await chamar(chave, "escrever_nota", { caminho: "TIL/Closures", texto: "# Closures\n\nFunção que lembra o escopo." });
   assert.equal(r.structuredContent.caminho, "TIL/Closures.md");
   r = await chamar(chave, "escrever_nota", { caminho: "../fora.md", texto: "x" });
@@ -70,6 +86,17 @@ test("MCP: a IA captura, cria, conclui e aprende sobre a pessoa", async () => {
   const ag = await (await fetch(`${BASE}/api/agentes`)).json();
   assert.ok(ag.atividade.some((a) => a.ferramenta === "lembrar" && a.agente === "Teste escrever"));
   assert.ok(ag.agentes.every((a) => !("hash" in a)), "o hash da chave não sai do servidor");
+});
+
+test("KB exportada para RAG em JSONL", async () => {
+  const r = await fetch(`${BASE}/api/kb/rag.jsonl`);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("content-type"), /ndjson/);
+  const linhas = (await r.text()).trim().split("\n").map((l) => JSON.parse(l));
+  const secoes = new Set(linhas.map((l) => l.secao));
+  assert.ok(secoes.has("ia") && secoes.has("sessoes") && secoes.has("notas"));
+  assert.ok(linhas.every((l) => l.id && l.texto && l.caminho));
+  assert.equal(new Set(linhas.map((l) => l.id)).size, linhas.length, "ids únicos");
 });
 
 test("MCP pela ponte stdio", async () => {

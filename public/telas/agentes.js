@@ -7,7 +7,7 @@ import { ringo } from "../marca.js";
 
 const ABAS = [
   ["conectar", "Conectar"],
-  ["memoria", "Memória"],
+  ["memoria", "Aprendizados"],
   ["atividade", "Atividade"],
 ];
 const memoria = { notas: null, carregando: false };
@@ -55,7 +55,7 @@ function conectar(ctx) {
           <div>${ringo(lista.length ? "feliz" : "calmo", 96)}</div>
           <div>
             <h2>Sua IA, com memória e com a sua vida à mão.</h2>
-            <p class="sobre">Conecte qualquer agente que fale MCP. Ele lê seu dia, suas notas e o que já aprendeu sobre você, cria tarefas e compromissos a partir do que você disser e guarda o que aprender na pasta <code>Memória</code> da sua KnowledgeBase. Tudo no seu computador.</p>
+            <p class="sobre">Conecte qualquer agente que fale MCP. Ele lê seu dia, suas notas e o que já aprendeu sobre você, cria tarefas e compromissos a partir do que você disser e guarda o que aprender sobre você na aba <b>Aprendizados da IA</b> da sua KnowledgeBase, além de documentar as sessões de trabalho. Tudo no seu computador.</p>
           </div>
         </section>
         ${secao(
@@ -97,7 +97,7 @@ function memoriaTela(ctx) {
       <div class="coluna-pilha">
         <section class="cartao">
           <div class="cartao-titulo"><span>${ico("brain", 18)} O que a IA sabe sobre você <span class="conta">${total} fatos</span></span></div>
-          <p class="sobre" style="margin-top:-6px">Cada linha é um arquivo Markdown na pasta <code>Memória</code>. Apague o que não for verdade: a IA lê isto antes de falar com você.</p>
+          <p class="sobre" style="margin-top:-6px">Cada assunto é um arquivo Markdown na pasta <code>Aprendizados da IA</code> da KB. Apague o que não for verdade: a IA lê isto antes de falar com você.</p>
         </section>
         ${assuntos.length
           ? assuntos

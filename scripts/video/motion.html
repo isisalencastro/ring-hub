@@ -195,7 +195,7 @@ cena(9.0, (t) => {
   </div>`;
 });
 
-// 9. Sua IA pelo MCP: o agente pergunta, chama as ferramentas do hub e o fato novo entra na Memória.
+// 9. Sua IA pelo MCP: o agente pergunta, chama as ferramentas do hub e o fato novo entra nos Aprendizados da IA.
 cena(7.4, (t) => {
   const dur = 7.4;
   const linhas = [
@@ -220,7 +220,7 @@ cena(7.4, (t) => {
       <div style="padding:26px 32px;font:27px/1.6 M,monospace;color:#e6ebff">${corpo}</div>
     </div>
     <div class="abs" style="left:1180px;top:430px;width:630px;background:#fff;border-radius:30px;padding:34px 38px;box-shadow:0 40px 90px -30px rgba(16,38,110,.45);opacity:${lim(nota * 2)};transform:scale(${0.8 + nota * 0.2}) translateY(${-fato * 8}px) rotate(${(1 - nota) * 4}deg)">
-      <div style="font:600 19px M,monospace;color:#5d6b8a;display:flex;gap:10px;align-items:center"><span style="color:#2350ff">${ico("brain", 22)}</span>Memória/Estudos.md</div>
+      <div style="font:600 19px M,monospace;color:#5d6b8a;display:flex;gap:10px;align-items:center"><span style="color:#2350ff">${ico("brain", 22)}</span>Aprendizados da IA/Estudos.md</div>
       <div style="font-size:40px;font-weight:800;letter-spacing:-.03em;margin:12px 0 16px">Estudos</div>
       <div style="font-size:25px;line-height:1.5;color:#5d6b8a">• Usa cartões para revisar</div>
       <div style="font-size:25px;line-height:1.5;margin:8px -14px 0;padding:8px 14px;border-radius:14px;background:rgba(217,241,227,${fato});opacity:${fato};transform:translateX(${(1 - fato) * -30}px)">• Estuda melhor à noite <span style="color:#5d6b8a;font-size:20px">· Claude, hoje</span></div>

@@ -156,13 +156,13 @@ export function criarKb(raiz, lixeira) {
 
   async function tudo() {
     await listar();
-    return [...indice].map(([caminho, n]) => ({ caminho, texto: n.texto }));
+    return [...indice].map(([caminho, n]) => ({ caminho, texto: n.texto, editada: n.editada }));
   }
 
   /** Primeira vez: cria a pasta com uma nota de boas-vindas e as pastas de uso comum. */
   async function semear() {
     if (await existe(raiz)) return;
-    for (const p of ["Diário", "Estudos", "TIL", "Snippets", "Projetos"]) await mkdir(join(raiz, p), { recursive: true });
+    for (const p of ["Diário", "Estudos", "Sessões", "TIL", "Snippets", "Projetos"]) await mkdir(join(raiz, p), { recursive: true });
     await salvar(
       "Comece aqui.md",
       `# Comece aqui
@@ -183,7 +183,12 @@ Dá para abrir a mesma pasta no [Obsidian](https://obsidian.md) ou no VS Code.
 
 - **Diário**: uma nota por dia, criada pela área Diário.
 - **Estudos**: cada matéria da área Estudos tem uma subpasta aqui com as páginas dela.
+- **Sessões**: as sessões de trabalho documentadas, por você ou pelo seu agente de IA.
+- **Aprendizados da IA**: o que a sua IA aprendeu sobre você, um fato por linha. Comece pelo Perfil.
 - **TIL**, **Snippets**, **Projetos**: para o que você aprende e constrói.
+
+Tudo é Markdown puro: dá para vetorizar a KB inteira num RAG (Pinecone, Chroma, pgvector) com o botão
+**Exportar para RAG**, que gera um arquivo JSONL com os pedaços e os metadados de cada nota.
 
 > [!tip] Dica
 > Faça backup copiando a pasta \`dados\` inteira, ou transforme \`dados/kb\` num repositório git.

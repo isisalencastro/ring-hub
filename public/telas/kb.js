@@ -2,6 +2,7 @@
 // Rotas: #kb (início), #kb/<caminho> (ler), #kb/<caminho>/editar, #kb/tag/<tag>, #kb/novo/<título>, #kb/grafo.
 import { paraHtml, tituloDoCaminho, pastaDoCaminho, alternarCaixa, resolverLink, MODELOS } from "/nucleo/markdown.mjs";
 import { esc, cabeca, secao, vazio, campo, opcoes, ico } from "../ui.js";
+import { SECOES, secaoDaNota } from "/nucleo/secoes.mjs";
 
 const nota = { caminho: null, texto: "", carregando: false, editada: 0 };
 
@@ -43,9 +44,20 @@ function formNova(ctx, titulo = "", pasta = "") {
   </form>`;
 }
 
+// As abas da KB: tudo, ou uma seção (Notas, Diário, Estudos, Sessões, Aprendizados da IA).
+function abas(ctx, aba) {
+  const conta = Object.fromEntries(SECOES.map((s) => [s.id, 0]));
+  for (const n of ctx.kb.notas) conta[secaoDaNota(n.caminho)]++;
+  return `<div class="subbarra"><nav class="segmentos abas-kb" aria-label="Seções da KnowledgeBase">
+    <a href="#kb" ${!aba ? 'aria-current="page"' : ""}>Tudo</a>
+    ${SECOES.map((s) => `<a href="#kb/secao/${s.id}" ${s.id === aba ? 'aria-current="page"' : ""}>${ico(s.icone, 14)}${esc(s.nome)} <small>${conta[s.id]}</small></a>`).join("")}
+  </nav></div>`;
+}
+
 // O painel da esquerda, como na RING: busca, criar nota ou pasta e a árvore.
-function moldura(ctx, atual, conteudo) {
+function moldura(ctx, atual, conteudo, aba = atual ? secaoDaNota(atual) : null) {
   return `${cabeca("KnowledgeBase")}
+    ${abas(ctx, aba)}
     <div class="grade lateral">
       <aside class="cartao">
         <form data-form="buscar" class="captura"><input type="search" name="q" placeholder="Buscar nas notas" aria-label="Buscar nas notas" value="${esc(ctx.cache.kbBusca?.q ?? "")}" style="min-height:40px;font-size:14px"></form>
@@ -53,6 +65,7 @@ function moldura(ctx, atual, conteudo) {
           <button type="button" class="botao secundario mini" data-acao="nota-nova">${ico("file-plus", 14)}Nota</button>
           <button type="button" class="botao secundario mini" data-acao="pasta-nova">${ico("folder-plus", 14)}Pasta</button>
           <a class="botao secundario mini" href="#kb/grafo">${ico("network", 14)}Rede</a>
+          <a class="botao secundario mini" href="/api/kb/rag.jsonl" download title="Baixa a KB em pedaços com metadados (JSONL) para vetorizar no Pinecone, Chroma ou pgvector">${ico("brain", 14)}Exportar para RAG</a>
         </div>
         ${arvore(ctx.kb, atual)}
       </aside>
@@ -76,6 +89,31 @@ function inicio(ctx) {
       ${secao("Editadas por último", recentes.length ? `<ul class="lista">${recentes.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a><span class="data">${esc(pastaDoCaminho(n.caminho))}</span></li>`).join("")}</ul>` : vazio("Nenhuma nota."))}
       ${secao("Tags", tags.size ? `<div class="tags">${[...tags].sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#kb/tag/${encodeURIComponent(t)}" class="tag">#${esc(t)} <small>${n}</small></a>`).join("")}</div>` : vazio("Escreva #assunto numa nota."))}
     </div>`,
+  );
+}
+
+// O que cada seção oferece para criar. Diário e Estudos têm área própria; os aprendizados se editam em Agentes.
+const CRIAR = {
+  notas: `<button type="button" class="botao mini" data-acao="nota-nova">${ico("file-plus", 14)}Nova nota</button>`,
+  diario: `<a class="botao mini" href="#diario">${ico("pencil", 14)}Escrever hoje</a>`,
+  estudos: `<a class="botao mini" href="#estudos">${ico("book-open", 14)}Abrir Estudos</a>`,
+  sessoes: `<button type="button" class="botao mini" data-acao="nota-nova" data-modelo="sessao">${ico("file-plus", 14)}Registrar sessão</button>`,
+  ia: `<a class="botao mini" href="#agentes/memoria">${ico("brain", 14)}Ensinar e corrigir</a>`,
+};
+
+function porSecao(ctx, id) {
+  const s = SECOES.find((x) => x.id === id) ?? SECOES[0];
+  const datadas = s.id === "diario" || s.id === "sessoes"; // o nome começa com a data: a mais nova primeiro
+  const notas = ctx.kb.notas.filter((n) => secaoDaNota(n.caminho) === s.id).sort((a, b) => (datadas ? b.caminho.localeCompare(a.caminho) : b.editada - a.editada));
+  return moldura(
+    ctx,
+    null,
+    `<section class="cartao secao-kb secao-${s.id}">
+      <div class="cartao-titulo"><span>${ico(s.icone, 18)} ${esc(s.nome)} <span class="conta">${notas.length} ${notas.length === 1 ? "nota" : "notas"}</span></span>${CRIAR[s.id]}</div>
+      <p class="sobre">${esc(s.sobre)}${s.pasta ? ` Pasta <code>${esc(s.pasta)}</code>.` : ""}</p>
+      ${notas.length ? `<ul class="lista">${notas.map((n) => `<li><a class="titulo" href="#kb/${encodeURIComponent(n.caminho)}">${esc(n.titulo)}</a><span class="data">${esc(s.id === "notas" ? pastaDoCaminho(n.caminho) || new Date(n.editada).toLocaleDateString("pt-BR") : new Date(n.editada).toLocaleDateString("pt-BR"))}</span></li>`).join("")}</ul>` : vazio("Nada aqui ainda.")}
+    </section>`,
+    s.id,
   );
 }
 
@@ -185,6 +223,7 @@ export const tela = {
     if (!a) return inicio(ctx);
     if (a === "grafo") return grafo(ctx);
     if (a === "tag") return porTag(ctx, b);
+    if (a === "secao") return porSecao(ctx, b);
     if (a === "novo") {
       queueMicrotask(() => ctx.folha("Nova nota", formNova(ctx, b ?? "")));
       return inicio(ctx);

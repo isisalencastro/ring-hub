@@ -139,6 +139,7 @@ export const MODELOS = [
   { id: "adr", nome: "Decisão técnica (ADR)", pasta: "Decisões", texto: (t, dia) => `---\ntipo: adr\ndata: ${dia}\nstatus: proposta\n---\n# ${t}\n\n## Contexto\n\n\n## Decisão\n\n\n## Alternativas consideradas\n\n- \n\n## Consequências\n\n#decisao\n` },
   { id: "bug", nome: "Bug resolvido", pasta: "Bugs", texto: (t, dia) => `---\ntipo: bug\ndata: ${dia}\n---\n# ${t}\n\n## Sintoma\n\n\n## Causa\n\n\n## Correção\n\n\`\`\`\n\n\`\`\`\n\n## Como evitar\n\n#bug\n` },
   { id: "aula", nome: "Resumo de aula", pasta: "Estudos", texto: (t, dia) => `---\ntipo: aula\ndata: ${dia}\n---\n# ${t}\n\n## Ideias principais\n\n- \n\n## Dúvidas\n\n- [ ] \n\n## Para revisar\n\n#estudo\n` },
+  { id: "sessao", nome: "Sessão de trabalho", pasta: "Sessões", texto: (t, dia) => `---\ntipo: sessao\ndata: ${dia}\nautor: Você\n---\n# ${t}\n\n## Resumo\n\n\n## O que foi feito\n\n- \n\n## Decisões\n\n- \n\n## Próximos passos\n\n- [ ] \n\n#sessao\n` },
   { id: "projeto", nome: "Projeto", pasta: "Projetos", texto: (t) => `---\ntipo: projeto\nstatus: ativo\n---\n# ${t}\n\n## Objetivo\n\n\n## Stack\n\n- \n\n## Próximos passos\n\n- [ ] \n\n## Links\n\n#projeto\n` },
   { id: "glossario", nome: "Termo do glossário", pasta: "Glossário", texto: (t) => `# ${t}\n\n**Em uma frase:** \n\n## Exemplo\n\n\n## Relacionado\n\n- [[ ]]\n\n#glossario\n` },
 ];

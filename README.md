@@ -25,7 +25,7 @@ pessoa. Saiu o que era só meu: cofre criptografado, empresa, redes sociais e in
 | **Tarefas** | Prioridade, etiquetas, data e hora, pessoal ou profissional, repetição (todo dia, dias da semana, todo mês), nota, lista agrupada e quadro A fazer / Em andamento / Feito. |
 | **Agenda** | Compromissos com hora e local, repetição e exceções ("tirar só este dia"), semana e mês, lembretes diários, exportar e importar `.ics` (Google, Apple, Outlook). |
 | **Estudos** | Matérias com cor, provas e entregas, links, minutos estudados, quadro de tópicos (A estudar → Dominado), cartões com revisão espaçada (SM-2) e páginas na KnowledgeBase. |
-| **KnowledgeBase** | Notas em Markdown no seu disco (`dados/kb`), compatíveis com o Obsidian: `[[links]]`, `#tags`, avisos `> [!tip]`, caixas `- [ ]`, tabelas e código. Árvore de pastas, busca no texto, backlinks, grafo e modelos para quem programa: TIL, snippet, decisão técnica (ADR), bug resolvido, resumo de aula, projeto e glossário. |
+| **KnowledgeBase** | O lugar de tudo o que você escreve e de tudo o que a sua IA aprende, em abas: **Notas**, **Diário**, **Estudos**, **Sessões** de trabalho e **Aprendizados da IA**. São arquivos Markdown no seu disco (`dados/kb`), compatíveis com o Obsidian e prontos para vetorizar num RAG: `[[links]]`, `#tags`, avisos `> [!tip]`, caixas `- [ ]`, tabelas e código. Árvore de pastas, busca no texto, backlinks, grafo e modelos para quem programa: TIL, snippet, decisão técnica (ADR), bug resolvido, resumo de aula, projeto e glossário. |
 | **Diário** | Uma nota por dia (`Diário/AAAA-MM-DD.md`), com humor e calendário do mês. |
 | **Metas** | Metas que se medem sozinhas: vezes que fez um hábito, minutos de estudo, tarefas de uma etiqueta, dinheiro que sobrou, treinos, ou um número que você atualiza. Pilares da vida e roda da vida. |
 | **Finanças** | Lançamentos com categoria sugerida, contas fixas e parcelas que entram como previsto, botão Paguei, saldo dia a dia, gastos por categoria, últimos 6 meses e patrimônio (reserva, investimentos, dívidas, quantos meses a reserva cobre). |
@@ -143,16 +143,56 @@ própria vida. O caminho é o [Model Context Protocol](https://modelcontextproto
 
 | Lê (qualquer chave) | Escreve (chave de leitura e escrita) |
 | --- | --- |
-| `resumo_do_dia`, `listar_tarefas`, `agenda`, `estudos`, `financas`, `habitos_e_metas`, `buscar`, `listar_notas`, `ler_nota`, `memorias` | `capturar` (frase em português), `criar_tarefa`, `concluir_tarefa`, `criar_compromisso`, `marcar_habito`, `criar_cartao`, `escrever_nota`, `lembrar` |
+| `resumo_do_dia`, `listar_tarefas`, `agenda`, `estudos`, `financas`, `habitos_e_metas`, `buscar`, `listar_notas`, `ler_nota`, `memorias` | `capturar` (frase em português), `criar_tarefa`, `concluir_tarefa`, `criar_compromisso`, `marcar_habito`, `criar_cartao`, `escrever_nota`, `registrar_sessao`, `lembrar` |
 
 Nada apaga. Cada chamada fica em **Agentes → Atividade**, e o que um agente criar aparece no app com o nome dele.
 
 ### A memória da IA
 
-O que os agentes aprendem sobre você vira nota na pasta `Memória/` da KnowledgeBase: `Perfil.md` (você escreve quem é
+O que os agentes aprendem sobre você vira nota na aba **Aprendizados da IA** da KnowledgeBase (pasta
+`Aprendizados da IA/`): `Perfil.md` (você escreve quem é
 e como quer ser tratado) e um arquivo por assunto (`Estudos.md`, `Rotina.md`…) com um fato por linha, a fonte e o dia.
 Fato repetido não entra de novo, e o hub recusa guardar o que parece senha ou segredo. Você lê, corrige e apaga em
-**Agentes → Memória** ou no próprio Obsidian. O Ringo, a IA de dentro do app, lê e propõe memórias do mesmo jeito.
+**Agentes → Aprendizados**, na KnowledgeBase ou no próprio Obsidian. O Ringo, a IA de dentro do app, lê e propõe memórias do mesmo jeito.
+
+### Sessões de trabalho
+
+Ao fim de uma sessão (código, estudo, projeto), o agente chama `registrar_sessao` e a KnowledgeBase ganha
+`Sessões/AAAA-MM-DD Título.md` com o resumo, o que foi feito, as decisões e os próximos passos (como caixas de marcar).
+O mesmo título no mesmo dia entra como continuação. Você também registra a sua pelo modelo **Sessão de trabalho**.
+
+## A KnowledgeBase num RAG
+
+Tudo o que a KB guarda (notas, diário, estudos, sessões e aprendizados da IA) é Markdown puro, então dá para vetorizar
+em qualquer ferramenta. O botão **Exportar para RAG** na KnowledgeBase (ou `GET /api/kb/rag.jsonl`) baixa um JSONL com
+uma linha por pedaço: as notas são cortadas pelos títulos, em pedaços de até ~1.200 caracteres, e cada um leva os
+metadados.
+
+```json
+{"id":"Sessões/2026-11-30 Deploy.md#1","texto":"Deploy › O que foi feito\n\n- Build com Vite","caminho":"Sessões/2026-11-30 Deploy.md","nota":"2026-11-30 Deploy","secao":"sessoes","tags":["sessao"],"links":[],"tipo":"sessao","data":"2026-11-30","editada":"2026-11-30T22:10:00.000Z","trecho":"O que foi feito"}
+```
+
+`secao` é `notas`, `diario`, `estudos`, `sessoes` ou `ia`, bom para filtrar a busca. O `id` é estável (caminho e
+número do pedaço): reenviar o arquivo atualiza os vetores em vez de duplicar. Exemplo com o Pinecone, que gera os
+embeddings sozinho:
+
+```python
+import json
+from pinecone import Pinecone
+
+pc = Pinecone(api_key="SUA_CHAVE")
+if not pc.has_index("ring-hub"):
+    pc.create_index_for_model(name="ring-hub", cloud="aws", region="us-east-1",
+                              embed={"model": "llama-text-embed-v2", "field_map": {"text": "texto"}})
+idx = pc.Index("ring-hub")
+linhas = [json.loads(l) for l in open("kb.jsonl", encoding="utf-8")]
+registros = [{"_id": l.pop("id"), **{k: v for k, v in l.items() if v not in ([], None)}} for l in linhas]
+for i in range(0, len(registros), 90):
+    idx.upsert_records("kb", registros[i:i + 90])
+print(idx.search(namespace="kb", query={"inputs": {"text": "como eu gosto de estudar?"}, "top_k": 5}))
+```
+
+Chroma, pgvector, LlamaIndex e LangChain leem o mesmo JSONL: `texto` é o conteúdo, o resto é metadado.
 
 ## Como funciona
 
@@ -181,6 +221,8 @@ nucleo/        as regras, usadas igual no servidor e no navegador
   markdown.mjs   Markdown do jeito do Obsidian para HTML seguro, modelos de nota
   ics.mjs        exportar e importar agenda
   memoria.mjs    a memória da IA: um fato por linha, sem repetir
+  secoes.mjs     as abas da KB (Notas, Diário, Estudos, Sessões, Aprendizados da IA) e a nota de sessão
+  rag.mjs        a KB em pedaços com metadados (JSONL) para vetorizar
   linguagem.mjs  a captura em português: "dentista sexta 14:30", "gastei 30 no mercado" (a mesma da RING)
 public/        o app: HTML, CSS e JavaScript sem framework e sem etapa de build
   app.js         casca: navegação, folhas, lembretes, tempo real, busca rápida (Ctrl K)

@@ -67,7 +67,7 @@
 
 <div class="numeros">
   <div><span class="rotulo">Áreas da vida</span><b>14</b></div>
-  <div><span class="rotulo">Ferramentas MCP</span><b>18</b></div>
+  <div><span class="rotulo">Ferramentas MCP</span><b>19</b></div>
   <div><span class="rotulo">Contas para criar</span><b>0</b></div>
   <div><span class="rotulo">Licença</span><b>MIT</b></div>
 </div>
@@ -81,14 +81,14 @@
         <li data-passo="0"><b>Você captura</b><span>“dentista sexta 14:30”, “gastei 32 no almoço”. Do celular ou do computador, do jeito que fala.</span></li>
         <li data-passo="1"><b>O hub organiza</b><span>Cada coisa vai para o lugar: agenda, tarefas, dinheiro, estudos. Tudo num arquivo no seu PC.</span></li>
         <li data-passo="2"><b>Sua IA lê</b><span>Pelo MCP, o seu agente sabe o que você tem hoje, o que estuda e o que anotou. Sem copiar e colar.</span></li>
-        <li data-passo="3"><b>Sua IA aprende</b><span>O que ela descobre sobre você vira nota na pasta Memória. Você lê, corrige e apaga.</span></li>
+        <li data-passo="3"><b>Sua IA aprende</b><span>O que ela descobre sobre você vira nota na aba Aprendizados da IA. Você lê, corrige e apaga.</span></li>
       </ol>
     </div>
     <div class="historia-palco" aria-hidden="true">
       <figure class="quadro-historia q0"><img src="img/cel-hoje.webp" alt="" width="390" height="844"></figure>
       <figure class="quadro-historia q1"><img src="img/pc.webp" alt="" width="1440" height="900"></figure>
       <figure class="quadro-historia q2"><div class="mini-terminal"><p><span class="voce">você ›</span> o que eu tenho hoje?</p><p class="ferr">⚙ ring-hub · resumo_do_dia</p><p>Aula de algoritmos às 19h, prova de Estruturas de Dados em 4 dias e 3 cartões para revisar.</p></div></figure>
-      <figure class="quadro-historia q3"><div class="mini-nota"><p class="rotulo">Memória/Estudos.md</p><h3>Estudos</h3><p>- Usa cartões para revisar · <i>Claude, 28 nov</i></p><p class="nova">- Estuda melhor à noite, depois das 20h · <i>Claude, hoje</i></p></div></figure>
+      <figure class="quadro-historia q3"><div class="mini-nota"><p class="rotulo">Aprendizados da IA/Estudos.md</p><h3>Estudos</h3><p>- Usa cartões para revisar · <i>Claude, 28 nov</i></p><p class="nova">- Estuda melhor à noite, depois das 20h · <i>Claude, hoje</i></p></div></figure>
       <div class="historia-progresso"><i></i></div>
     </div>
   </div>
@@ -113,7 +113,7 @@
       <div class="terminal-corpo" id="terminal"></div>
     </div>
     <div class="nota-memoria">
-      <div class="nota-topo"><span data-ico="brain"></span>Memória/Estudos.md</div>
+      <div class="nota-topo"><span data-ico="brain"></span>Aprendizados da IA/Estudos.md</div>
       <h3>Estudos</h3>
       <ul id="fatos-memoria">
         <li>Usa cartões para revisar <i>· Claude, 28 nov</i></li>
@@ -132,7 +132,7 @@
     <li><span class="ic" data-ico="list-checks"></span><b>Tarefas</b><span>Escreva “pagar internet todo dia 10” e pronto. Prioridade, etiquetas, repetição e quadro.</span></li>
     <li><span class="ic" data-ico="calendar-days"></span><b>Agenda</b><span>Semana em grade de horas, mês e lista. Lembretes e .ics para Google, Apple e Outlook.</span></li>
     <li><span class="ic" data-ico="book-open"></span><b>Estudos</b><span>Matérias, provas, quadro de tópicos, cartões com revisão espaçada e pomodoro.</span></li>
-    <li><span class="ic" data-ico="notebook-pen"></span><b>KnowledgeBase</b><span>Notas em Markdown no seu disco, com [[links]], #tags, rede e modelos de TIL, snippet e ADR.</span></li>
+    <li><span class="ic" data-ico="notebook-pen"></span><b>KnowledgeBase</b><span>Notas, diário, estudos, sessões de trabalho e os aprendizados da IA, em Markdown no seu disco e prontos para o seu RAG.</span></li>
     <li><span class="ic" data-ico="book-heart"></span><b>Diário</b><span>Uma nota por dia com humor e calendário. Abre igual no Obsidian.</span></li>
     <li><span class="ic" data-ico="target"></span><b>Metas</b><span>Metas que se medem sozinhas pelo que você já faz, e a roda da vida.</span></li>
     <li><span class="ic" data-ico="wallet"></span><b>Finanças</b><span>Saldo dia a dia, contas fixas e parcelas no previsto, e um semáforo do mês.</span></li>
@@ -140,7 +140,7 @@
     <li><span class="ic" data-ico="dumbbell"></span><b>Treinos</b><span>Séries, plano da semana, semanas seguidas na meta e recordes.</span></li>
     <li><span class="ic" data-ico="utensils"></span><b>Calorias</b><span>Refeições e macros. Com IA, a foto do prato vira a lista de alimentos.</span></li>
     <li><span class="ic" data-ico="trophy"></span><b>Marcos</b><span>Linha do tempo por ano, conquistas e o mapa dos últimos 6 meses.</span></li>
-    <li><span class="ic" data-ico="bot"></span><b>Agentes (MCP)</b><span>Conecte sua IA com uma chave. Ela lê seu dia, age e guarda o que aprende na Memória.</span></li>
+    <li><span class="ic" data-ico="bot"></span><b>Agentes (MCP)</b><span>Conecte sua IA com uma chave. Ela lê seu dia, age, documenta as sessões de trabalho e guarda o que aprende sobre você.</span></li>
     <li><span class="ic" data-ico="sparkles"></span><b>Ringo (IA)</b><span>Opcional. Conhece seu dia e suas notas e propõe; nada acontece sem o seu toque.</span></li>
   </ul>
 </section>
@@ -255,7 +255,8 @@ npm start</code></pre>
   <details><summary>Lembretes funcionam com o app fechado?</summary><p>Os lembretes tocam no aparelho em que o hub estiver aberto. Notificação com o app fechado precisaria de um servidor de push na internet, e o hub não usa nenhum de propósito.</p></details>
   <details><summary>O que é MCP e por que importa?</summary><p>O Model Context Protocol é o jeito padrão de dar ferramentas e contexto a uma IA. Com ele, o Claude, o Cursor ou o seu agente usam o RING Hub direto: leem o seu dia, criam tarefas e guardam memórias, sem você copiar e colar nada.</p></details>
   <details><summary>A IA vê tudo? Posso limitar?</summary><p>Cada agente entra com uma chave só dele. Você escolhe se ele só lê ou também escreve, vê tudo o que ele fez em Agentes → Atividade e desconecta quando quiser. Nenhuma ferramenta apaga dados.</p></details>
-  <details><summary>Onde fica o que a IA aprende sobre mim?</summary><p>Na pasta <code>Memória</code> da sua KnowledgeBase, em Markdown: um Perfil que você escreve e um arquivo por assunto, um fato por linha, com a fonte e o dia. O hub recusa guardar o que parece senha ou segredo.</p></details>
+  <details><summary>Onde fica o que a IA aprende sobre mim?</summary><p>Na aba <b>Aprendizados da IA</b> da sua KnowledgeBase (pasta <code>Aprendizados da IA</code>), em Markdown: um Perfil que você escreve e um arquivo por assunto, um fato por linha, com a fonte e o dia. O hub recusa guardar o que parece senha ou segredo.</p></details>
+  <details><summary>Dá para vetorizar a KnowledgeBase num RAG?</summary><p>Dá. Tudo é Markdown, e o botão <b>Exportar para RAG</b> gera um JSONL com a KB cortada em pedaços, cada um com seção, tags, links e data. Sobe direto no Pinecone, no Chroma ou no pgvector; o README tem o exemplo.</p></details>
   <details><summary>Qual a diferença para a RING?</summary><p>A RING é o meu assistente pessoal completo, com cofre criptografado, empresa e redes sociais. O RING Hub traz as áreas dela, com o mesmo visual e as mesmas mecânicas, sem o que era só meu, simples o bastante para qualquer pessoa instalar e estudar.</p></details>
 </section>
 

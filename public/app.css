@@ -800,3 +800,10 @@ dialog { color: var(--tinta); }
 .cartao-titulo .ico { display: inline-block; vertical-align: -3px; }
 .meta .ico, .sobre .ico, .texto-linha .ico { display: inline-block; vertical-align: -2px; }
 .meta > span { display: inline-flex; align-items: center; gap: 3px; }
+
+/* Abas da KnowledgeBase. */
+.abas-kb { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.abas-kb a { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.abas-kb small { opacity: 0.6; font-size: 11px; }
+.secao-kb .cartao-titulo .ico { display: inline-block; vertical-align: -3px; color: var(--azul); }
+.secao-ia { background: linear-gradient(135deg, var(--pastel-azul), var(--pedra) 60%); }

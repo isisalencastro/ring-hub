@@ -124,7 +124,7 @@ test("datas", () => {
 import { comFato, fatosDe, nomeDoAssunto, caminhoDoAssunto } from "./memoria.mjs";
 
 test("memória da IA: um fato por linha, sem repetir, com fonte e dia", () => {
-  assert.equal(caminhoDoAssunto("estudos/carreira"), "Memória/Estudos carreira.md");
+  assert.equal(caminhoDoAssunto("estudos/carreira"), "Aprendizados da IA/Estudos carreira.md");
   assert.equal(nomeDoAssunto(""), "Geral");
   let r = comFato("", { assunto: "estudos", fato: "Prefere estudar à noite", fonte: "Claude", dia: "2026-11-30" });
   assert.ok(r.novo && r.texto.startsWith("# Estudos"));

@@ -5,7 +5,7 @@
 // código de 6 dígitos que aparece na tela do computador.
 import { createServer } from "node:http";
 import { randomBytes, randomInt, createHash, timingSafeEqual } from "node:crypto";
-import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { readFile, writeFile, rename, mkdir, stat } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { join, normalize, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,9 @@ import { aplicar, COLECOES, ErroAcao, estadoVazio, validar } from "./nucleo/esqu
 import { criarKb } from "./kb.mjs";
 import { IA_PADRAO, perguntar, validarConfigIa } from "./ia.mjs";
 import { atender } from "./mcp.mjs";
-import { PERFIL, TEXTO_PERFIL, caminhoDoAssunto, comFato } from "./nucleo/memoria.mjs";
+import { PERFIL, TEXTO_PERFIL, PASTA_MEMORIA, PASTA_MEMORIA_ANTIGA, caminhoDoAssunto, comFato } from "./nucleo/memoria.mjs";
+import { PASTA_SESSOES } from "./nucleo/secoes.mjs";
+import { paraJsonl } from "./nucleo/rag.mjs";
 import { hoje as hojeDe } from "./nucleo/datas.mjs";
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
@@ -57,6 +59,11 @@ let aparelhos = await lerJson("aparelhos.json", []);
 let configIa = { ...IA_PADRAO, ligada: false, ...(await lerJson("ia.json", {})) };
 const kb = criarKb(join(DADOS, "kb"), join(DADOS, "lixeira"));
 await kb.semear();
+// A pasta da memória da IA se chamava "Memória" até a 2.1: renomeia uma vez, sem perder nada.
+const existe = (p) => stat(p).then(() => true, () => false);
+if ((await existe(join(DADOS, "kb", PASTA_MEMORIA_ANTIGA))) && !(await existe(join(DADOS, "kb", PASTA_MEMORIA))))
+  await rename(join(DADOS, "kb", PASTA_MEMORIA_ANTIGA), join(DADOS, "kb", PASTA_MEMORIA));
+await kb.criarPasta(PASTA_SESSOES);
 // A memória da IA começa com o Perfil (também em hubs criados antes dela existir).
 await kb.ler(PERFIL).catch(() => kb.salvar(PERFIL, TEXTO_PERFIL));
 let atividade = await lerJson("atividade.json", []);
@@ -275,6 +282,10 @@ async function api(req, res, caminho) {
   if (caminho === "/api/kb/nota" && req.method === "GET") return responder(res, 200, { caminho: q.get("caminho"), texto: await kb.ler(q.get("caminho")) });
   if (caminho === "/api/kb/busca" && req.method === "GET") return responder(res, 200, await kb.buscar(q.get("q")));
   if (caminho === "/api/kb/tudo" && req.method === "GET") return responder(res, 200, await kb.tudo());
+  if (caminho === "/api/kb/rag.jsonl" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Content-Disposition": `attachment; filename="kb-${hojeDe()}.jsonl"`, "Cache-Control": "no-store" });
+    return res.end(paraJsonl(await kb.tudo()));
+  }
   if (caminho.startsWith("/api/kb/") && req.method === "POST") {
     const c = await lerCorpo(req, 2 * 1024 * 1024);
     let resposta = { ok: true };
