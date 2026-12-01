@@ -1,56 +1,76 @@
 # RING Hub
 
-Seu hub pessoal e o **harness da sua IA**: tarefas, agenda, estudos, uma KnowledgeBase de dev, diário, metas,
-finanças e saúde num lugar só, com um **servidor MCP** para a sua IA pessoal (Claude, Cursor, Hermes ou qualquer
-agente) ler a sua vida, agir nela e **guardar o que aprende sobre você** em Markdown que você controla.
-Roda no seu computador e vira app no seu celular, sem conta, sem nuvem e sem mensalidade.
+🇺🇸 English · 🇧🇷 [Leia em português](README.pt-BR.md)
 
-**Página do projeto:** https://isisalencastro.github.io/ring-hub/ · **Vídeo demo:** [docs/img/demo.mp4](docs/img/demo.mp4) · **Marca:** https://isisalencastro.github.io/ring-hub/marca/
+[![License: MIT](https://img.shields.io/badge/license-MIT-2350ff.svg)](LICENSE)
+![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![MCP server](https://img.shields.io/badge/MCP-server-000000)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8)
+![Local-first](https://img.shields.io/badge/local--first-no%20cloud-2350ff)
+
+Your personal hub and the **harness for your AI**: tasks, calendar, studies, a developer KnowledgeBase, journal, goals,
+finance and health in one place, with an **MCP server** so your personal AI (Claude, Cursor, Hermes or any agent)
+can read your life, act on it and **keep what it learns about you** in Markdown you control.
+It runs on your computer and installs as an app on your phone. No account, no cloud, no subscription.
+
+**Project page:** https://isisalencastro.github.io/ring-hub/ · **Demo video:** [docs/img/demo.mp4](docs/img/demo.mp4) · **Brand:** https://isisalencastro.github.io/ring-hub/marca/
 
 <p align="center">
-  <img src="docs/img/cel-hoje.webp" width="200" alt="Tela Hoje no celular">
-  <img src="docs/img/cel-estudos.webp" width="200" alt="Revisão de cartões no celular">
-  <img src="docs/img/cel-financas.webp" width="200" alt="Finanças no celular">
-  <img src="docs/img/cel-metas.webp" width="200" alt="Metas no celular">
+  <img src="docs/img/cel-hoje.webp" width="200" alt="Today screen on a phone">
+  <img src="docs/img/cel-estudos.webp" width="200" alt="Flashcard review on a phone">
+  <img src="docs/img/cel-financas.webp" width="200" alt="Finance on a phone">
+  <img src="docs/img/cel-metas.webp" width="200" alt="Goals on a phone">
 </p>
 
-É a versão aberta da RING, o assistente pessoal que eu uso todo dia. Ficaram todas as áreas que servem para qualquer
-pessoa. Saiu o que era só meu: cofre criptografado, empresa, redes sociais e integrações pessoais.
+This is the open version of RING, the personal assistant I use every day. It keeps every area that is useful to
+anyone and drops what was only mine: the encrypted vault, company tools, social media and personal integrations.
 
-## O que tem
+> The app interface and the natural-language capture are in Brazilian Portuguese.
 
-| Área | O que faz |
+## Highlights
+
+- **MCP server built in** (HTTP and stdio): read/write scopes per agent key, an activity log, and no tool that deletes.
+- **AI memory as Markdown**: facts the agent learns go to plain `.md` files you can read, fix and delete (Obsidian compatible).
+- **RAG-ready export**: the whole KnowledgeBase as heading-aware JSONL chunks with stable ids and metadata.
+- **Local-first and private**: data lives in one folder on your machine; phones pair by QR code over Wi-Fi or Tailscale.
+- **No framework, no build step**: vanilla JavaScript PWA, a single runtime dependency (`qrcode`), tested with `node --test`.
+- **Offline speech-to-text**: Whisper runs on the hub machine, the audio never leaves it.
+- **AI is optional**: everything works without it; with it, any OpenAI-compatible API or a local Ollama model.
+
+## Features
+
+| Area | What it does |
 | --- | --- |
-| **Hoje** | O dia numa tela: saudação com relógio e o Ringo, os quatro números do dia (tarefas, hábitos, foco, água), avisos de prova e revisão, a captura em linguagem natural, "Sua semana", o próximo compromisso e as tarefas. |
-| **Tarefas** | Prioridade, etiquetas, data e hora, pessoal ou profissional, repetição (todo dia, dias da semana, todo mês), nota, lista agrupada e quadro A fazer / Em andamento / Feito. |
-| **Agenda** | Compromissos com hora e local, repetição e exceções ("tirar só este dia"), semana e mês, lembretes diários, exportar e importar `.ics` (Google, Apple, Outlook). |
-| **Estudos** | Matérias com cor, provas e entregas, links, minutos estudados, quadro de tópicos (A estudar → Dominado), cartões com revisão espaçada (SM-2) e páginas na KnowledgeBase. |
-| **KnowledgeBase** | O lugar de tudo o que você escreve e de tudo o que a sua IA aprende, em abas: **Notas**, **Diário**, **Estudos**, **Sessões** de trabalho e **Aprendizados da IA**. São arquivos Markdown no seu disco (`dados/kb`), compatíveis com o Obsidian e prontos para vetorizar num RAG: `[[links]]`, `#tags`, avisos `> [!tip]`, caixas `- [ ]`, tabelas e código. Árvore de pastas, busca no texto, backlinks, grafo e modelos para quem programa: TIL, snippet, decisão técnica (ADR), bug resolvido, resumo de aula, projeto e glossário. |
-| **Diário** | Uma nota por dia (`Diário/AAAA-MM-DD.md`), com humor e calendário do mês. |
-| **Metas** | Metas que se medem sozinhas: vezes que fez um hábito, minutos de estudo, tarefas de uma etiqueta, dinheiro que sobrou, treinos, ou um número que você atualiza. Pilares da vida e roda da vida. |
-| **Finanças** | Lançamentos com categoria sugerida, contas fixas e parcelas que entram como previsto, botão Paguei, saldo dia a dia, gastos por categoria, últimos 6 meses e patrimônio (reserva, investimentos, dívidas, quantos meses a reserva cobre). |
-| **Bem-estar** | Hábitos com emoji, cor, dias da semana e sequência; foco (pomodoro) com ou sem matéria; água; humor; peso. |
-| **Treinos** | Treino com exercícios e séries (`3x12 40`), esforço, plano da semana, meta semanal, "repetir" e recordes (1RM estimado). |
-| **Calorias** | Refeições com alimentos e macros e metas do dia. Com a IA ligada, a foto do prato ou a descrição vira a lista de alimentos para você conferir. |
-| **Marcos** | Mapa de calor da atividade, conquistas automáticas e a linha do tempo dos seus marcos. |
-| **Agentes (MCP)** | Conecte qualquer agente de IA com uma chave própria (só leitura ou leitura e escrita). Veja e edite a memória que a IA guarda sobre você e tudo o que cada agente fez. |
-| **Ringo (IA)** | Opcional. Conversa sabendo do seu dia e, se você deixar, consulta suas notas. Propõe tarefas, compromissos, cartões e lançamentos; nada é criado sem o seu toque em Fazer. |
-| **Celular, Busca, Ajustes** | QR code para conectar aparelhos, busca em tudo, backup e restauração num arquivo. |
+| **Today** | The day on one screen: greeting with clock and Ringo (the mascot), the four numbers of the day (tasks, habits, focus, water), exam and review reminders, natural-language capture, "Your week", the next event and tasks. |
+| **Tasks** | Priority, labels, date and time, personal or work, recurrence (daily, weekdays, monthly), notes, grouped list and a To do / In progress / Done board. |
+| **Calendar** | Events with time and place, recurrence and exceptions ("skip just this day"), week and month views, daily reminders, `.ics` import and export (Google, Apple, Outlook). |
+| **Studies** | Color-coded subjects, exams and deadlines, links, minutes studied, a topic board (To study → Mastered), flashcards with spaced repetition (SM-2) and KnowledgeBase pages. |
+| **KnowledgeBase** | Where everything you write and everything your AI learns lives, in tabs: **Notes**, **Journal**, **Studies**, work **Sessions** and **AI learnings**. Plain Markdown files on your disk (`dados/kb`), Obsidian compatible and ready for RAG: `[[links]]`, `#tags`, `> [!tip]` callouts, `- [ ]` checkboxes, tables and code. Folder tree, full-text search, backlinks, graph and templates for developers: TIL, snippet, ADR, bug fixed, lecture notes, project and glossary. |
+| **Journal** | One note per day (`Diário/YYYY-MM-DD.md`), with mood and a month calendar. |
+| **Goals** | Goals that measure themselves: times a habit was done, study minutes, tasks with a label, money saved, workouts, or a number you update. Life pillars and wheel of life. |
+| **Finance** | Transactions with suggested categories, fixed bills and installments as forecast entries, a "Paid" button, day-by-day balance, spending by category, last 6 months and net worth (emergency fund, investments, debts, how many months the fund covers). |
+| **Wellbeing** | Habits with emoji, color, weekdays and streaks; focus (pomodoro) with or without a subject; water; mood; weight. |
+| **Workouts** | Workouts with exercises and sets (`3x12 40`), effort, weekly plan, weekly goal, "repeat" and personal records (estimated 1RM). |
+| **Calories** | Meals with foods and macros plus daily targets. With AI enabled, a photo or description of the plate becomes a food list for you to confirm. |
+| **Milestones** | Activity heatmap, automatic achievements and a timeline of your milestones. |
+| **Agents (MCP)** | Connect any AI agent with its own key (read-only or read/write). See and edit the memory the AI keeps about you and everything each agent did. |
+| **Ringo (AI)** | Optional. Chats with knowledge of your day and, if you allow it, your notes. Proposes tasks, events, flashcards and transactions; nothing is created until you tap Do it. |
+| **Phone, Search, Settings** | QR code to pair devices, global search, backup and restore to a single file. |
 
-## Do zero ao app no celular
+## From zero to an app on your phone
 
-### 1. Instale o Node.js (uma vez só)
+### 1. Install Node.js (once)
 
-Baixe a versão LTS em [nodejs.org](https://nodejs.org) e instale como qualquer programa. Para conferir, abra o
-terminal (no Windows: menu Iniciar → "Terminal") e digite:
+Download the LTS version from [nodejs.org](https://nodejs.org) and install it like any program. To check, open a
+terminal (on Windows: Start menu → "Terminal") and type:
 
 ```bash
 node -v
 ```
 
-Se aparecer `v20` ou maior, está pronto.
+If you see `v20` or higher, you are ready.
 
-### 2. Baixe e rode o hub
+### 2. Download and run the hub
 
 ```bash
 git clone https://github.com/isisalencastro/ring-hub.git
@@ -59,10 +79,10 @@ npm install
 npm start
 ```
 
-Sem git? Na página do repositório, clique em **Code → Download ZIP**, descompacte, abra o terminal dentro da pasta
-e rode só `npm install` e `npm start`.
+No git? On the repository page, click **Code → Download ZIP**, unzip it, open a terminal inside the folder and run
+`npm install` and `npm start`.
 
-O terminal mostra algo assim:
+The terminal shows something like this:
 
 ```
   RING Hub rodando.
@@ -71,216 +91,218 @@ O terminal mostra algo assim:
   Na rede (celular): http://192.168.0.12:4747
 ```
 
-Abra `http://localhost:4747` no navegador do computador. Pronto: o hub já funciona aqui.
+Open `http://localhost:4747` in your computer's browser. The hub already works there.
 
-### 3. Conecte o celular
+### 3. Connect your phone
 
-1. Deixe o celular **no mesmo Wi-Fi** do computador.
-2. No computador, abra a área **Celular**.
-3. Aponte a câmera do celular para o QR code. Ele abre o hub já com o código e conecta sozinho.
+1. Put the phone **on the same Wi-Fi** as the computer.
+2. On the computer, open the **Celular** (Phone) area.
+3. Point the phone camera at the QR code. It opens the hub with the code and pairs automatically.
 
-Sem câmera? Digite no navegador do celular o endereço "Na rede" que o terminal mostrou e depois o código de 6 dígitos.
-O código vale 5 minutos e só uma vez.
+No camera? Type the network address the terminal showed into the phone's browser, then the 6-digit code.
+The code is valid for 5 minutes and only once.
 
-> O Windows pode perguntar se o Node.js pode usar a rede. Marque **Redes privadas** e permita; sem isso o celular
-> não alcança o computador.
+> Windows may ask whether Node.js can use the network. Check **Private networks** and allow it; otherwise the phone
+> cannot reach the computer.
 
-### 4. Instale como app
+### 4. Install as an app
 
-- **iPhone (Safari):** botão Compartilhar → **Adicionar à Tela de Início**.
-- **Android (Chrome):** menu ⋮ → **Instalar app** ou **Adicionar à tela inicial**.
+- **iPhone (Safari):** Share button → **Add to Home Screen**.
+- **Android (Chrome):** ⋮ menu → **Install app** or **Add to Home screen**.
 
-O ícone azul aparece junto dos seus apps e abre em tela cheia, sem a barra do navegador.
+The blue icon shows up next to your apps and opens full screen, without the browser bar.
 
-### 5. Fora de casa (opcional)
+### 5. Away from home (optional)
 
-Pelo Wi-Fi, o hub só funciona dentro de casa. Para usar na rua, o jeito mais simples é o
-[Tailscale](https://tailscale.com) (grátis para uso pessoal), que liga seus aparelhos numa rede privada:
+Over Wi-Fi, the hub only works at home. To use it anywhere, the simplest way is
+[Tailscale](https://tailscale.com) (free for personal use), which links your devices in a private network:
 
-1. Instale o Tailscale no computador e no celular e entre com a mesma conta.
-2. No computador, rode `tailscale serve --bg 4747`.
-3. No celular, abra o endereço `https://<nome-do-computador>.<sua-rede>.ts.net` que o comando mostrar e conecte
-   com o código, como no passo 3.
+1. Install Tailscale on the computer and the phone and sign in with the same account.
+2. On the computer, run `tailscale serve --bg 4747`.
+3. On the phone, open the `https://<computer-name>.<your-tailnet>.ts.net` address the command prints and pair with
+   the code, as in step 3.
 
-De bônus você ganha HTTPS, e o app passa a abrir mesmo quando a rede demora.
+As a bonus you get HTTPS, and the app opens even when the network is slow.
 
-### 6. IA (opcional)
+### 6. AI (optional)
 
-Tudo funciona sem IA. Para ligar o Ringo e a foto do prato, vá em **Ajustes** no computador do hub:
+Everything works without AI. To enable Ringo and plate photos, go to **Ajustes** (Settings) on the hub computer:
 
-- **Grátis e sem sair de casa:** instale o [Ollama](https://ollama.com), rode `ollama pull llama3.2` e use o endereço
-  `http://localhost:11434/v1`. Para foto do prato, um modelo com visão, como `llava`.
-- **Na nuvem:** qualquer serviço compatível com a API da OpenAI (OpenRouter, DeepSeek, OpenAI…). A chave fica só em
-  `dados/ia.json`, no computador do hub, e nunca vai para o celular.
+- **Free and fully local:** install [Ollama](https://ollama.com), run `ollama pull llama3.2` and use the address
+  `http://localhost:11434/v1`. For plate photos, use a vision model such as `llava`.
+- **Cloud:** any OpenAI-compatible API (OpenRouter, DeepSeek, OpenAI...). The key stays only in `dados/ia.json` on the
+  hub computer and never goes to the phone.
 
-## Sua IA pessoal, conectada (MCP)
+## Your personal AI, connected (MCP)
 
-O hub é **AI native** sem obrigar ninguém a usar IA: tudo funciona sem ela, e quem usa ganha um agente que conhece a
-própria vida. O caminho é o [Model Context Protocol](https://modelcontextprotocol.io).
+The hub is **AI native** without forcing anyone to use AI: everything works without it, and those who use it get an
+agent that knows their own life. The bridge is the [Model Context Protocol](https://modelcontextprotocol.io).
 
-1. Abra **Agentes** no computador do hub, dê um nome (ex.: Claude Code) e crie a chave.
-2. Cole no seu agente o trecho que aparece:
+1. Open **Agentes** (Agents) on the hub computer, give it a name (e.g. Claude Code) and create the key.
+2. Paste the snippet shown into your agent:
 
    ```bash
    # Claude Code
-   claude mcp add --transport http ring-hub http://localhost:4747/mcp --header "Authorization: Bearer <chave>"
+   claude mcp add --transport http ring-hub http://localhost:4747/mcp --header "Authorization: Bearer <key>"
    ```
 
    ```json
-   // Cursor, Windsurf e clientes com HTTP
-   { "mcpServers": { "ring-hub": { "url": "http://localhost:4747/mcp", "headers": { "Authorization": "Bearer <chave>" } } } }
+   // Cursor, Windsurf and HTTP clients
+   { "mcpServers": { "ring-hub": { "url": "http://localhost:4747/mcp", "headers": { "Authorization": "Bearer <key>" } } } }
    ```
 
    ```json
-   // Claude Desktop e clientes só stdio (a ponte vem no repositório)
-   { "mcpServers": { "ring-hub": { "command": "node", "args": ["/caminho/ring-hub/mcp-stdio.mjs"],
-     "env": { "HUB_CHAVE": "<chave>", "HUB_URL": "http://localhost:4747" } } } }
+   // Claude Desktop and stdio-only clients (the bridge ships with the repository)
+   { "mcpServers": { "ring-hub": { "command": "node", "args": ["/path/ring-hub/mcp-stdio.mjs"],
+     "env": { "HUB_CHAVE": "<key>", "HUB_URL": "http://localhost:4747" } } } }
    ```
 
-3. Peça: *“leia minhas memórias no RING Hub e me diga o que tenho hoje”*.
+3. Ask: *"read my memories in RING Hub and tell me what I have today"*.
 
-### O que o agente pode fazer
+### What the agent can do
 
-| Lê (qualquer chave) | Escreve (chave de leitura e escrita) |
+| Read (any key) | Write (read/write key) |
 | --- | --- |
-| `resumo_do_dia`, `listar_tarefas`, `agenda`, `estudos`, `financas`, `habitos_e_metas`, `buscar`, `listar_notas`, `ler_nota`, `memorias` | `capturar` (frase em português), `criar_tarefa`, `concluir_tarefa`, `criar_compromisso`, `marcar_habito`, `criar_cartao`, `escrever_nota`, `registrar_sessao`, `lembrar` |
+| `resumo_do_dia`, `listar_tarefas`, `agenda`, `estudos`, `financas`, `habitos_e_metas`, `buscar`, `listar_notas`, `ler_nota`, `memorias` | `capturar` (a sentence in Portuguese), `criar_tarefa`, `concluir_tarefa`, `criar_compromisso`, `marcar_habito`, `criar_cartao`, `escrever_nota`, `registrar_sessao`, `lembrar` |
 
-Nada apaga. Cada chamada fica em **Agentes → Atividade**, e o que um agente criar aparece no app com o nome dele.
+Nothing deletes. Every call is logged in **Agentes → Atividade**, and whatever an agent creates shows up in the app
+with its name.
 
-### A memória da IA
+### The AI's memory
 
-O que os agentes aprendem sobre você vira nota na aba **Aprendizados da IA** da KnowledgeBase (pasta
-`Aprendizados da IA/`): `Perfil.md` (você escreve quem é
-e como quer ser tratado) e um arquivo por assunto (`Estudos.md`, `Rotina.md`…) com um fato por linha, a fonte e o dia.
-Fato repetido não entra de novo, e o hub recusa guardar o que parece senha ou segredo. Você lê, corrige e apaga em
-**Agentes → Aprendizados**, na KnowledgeBase ou no próprio Obsidian. O Ringo, a IA de dentro do app, lê e propõe memórias do mesmo jeito.
+What agents learn about you becomes a note in the **AI learnings** tab of the KnowledgeBase (folder
+`Aprendizados da IA/`): `Perfil.md` (you write who you are and how you want to be treated) and one file per topic
+(`Estudos.md`, `Rotina.md`...) with one fact per line, its source and date. Repeated facts are not added again, and
+the hub refuses to store anything that looks like a password or secret. You read, fix and delete them in
+**Agentes → Aprendizados**, in the KnowledgeBase or in Obsidian. Ringo, the in-app AI, reads and proposes memories the
+same way.
 
-### Ditado nas notas
+### Dictation in notes
 
-Na KnowledgeBase e no Diário, o botão **Ditar** grava a sua voz e o texto entra onde está o cursor. A transcrição
-roda no computador do hub, com o Whisper (`onnx-community/whisper-base`, ~80 MB, baixado na primeira vez para
-`dados/modelos`); o áudio fica só na memória e nada vai para a internet. A biblioteca é opcional e pesada (~380 MB):
-o `npm i` já a instala; se der erro no Node mais novo, rode `npm i --ignore-scripts`. Para um modelo maior, use
-`HUB_DITADO_MODELO=onnx-community/whisper-small`.
+In the KnowledgeBase and the Journal, the **Ditar** (Dictate) button records your voice and inserts the text at the
+cursor. Transcription runs on the hub computer with Whisper (`onnx-community/whisper-base`, ~80 MB, downloaded the
+first time to `dados/modelos`); audio stays in memory and nothing goes to the internet. The library is optional and
+heavy (~380 MB): `npm i` already installs it; if it fails on a newer Node, run `npm i --ignore-scripts`. For a larger
+model, set `HUB_DITADO_MODELO=onnx-community/whisper-small`.
 
-O navegador só libera o microfone no computador do hub (`localhost`) ou por HTTPS. No celular pelo Wi-Fi comum, use o
-microfone do teclado; pelo Tailscale com HTTPS (`tailscale serve --bg 4747`) o botão funciona também no celular.
+Browsers only allow the microphone on the hub computer (`localhost`) or over HTTPS. On a phone over plain Wi-Fi, use
+the keyboard's microphone; over Tailscale with HTTPS (`tailscale serve --bg 4747`) the button works on the phone too.
 
-### Sessões de trabalho
+### Work sessions
 
-Ao fim de uma sessão (código, estudo, projeto), o agente chama `registrar_sessao` e a KnowledgeBase ganha
-`Sessões/AAAA-MM-DD Título.md` com o resumo, o que foi feito, as decisões e os próximos passos (como caixas de marcar).
-O mesmo título no mesmo dia entra como continuação. Você também registra a sua pelo modelo **Sessão de trabalho**.
+At the end of a session (coding, studying, a project), the agent calls `registrar_sessao` and the KnowledgeBase gets
+`Sessões/YYYY-MM-DD Title.md` with the summary, what was done, decisions and next steps (as checkboxes). The same title
+on the same day is appended as a continuation. You can log your own with the **Sessão de trabalho** template.
 
-## A KnowledgeBase num RAG
+## The KnowledgeBase in a RAG
 
-Tudo o que a KB guarda (notas, diário, estudos, sessões e aprendizados da IA) é Markdown puro, então dá para vetorizar
-em qualquer ferramenta. O botão **Exportar para RAG** na KnowledgeBase (ou `GET /api/kb/rag.jsonl`) baixa um JSONL com
-uma linha por pedaço: as notas são cortadas pelos títulos, em pedaços de até ~1.200 caracteres, e cada um leva os
-metadados.
+Everything the KB stores (notes, journal, studies, sessions and AI learnings) is plain Markdown, so it can be embedded
+with any tool. The **Exportar para RAG** button in the KnowledgeBase (or `GET /api/kb/rag.jsonl`) downloads a JSONL
+file with one line per chunk: notes are split by headings into chunks of up to ~1,200 characters, each carrying its
+metadata.
 
 ```json
 {"id":"Sessões/2026-11-30 Deploy.md#1","texto":"Deploy › O que foi feito\n\n- Build com Vite","caminho":"Sessões/2026-11-30 Deploy.md","nota":"2026-11-30 Deploy","secao":"sessoes","tags":["sessao"],"links":[],"tipo":"sessao","data":"2026-11-30","editada":"2026-11-30T22:10:00.000Z","trecho":"O que foi feito"}
 ```
 
-`secao` é `notas`, `diario`, `estudos`, `sessoes` ou `ia`, bom para filtrar a busca. O `id` é estável (caminho e
-número do pedaço): reenviar o arquivo atualiza os vetores em vez de duplicar. Exemplo com o Pinecone, que gera os
-embeddings sozinho:
+`secao` is `notas`, `diario`, `estudos`, `sessoes` or `ia`, handy for filtering searches. The `id` is stable (path plus
+chunk number): re-uploading the file updates vectors instead of duplicating them. Example with Pinecone, which
+generates the embeddings itself:
 
 ```python
 import json
 from pinecone import Pinecone
 
-pc = Pinecone(api_key="SUA_CHAVE")
+pc = Pinecone(api_key="YOUR_KEY")
 if not pc.has_index("ring-hub"):
     pc.create_index_for_model(name="ring-hub", cloud="aws", region="us-east-1",
                               embed={"model": "llama-text-embed-v2", "field_map": {"text": "texto"}})
 idx = pc.Index("ring-hub")
-linhas = [json.loads(l) for l in open("kb.jsonl", encoding="utf-8")]
-registros = [{"_id": l.pop("id"), **{k: v for k, v in l.items() if v not in ([], None)}} for l in linhas]
-for i in range(0, len(registros), 90):
-    idx.upsert_records("kb", registros[i:i + 90])
-print(idx.search(namespace="kb", query={"inputs": {"text": "como eu gosto de estudar?"}, "top_k": 5}))
+lines = [json.loads(l) for l in open("kb.jsonl", encoding="utf-8")]
+records = [{"_id": l.pop("id"), **{k: v for k, v in l.items() if v not in ([], None)}} for l in lines]
+for i in range(0, len(records), 90):
+    idx.upsert_records("kb", records[i:i + 90])
+print(idx.search(namespace="kb", query={"inputs": {"text": "how do I like to study?"}, "top_k": 5}))
 ```
 
-Chroma, pgvector, LlamaIndex e LangChain leem o mesmo JSONL: `texto` é o conteúdo, o resto é metadado.
+Chroma, pgvector, LlamaIndex and LangChain read the same JSONL: `texto` is the content, the rest is metadata.
 
-## Como funciona
+## How it works
 
 ```
- celular / tablet / outro PC                      seu computador (o deck)
- ┌────────────────────────┐   Wi-Fi ou Tailscale  ┌────────────────────────────┐
- │ app no navegador (PWA) │ ───────────────────▶  │ servidor.mjs (Node.js)     │
- │ cookie do aparelho     │ ◀── aviso ao vivo ──  │ dados/hub.json + dados/kb/ │
+ phone / tablet / another PC                      your computer (the hub)
+ ┌────────────────────────┐   Wi-Fi or Tailscale  ┌────────────────────────────┐
+ │ browser app (PWA)      │ ───────────────────▶  │ servidor.mjs (Node.js)     │
+ │ per-device cookie      │ ◀── live updates ───  │ dados/hub.json + dados/kb/ │
  └────────────────────────┘     (SSE)             └────────────────────────────┘
 ```
 
 ```
-servidor.mjs   servidor HTTP: app, API, pareamento, tempo real, backup
-kb.mjs         a KnowledgeBase: arquivos .md, índice de links e tags, busca, lixeira
-ia.mjs         ponte opcional para a IA (API compatível com OpenAI)
-mcp.mjs        o servidor MCP: ferramentas, escopos e instruções para os agentes
-mcp-stdio.mjs  ponte stdio → HTTP para clientes MCP que só abrem processo
-scripts/video/ como o vídeo demo é gravado e montado (veja o README de lá)
-nucleo/        as regras, usadas igual no servidor e no navegador
-  esquemas.mjs   formato de cada coleção e a validação de toda ação que chega da rede
-  vida.mjs       tarefas, recorrência, agenda, hábitos
-  estudos.mjs    revisão espaçada, provas, minutos
-  financas.mjs   valores em reais, contas fixas, previsto, saldo dia a dia, patrimônio
-  metas.mjs      progresso das metas, mapa de calor, conquistas
-  corpo.mjs      treinos (séries, 1RM) e calorias
-  markdown.mjs   Markdown do jeito do Obsidian para HTML seguro, modelos de nota
-  ics.mjs        exportar e importar agenda
-  memoria.mjs    a memória da IA: um fato por linha, sem repetir
-  secoes.mjs     as abas da KB (Notas, Diário, Estudos, Sessões, Aprendizados da IA) e a nota de sessão
-  rag.mjs        a KB em pedaços com metadados (JSONL) para vetorizar
-  linguagem.mjs  a captura em português: "dentista sexta 14:30", "gastei 30 no mercado" (a mesma da RING)
-public/        o app: HTML, CSS e JavaScript sem framework e sem etapa de build
-  app.js         casca: navegação, folhas, lembretes, tempo real, busca rápida (Ctrl K)
-  telas/         uma tela por área
-  marca.js       a marca e o Ringo em SVG
-  icones.js      ícones Lucide usados no app
-  fontes/        Geist e Geist Mono (OFL)
+servidor.mjs   HTTP server: app, API, pairing, real time, backup
+kb.mjs         the KnowledgeBase: .md files, link and tag index, search, trash
+ia.mjs         optional AI bridge (OpenAI-compatible API)
+mcp.mjs        the MCP server: tools, scopes and instructions for agents
+mcp-stdio.mjs  stdio → HTTP bridge for MCP clients that only spawn a process
+scripts/video/ how the demo video is recorded and assembled (see its README)
+nucleo/        the domain rules, shared by the server and the browser
+  esquemas.mjs   schema of each collection and validation of every action coming from the network
+  vida.mjs       tasks, recurrence, calendar, habits
+  estudos.mjs    spaced repetition, exams, minutes
+  financas.mjs   money in BRL, fixed bills, forecast, day-by-day balance, net worth
+  metas.mjs      goal progress, heatmap, achievements
+  corpo.mjs      workouts (sets, 1RM) and calories
+  markdown.mjs   Obsidian-flavored Markdown to safe HTML, note templates
+  ics.mjs        calendar import and export
+  memoria.mjs    the AI memory: one fact per line, no repeats
+  secoes.mjs     the KB tabs (Notes, Journal, Studies, Sessions, AI learnings) and the session note
+  rag.mjs        the KB as chunks with metadata (JSONL) for embedding
+  linguagem.mjs  Portuguese natural-language capture: "dentista sexta 14:30", "gastei 30 no mercado"
+public/        the app: HTML, CSS and JavaScript, no framework and no build step
+  app.js         shell: navigation, sheets, reminders, real time, quick search (Ctrl K)
+  telas/         one screen per area
+  marca.js       the brand and Ringo as SVG
+  icones.js      Lucide icons used in the app
+  fontes/        Geist and Geist Mono (OFL)
 ```
 
-- Cada mudança é uma ação (`criar`, `mudar`, `apagar` numa coleção) que passa por `nucleo/esquemas.mjs`, é gravada em
-  `dados/hub.json` de forma atômica e avisada a todos os aparelhos abertos.
-- Uma dependência só: [`qrcode`](https://www.npmjs.com/package/qrcode), para desenhar o QR.
-- O visual é o da RING ("Engaste"): fundo sálvia, cartões brancos, preto na ação e cobalto no destaque. Fonte
-  [Geist](https://vercel.com/font) (OFL) e ícones [Lucide](https://lucide.dev) (ISC), servidos pelo próprio hub.
+- Every change is an action (`criar`, `mudar`, `apagar` on a collection) that goes through `nucleo/esquemas.mjs`, is
+  written atomically to `dados/hub.json` and broadcast to every open device.
+- A single dependency: [`qrcode`](https://www.npmjs.com/package/qrcode), to draw the QR code.
+- The look is RING's ("Engaste"): sage background, white cards, black for actions and cobalt for highlights. Font
+  [Geist](https://vercel.com/font) (OFL) and [Lucide](https://lucide.dev) icons (ISC), served by the hub itself.
 
-### Seus dados
+### Your data
 
-Tudo fica na pasta `dados/` do computador do hub: `hub.json` (tarefas, agenda, finanças…) e `kb/` (as notas). Para
-fazer backup, copie a pasta, ou use **Ajustes → Baixar backup**. Notas apagadas vão para `dados/lixeira`.
-Para guardar em outro lugar, rode com `HUB_DADOS=/caminho/da/pasta npm start`. Para trocar a porta, `PORT=5000 npm start`.
+Everything stays in the `dados/` folder on the hub computer: `hub.json` (tasks, calendar, finance...) and `kb/` (the
+notes). To back up, copy the folder or use **Ajustes → Baixar backup**. Deleted notes go to `dados/lixeira`.
+To store data elsewhere, run `HUB_DADOS=/path/to/folder npm start`. To change the port, `PORT=5000 npm start`.
 
-### Segurança
+### Security
 
-- Quem abre `localhost` no próprio computador é dono. Qualquer outro aparelho precisa do código de 6 dígitos, que
-  muda a cada 5 minutos, vale uma vez e trava depois de 5 tentativas erradas.
-- Cada aparelho conectado recebe uma chave própria (cookie `HttpOnly`); o servidor guarda só o hash dela. Na área
-  **Celular** você desconecta qualquer aparelho. Configurar a IA, backup e restauração só no computador do hub.
-- Pedido que chega por proxy (como o `tailscale serve`) nunca é tratado como dono, mesmo vindo de `127.0.0.1`.
-- Escritas só da mesma origem e com JSON; tudo que chega da rede é validado. Caminhos de nota não saem de `dados/kb`.
-- O Markdown vira HTML com todo texto escapado; links externos só `http(s)`.
-- Agentes entram em `/mcp` só com chave própria (`Authorization: Bearer`), com escopo ler ou escrever; pedido com
-  `Origin` de outro site é recusado. Nenhuma ferramenta apaga.
-- Pelo Wi-Fi o tráfego é HTTP comum: use em redes em que você confia, ou o Tailscale fora delas.
+- Whoever opens `localhost` on the computer itself is the owner. Any other device needs the 6-digit code, which
+  changes every 5 minutes, works once and locks after 5 wrong attempts.
+- Each paired device gets its own key (`HttpOnly` cookie); the server stores only its hash. In the **Celular** area
+  you can disconnect any device. AI configuration, backup and restore only work on the hub computer.
+- Requests arriving through a proxy (such as `tailscale serve`) are never treated as the owner, even from `127.0.0.1`.
+- Writes are same-origin and JSON only; everything from the network is validated. Note paths cannot escape `dados/kb`.
+- Markdown becomes HTML with all text escaped; external links are `http(s)` only.
+- Agents reach `/mcp` only with their own key (`Authorization: Bearer`), scoped to read or write; requests with an
+  `Origin` from another site are refused. No tool deletes.
+- Over Wi-Fi the traffic is plain HTTP: use it on networks you trust, or Tailscale elsewhere.
 
-### Limites
+### Limitations
 
-- Lembretes tocam no aparelho em que o hub estiver aberto. Notificação com o app fechado precisaria de um servidor de
-  push na internet, e o hub não usa nenhum de propósito.
-- O pomodoro vive no aparelho em que foi ligado.
+- Reminders fire on the device where the hub is open. Notifications with the app closed would need a push server on
+  the internet, and the hub deliberately uses none.
+- The pomodoro lives on the device where it was started.
 
-## Desenvolvimento
+## Development
 
 ```bash
-npm test     # testes das regras e da KnowledgeBase (node --test)
-npm start    # sobe em http://localhost:4747
+npm test     # tests for the domain rules and the KnowledgeBase (node --test)
+npm start    # starts at http://localhost:4747
 ```
 
-## Licença
+## License
 
-[MIT](LICENSE). Feito por [Isis Alencastro](https://isisalencastro.site).
+[MIT](LICENSE). Made by [Isis Alencastro](https://isisalencastro.site).
