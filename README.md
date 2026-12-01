@@ -170,6 +170,7 @@ kb.mjs         a KnowledgeBase: arquivos .md, índice de links e tags, busca, li
 ia.mjs         ponte opcional para a IA (API compatível com OpenAI)
 mcp.mjs        o servidor MCP: ferramentas, escopos e instruções para os agentes
 mcp-stdio.mjs  ponte stdio → HTTP para clientes MCP que só abrem processo
+scripts/video/ como o vídeo demo é gravado e montado (veja o README de lá)
 nucleo/        as regras, usadas igual no servidor e no navegador
   esquemas.mjs   formato de cada coleção e a validação de toda ação que chega da rede
   vida.mjs       tarefas, recorrência, agenda, hábitos

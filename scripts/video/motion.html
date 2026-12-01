@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: G; src: url(geist-latin-wght-normal.woff2); font-weight: 100 900; }
+@font-face { font-family: M; src: url(geist-mono-latin-wght-normal.woff2); }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #e9efea; font-family: G, sans-serif; color: #0b0b0f; }
+.cena { position: absolute; inset: 0; }
+.abs { position: absolute; }
+.rotulo { font: 600 20px M, monospace; letter-spacing: .1em; text-transform: uppercase; color: #5d6b8a; }
+.titulo { font-size: 74px; font-weight: 800; letter-spacing: -.045em; line-height: 1.02; }
+.titulo .p { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.titulo .p > span { display: inline-block; will-change: transform; }
+.sub { font-size: 27px; color: #5d6b8a; line-height: 1.4; }
+.azul { color: #2350ff; }
+.janela { background: #fff; border-radius: 30px; box-shadow: 0 40px 90px -30px rgba(16, 38, 110, .45); overflow: hidden; }
+.janela .tela { position: absolute; inset: 14px; border-radius: 18px; overflow: hidden; background: #e9efea; }
+.janela img.quadro { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.chip { position: absolute; background: #0b0b0f; color: #fff; border-radius: 999px; padding: 14px 24px; font: 600 24px G, sans-serif; white-space: nowrap; box-shadow: 0 24px 50px -16px rgba(16, 38, 110, .55); }
+.chip b { color: #9cb0ff; font-weight: 700; }
+.chip.claro { background: #fff; color: #0b0b0f; box-shadow: 0 20px 40px -14px rgba(16, 38, 110, .35); }
+.chip.claro b { color: #2350ff; }
+.telefone { position: absolute; border-radius: 58px; background: #0b0b0f; box-shadow: 0 40px 90px -30px rgba(16, 38, 110, .55); }
+.telefone .tela { position: absolute; inset: 13px; border-radius: 46px; overflow: hidden; background: #e9efea; }
+.telefone img.quadro { width: 100%; height: 100%; object-fit: cover; }
+.bloco { position: absolute; border-radius: 30px; padding: 26px; display: grid; gap: 8px; align-content: start; }
+.bloco .ic { width: 52px; height: 52px; border-radius: 50%; background: #0b0b0f; color: #fff; display: grid; place-items: center; }
+.bloco b { font-size: 30px; letter-spacing: -.03em; }
+.pulso { position: absolute; border-radius: 50%; border: 4px solid #2350ff; }
+.barra-progresso { position: absolute; left: 0; bottom: 0; height: 6px; background: #2350ff; }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script type="module">
+import { ico } from "./icones.js";
+const T = await (await fetch("tempos.json")).json();
+const M = {};
+for (const [k, v] of T.marcas) M[k] = v;
+const W = 1920, H = 1080;
+
+// ---------- curvas ----------
+const lim = (x) => Math.max(0, Math.min(1, x));
+const faixa = (t, a, b) => lim((t - a) / (b - a));
+const saida = (x) => 1 - Math.pow(1 - x, 4); // chega devagar, como o "movimento" da RING
+const expo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const mola = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(11 * x)); // passa do ponto e volta
+const entra = (x) => x * x * (3 - 2 * x);
+const mix = (a, b, x) => a + (b - a) * x;
+
+// ---------- quadros gravados ----------
+function quadro(fonte, segundos) {
+  const ts = T[fonte];
+  const alvo = T.t0 + segundos;
+  let lo = 0, hi = ts.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ts[m] <= alvo) lo = m; else hi = m - 1; }
+  return `${fonte}/${String(lo).padStart(5, "0")}.jpg`;
+}
+
+// ---------- pedaços ----------
+const titulo = (texto, t, ini, x, y, w, extra = "") => {
+  const palavras = texto.split(" ");
+  return `<div class="abs titulo" style="left:${x}px;top:${y}px;width:${w}px;${extra}">${palavras
+    .map((p, i) => {
+      const e = saida(faixa(t, ini + i * 0.06, ini + i * 0.06 + 0.7));
+      const cor = p.startsWith("*") ? ' class="azul"' : "";
+      return `<span class="p"><span${cor} style="transform:translateY(${(1 - e) * 110}%)">${p.replace("*", "")}</span></span>`;
+    })
+    .join(" ")}</div>`;
+};
+const sumir = (t, fim) => 1 - entra(faixa(t, fim - 0.35, fim));
+const surgir = (t, ini, dur = 0.5) => saida(faixa(t, ini, ini + dur));
+
+// A janela do computador com o quadro gravado e um zoom (foco = retângulo da tela original, 1440x900).
+function janela(t, src, { x, y, w, h, foco, zoom = 1, opacidade = 1, giro = 0, escala = 1 }) {
+  const iw = w - 28, ih = h - 28;
+  const base = iw / 1440;
+  let s = base * zoom, tx = 0, ty = 0;
+  if (foco && zoom > 1) {
+    const [fx, fy, fw, fh] = foco;
+    const cx = fx + fw / 2, cy = fy + fh / 2;
+    tx = Math.min(0, Math.max(iw - 1440 * s, iw / 2 - cx * s));
+    ty = Math.min(0, Math.max(ih - 900 * s, ih / 2 - cy * s));
+  }
+  return `<div class="abs janela" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${opacidade};transform:perspective(1800px) rotateY(${giro}deg) scale(${escala});transform-origin:50% 60%">
+    <div class="tela"><img class="quadro" src="${src}" style="width:1440px;height:900px;transform:translate(${tx}px,${ty}px) scale(${s})"></div></div>`;
+}
+
+// ---------- cenas ----------
+const CENAS = [];
+const cena = (dur, fn) => { const ini = CENAS.reduce((a, c) => a + c.dur, 0); CENAS.push({ ini, dur, fn }); };
+
+// 0. Abertura: o anel se desenha, a pedra cai com mola, a palavra sobe letra por letra, a pílula salta.
+cena(3.8, (t) => {
+  const aro = saida(faixa(t, 0.1, 1.0));
+  const pedra = mola(faixa(t, 0.7, 1.6));
+  const sobe = (i) => saida(faixa(t, 0.9 + i * 0.06, 1.6 + i * 0.06));
+  const pil = mola(faixa(t, 1.35, 2.2));
+  const tag = surgir(t, 1.9, 0.6);
+  const sai = entra(faixa(t, 3.2, 3.8));
+  const C = 2 * Math.PI * 7;
+  return `<div class="cena" style="display:grid;place-items:center;transform:scale(${1 - sai * 0.08});opacity:${1 - sai}">
+    <div style="display:grid;justify-items:center;gap:34px">
+      <div style="display:flex;align-items:center;gap:26px">
+        <svg viewBox="0 0 24 24" width="190" height="190" style="overflow:visible">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cb0ff"/><stop offset=".55" stop-color="#2350ff"/><stop offset="1" stop-color="#1938b3"/></linearGradient></defs>
+          <circle cx="12" cy="14.2" r="7" fill="none" stroke="url(#g)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - aro)}" transform="rotate(-90 12 14.2)"/>
+          <g style="transform:translateY(${(1 - pedra) * -9}px);opacity:${lim(pedra * 3)};transform-origin:12px 6px">
+            <path d="M10.2 8.4 9.4 6.6M13.8 8.4l.8-1.8" fill="none" stroke="#2350ff" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M9.2 2.8h5.6l2 2.6L12 10.2 7.2 5.4Z" fill="#869fff" stroke="#2350ff" stroke-width=".9" stroke-linejoin="round"/>
+            <path d="M9.2 2.8h5.6l2 2.6H7.2Z" fill="#fff" fill-opacity=".85" stroke="#2350ff" stroke-width=".9" stroke-linejoin="round"/>
+            <path d="M10.8 2.8 10 5.4 12 10.2 14 5.4 13.2 2.8" fill="none" stroke="#2350ff" stroke-width=".6" opacity=".7"/>
+          </g>
+          <path d="M19.5 3.2l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5Z" fill="#7f98ff" style="opacity:${surgir(t, 1.5, 0.3) * (0.6 + 0.4 * Math.sin(t * 8))};transform:scale(${0.6 + surgir(t, 1.5, 0.4) * 0.5});transform-origin:19.5px 4.4px"/>
+        </svg>
+        <div style="display:flex;font-size:170px;font-weight:800;letter-spacing:-.06em;overflow:hidden;padding:10px 0">${"RING".split("").map((l, i) => `<span style="display:inline-block;transform:translateY(${(1 - sobe(i)) * 110}%)">${l}</span>`).join("")}</div>
+        <div style="background:#2350ff;color:#fff;font-size:92px;font-weight:800;letter-spacing:-.03em;padding:6px 40px 12px;border-radius:999px;transform:scale(${pil});margin-left:12px">Hub</div>
+      </div>
+      <div class="rotulo" style="font-size:26px;opacity:${tag};transform:translateY(${(1 - tag) * 16}px)">Seu hub pessoal · open source · sem nuvem</div>
+    </div></div>`;
+});
+
+// Cenas de tela: texto à esquerda, janela à direita, a janela entra uma vez e fica (as telas trocam por dentro).
+const LADO = { x: 690, y: 170, w: 1130, h: 720 };
+function cenaTela({ dur, rotulo, frase, sub, de, ate, zoom, chips = [], primeira, ultima }) {
+  cena(dur, (t, T0) => {
+    const tempoClip = de + (t / dur) * (ate - de);
+    const entraJanela = primeira ? saida(faixa(t, 0, 0.9)) : 1;
+    const z = zoom ? zoom(t) : { zoom: 1 };
+    const flash = 1 - entra(faixa(t, 0, 0.18)); // a troca de tela pisca de leve
+    const fim = ultima ? sumir(t, dur) : 1;
+    return `<div class="cena">
+      <div class="abs rotulo" style="left:110px;top:250px;opacity:${surgir(t, 0.05)};transform:translateX(${(1 - surgir(t, 0.05)) * -20}px)">${rotulo}</div>
+      ${titulo(frase, t, 0.12, 110, 300, 540, `opacity:${sumir(t, dur)}`)}
+      <div class="abs sub" style="left:110px;top:${300 + Math.ceil(frase.length / 13) * 76 + 30}px;width:520px;opacity:${surgir(t, 0.55, 0.6) * sumir(t, dur)}">${sub}</div>
+      ${janela(t, quadro("pc", tempoClip), { ...LADO, ...z, opacidade: fim, giro: (1 - entraJanela) * -18, escala: mix(0.85, 1, entraJanela) })}
+      <div class="abs" style="left:${LADO.x + 14}px;top:${LADO.y + 14}px;width:${LADO.w - 28}px;height:${LADO.h - 28}px;border-radius:18px;background:#fff;opacity:${primeira ? 0 : flash * 0.5}"></div>
+      ${chips.map((c) => { const e = mola(faixa(t, c.em, c.em + 0.6)); const s = c.ate ? sumir(t, c.ate) : sumir(t, dur); return `<div class="chip ${c.claro ? "claro" : ""}" style="left:${c.x}px;top:${c.y}px;opacity:${lim(e * 2) * s};transform:translateY(${(1 - e) * 30}px) scale(${0.85 + e * 0.15})">${c.texto}</div>`; }).join("")}
+    </div>`;
+  });
+}
+
+const ret = (k) => M[k + ":ret"];
+// O clique leva ~1 s para trocar a tela: o corte de cada cena começa depois dele.
+const A = (k) => M[k] + ({ agenda: 1, estudos: 1, financas: 1, foco: 1 }[k] ?? 0);
+const zoomEm = (foco, a, b, alvo, c, d) => (t) => ({ foco, zoom: 1 + (alvo - 1) * saida(faixa(t, a, b)) * (1 - entra(faixa(t, c, d))) });
+
+cenaTela({ dur: 3.6, primeira: true, rotulo: "01 · Hoje", frase: "Seu dia *numa tela.", sub: "Relógio, os números do dia em pastel, o próximo compromisso e as tarefas.", de: M.hoje, ate: M.captura,
+  chips: [{ em: 1.4, x: 1240, y: 135, texto: "<b>3/5</b> tarefas · <b>2/4</b> hábitos", claro: true }] });
+cenaTela({ dur: 6.6, rotulo: "02 · Captura", frase: "Escreva do jeito que *você fala.", sub: "Sem formulário. O hub entende português e põe cada coisa no lugar.", de: M.captura, ate: A("agenda"),
+  zoom: zoomEm(ret("captura"), 0.2, 1.0, 2.1, 5.6, 6.4),
+  chips: [{ em: 2.2, ate: 3.9, x: 1000, y: 650, texto: "<b>Compromisso</b> · sexta · 14:30" }, { em: 4.3, ate: 6.3, x: 1040, y: 650, texto: "<b>Gasto</b> · R$ 32 · Alimentação" }] });
+cenaTela({ dur: 3.2, rotulo: "03 · Agenda", frase: "A semana em *grade de horas.", sub: "Compromissos que se repetem, lembretes e .ics.", de: A("agenda"), ate: A("estudos"),
+  zoom: (t) => ({ foco: [300, 300, 900, 500], zoom: 1 + 0.25 * saida(faixa(t, 0.3, 3)) }) });
+cenaTela({ dur: 4.4, rotulo: "04 · Estudos", frase: "Revisão *espaçada, sem planilha.", sub: "O cartão volta no dia certo. Errou, amanhã. Fácil, daqui a uns dias.", de: A("estudos"), ate: M.kb,
+  zoom: zoomEm(ret("flashcard"), 1.6, 2.4, 1.55, 3.7, 4.3),
+  chips: [{ em: 2.8, x: 1260, y: 760, texto: "Próxima revisão: <b>amanhã</b>" }] });
+cenaTela({ dur: 4.6, rotulo: "05 · KnowledgeBase", frase: "Sua *KB de dev, em Markdown.", sub: "Arquivos .md que abrem no Obsidian. [[Links]], #tags e a rede de notas.", de: M.kb, ate: A("financas"),
+  zoom: (t) => ({ foco: [700, 300, 700, 400], zoom: 1 + 0.35 * saida(faixa(t, 0.2, 1.4)) * (1 - entra(faixa(t, 1.8, 2.6))) }),
+  chips: [{ em: 0.9, ate: 2.4, x: 1300, y: 760, texto: "<b>[[Pilhas e filas]]</b> · #grafos", claro: true }] });
+cenaTela({ dur: 3.4, rotulo: "06 · Finanças", frase: "O mês num *semáforo.", sub: "Saldo dia a dia, com as contas fixas que ainda vão chegar.", de: A("financas"), ate: A("foco"),
+  zoom: zoomEm(ret("situacao"), 0.3, 1.1, 1.7, 2.6, 3.3) });
+cenaTela({ dur: 4.4, ultima: true, rotulo: "07 · Foco e busca", frase: "Foco em anel. *Ctrl K para tudo.", sub: "Pomodoro, hábitos, água e humor. A busca acha tarefas, notas e cartões.", de: A("foco"), ate: M.dupla,
+  zoom: zoomEm(ret("anel"), 0.4, 1.2, 1.6, 2.0, 2.6) });
+
+// 8. Ao vivo: computador e celular lado a lado, um pulso viaja do toque no celular até o computador.
+cena(9.0, (t) => {
+  const dur = 9.0;
+  const de = M.sync, ate = M.fim;
+  const clip = de + (t / dur) * (ate - de);
+  const e = saida(faixa(t, 0, 0.9));
+  const toque = (M["toque-habito-antes"] + 1.0 - de) / ((ate - de) / dur); // momento do toque na cena
+  const envio = (M["envio-celular"] - de) / ((ate - de) / dur);
+  const pulso = (t0) => {
+    const p = faixa(t, t0, t0 + 0.9);
+    if (p <= 0 || p >= 1) return "";
+    const x = mix(1405, 1235, entra(p)), y = 560;
+    return `<div class="abs" style="left:${x - 14}px;top:${y - 14}px;width:28px;height:28px;border-radius:50%;background:#2350ff;box-shadow:0 0 0 ${10 * (1 - p)}px rgba(35,80,255,.25)"></div>`;
+  };
+  const onda = (t0, x, y) => {
+    const p = faixa(t, t0, t0 + 0.8);
+    if (p <= 0 || p >= 1) return "";
+    return `<div class="pulso" style="left:${x - 60 * p}px;top:${y - 60 * p}px;width:${120 * p}px;height:${120 * p}px;opacity:${1 - p}"></div>`;
+  };
+  const aoVivo = 0.6 + 0.4 * Math.sin(t * 6);
+  return `<div class="cena" style="opacity:${sumir(t, dur)}">
+    ${titulo("Marcou no celular. *Apareceu no computador.", t, 0.1, 110, 60, 1500, "font-size:62px")}
+    ${janela(t, quadro("pc", clip), { x: 90, y: 250, w: 1150, h: 730, escala: mix(0.9, 1, e), opacidade: e })}
+    <div class="telefone" style="left:${1410}px;top:${mix(320, 175, e)}px;width:400px;height:860px;opacity:${e}"><div class="tela"><img class="quadro" src="${quadro("cel", clip)}"></div></div>
+    <svg class="abs" style="left:1240px;top:548px" width="170" height="24"><line x1="0" y1="12" x2="170" y2="12" stroke="#2350ff" stroke-width="3" stroke-dasharray="8 8" stroke-dashoffset="${-t * 40}" opacity="${e}"/></svg>
+    <div class="chip claro" style="left:1252px;top:470px;font-size:19px;padding:8px 16px;opacity:${e}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#e5484d;margin-right:8px;opacity:${aoVivo}"></span>ao vivo</div>
+    ${onda(toque, 1610, 600)}${pulso(toque + 0.1)}${onda(envio, 1610, 470)}${pulso(envio + 0.1)}
+  </div>`;
+});
+
+// 9. Sua IA pelo MCP: o agente pergunta, chama as ferramentas do hub e o fato novo entra na Memória.
+cena(7.4, (t) => {
+  const dur = 7.4;
+  const linhas = [
+    [0.9, "voce", "o que eu tenho hoje? anota que eu estudo melhor à noite"],
+    [2.6, "ferr", "ring-hub · resumo_do_dia"],
+    [3.1, "ia", "Aula às 19h, 3 cartões e a prova de Estruturas de Dados em 4 dias."],
+    [4.2, "ferr", "ring-hub · lembrar  {assunto: \"Estudos\"}"],
+    [5.0, "ia", "Guardei na sua memória."],
+  ];
+  const term = surgir(t, 0.3, 0.7), nota = mola(faixa(t, 0.8, 1.7)), fato = saida(faixa(t, 4.4, 5.0));
+  const corpo = linhas.filter(([ini]) => t >= ini).map(([ini, tipo, texto]) => {
+    if (tipo === "voce") { const n = Math.floor(faixa(t, ini, ini + 1.4) * texto.length); return `<p><span style="color:#9cb0ff">você ›</span> ${texto.slice(0, n)}${n < texto.length ? '<span style="background:#9cb0ff">&nbsp;</span>' : ""}</p>`; }
+    const e = surgir(t, ini, 0.35);
+    if (tipo === "ferr") return `<p style="color:#7ee2a8;font-size:24px;opacity:${e}">● ${texto}</p>`;
+    return `<p style="opacity:${e};transform:translateY(${(1 - e) * 10}px)">${texto}</p>`;
+  }).join("");
+  return `<div class="cena" style="opacity:${sumir(t, dur)}">
+    <div class="abs rotulo" style="left:110px;top:96px;opacity:${surgir(t, 0)}">08 · Agentes (MCP)</div>
+    ${titulo("Sua IA *conectada. E aprendendo com você.", t, 0.1, 110, 140, 1700, "font-size:78px")}
+    <div class="abs" style="left:110px;top:360px;width:1020px;height:560px;background:#0b0b0f;border-radius:30px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(16,38,110,.55);opacity:${term};transform:translateY(${(1 - term) * 50}px)">
+      <div style="background:#16171f;padding:20px 26px;font:500 20px M,monospace;color:#8b95c9">● ● ●&nbsp;&nbsp; claude · ring-hub</div>
+      <div style="padding:26px 32px;font:27px/1.6 M,monospace;color:#e6ebff">${corpo}</div>
+    </div>
+    <div class="abs" style="left:1180px;top:430px;width:630px;background:#fff;border-radius:30px;padding:34px 38px;box-shadow:0 40px 90px -30px rgba(16,38,110,.45);opacity:${lim(nota * 2)};transform:scale(${0.8 + nota * 0.2}) translateY(${-fato * 8}px) rotate(${(1 - nota) * 4}deg)">
+      <div style="font:600 19px M,monospace;color:#5d6b8a;display:flex;gap:10px;align-items:center"><span style="color:#2350ff">${ico("brain", 22)}</span>Memória/Estudos.md</div>
+      <div style="font-size:40px;font-weight:800;letter-spacing:-.03em;margin:12px 0 16px">Estudos</div>
+      <div style="font-size:25px;line-height:1.5;color:#5d6b8a">• Usa cartões para revisar</div>
+      <div style="font-size:25px;line-height:1.5;margin:8px -14px 0;padding:8px 14px;border-radius:14px;background:rgba(217,241,227,${fato});opacity:${fato};transform:translateX(${(1 - fato) * -30}px)">• Estuda melhor à noite <span style="color:#5d6b8a;font-size:20px">· Claude, hoje</span></div>
+    </div>
+    <div class="chip claro" style="left:1300px;top:860px;opacity:${surgir(t, 5.6)};transform:translateY(${(1 - surgir(t, 5.6)) * 20}px)">Claude, Cursor ou <b>qualquer cliente MCP</b></div>
+  </div>`;
+});
+
+// 10. As 14 áreas pulando em cascata, nos pastéis da marca.
+const AREAS = [["sun","Hoje"],["list-checks","Tarefas"],["calendar-days","Agenda"],["book-open","Estudos"],["notebook-pen","KnowledgeBase"],["book-heart","Diário"],["target","Metas"],["wallet","Finanças"],["heart-pulse","Bem-estar"],["dumbbell","Treinos"],["utensils","Calorias"],["trophy","Marcos"],["bot","Agentes"],["sparkles","Ringo (IA)"]];
+const PASTEIS = ["#dde7ff", "#ffe1e6", "#d9f1e3", "#e9e2fd"];
+cena(3.8, (t) => {
+  const dur = 3.8;
+  return `<div class="cena" style="opacity:${sumir(t, dur)}">
+    ${titulo("*14 áreas. Um hub só.", t, 0, 110, 90, 1700, "font-size:84px")}
+    ${AREAS.map(([icone, nome], i) => {
+      const col = i % 5, lin = Math.floor(i / 5);
+      const e = mola(faixa(t, 0.35 + i * 0.07, 1.0 + i * 0.07));
+      return `<div class="bloco" style="left:${110 + col * 344}px;top:${270 + lin * 250}px;width:324px;height:228px;background:${PASTEIS[i % 4]};opacity:${lim(e * 2)};transform:translateY(${(1 - e) * 60}px) scale(${0.7 + e * 0.3}) rotate(${(1 - e) * (i % 2 ? 6 : -6)}deg)"><span class="ic">${ico(icone, 26)}</span><b>${nome}</b></div>`;
+    }).join("")}
+  </div>`;
+});
+
+// 11. Fim: o marinho sobe como uma cortina, o Ringo comemora e o endereço aparece.
+cena(4.6, (t) => {
+  const cortina = expo(faixa(t, 0, 0.7));
+  const r = mola(faixa(t, 0.4, 1.3));
+  const pula = Math.max(0, Math.sin(faixa(t, 1.3, 3.3) * Math.PI * 4)) * 22 * (1 - faixa(t, 1.3, 3.3));
+  const u = surgir(t, 1.2, 0.6), g = surgir(t, 1.5, 0.6);
+  return `<div class="cena" style="background:#e9efea">
+    <div class="abs" style="left:0;right:0;bottom:0;height:${cortina * 100}%;background:#1e3a8a;border-radius:${(1 - cortina) * 80}px ${(1 - cortina) * 80}px 0 0"></div>
+    <div class="abs" style="inset:0;display:grid;place-items:center;align-content:center;gap:34px;color:#fff;text-align:center">
+      <img src="m/ringo-comemorando.svg" width="220" height="220" style="transform:translateY(${-pula}px) scale(${r});opacity:${lim(r * 2)}">
+      ${`<div class="titulo" style="font-size:86px;color:#fff">${"Quatro passos e está no seu celular.".split(" ").map((p, i) => `<span class="p"><span style="transform:translateY(${(1 - saida(faixa(t, 0.7 + i * 0.06, 1.4 + i * 0.06))) * 110}%)">${p}</span></span>`).join(" ")}</div>`}
+      <div style="justify-self:center;background:#fff;color:#1e3a8a;font-size:38px;font-weight:700;padding:18px 42px;border-radius:999px;opacity:${u};transform:scale(${0.9 + u * 0.1})">isisalencastro.github.io/ring-hub</div>
+      <div class="rotulo" style="color:#c9d4ff;font-size:26px;opacity:${g}">github.com/isisalencastro/ring-hub · MIT</div>
+    </div></div>`;
+});
+
+const TOTAL = CENAS.reduce((a, c) => a + c.dur, 0);
+const raiz = document.getElementById("raiz");
+window.TOTAL = TOTAL;
+window.render = async (t) => {
+  const c = CENAS.find((x) => t >= x.ini && t < x.ini + x.dur) ?? CENAS.at(-1);
+  raiz.innerHTML = c.fn(t - c.ini) + `<div class="barra-progresso" style="width:${(t / TOTAL) * 100}%"></div>`;
+  await Promise.all([...raiz.querySelectorAll("img")].map((i) => (i.complete ? null : i.decode().catch(() => {}))));
+  await document.fonts.ready;
+};
+window.pronto = true;
+</script>
+</body>
+</html>
