@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RING Hub · the hub of your life and the memory of your AI</title>
+<meta name="description" content="Open source personal hub and harness for your AI: tasks, calendar, studies, a dev KnowledgeBase, goals, money and health on your phone, with an MCP server so Claude, Cursor or any agent can read your life and save what it learns about you. On your own computer, no cloud.">
+<meta property="og:title" content="RING Hub · the hub of your life and the memory of your AI">
+<meta property="og:description" content="Open source, on your computer, with MCP for your personal AI. No account, no cloud.">
+<meta property="og:image" content="https://isisalencastro.github.io/ring-hub/img/og.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9efea">
+<link rel="alternate" hreflang="pt-BR" href="https://isisalencastro.github.io/ring-hub/">
+<link rel="alternate" hreflang="en" href="https://isisalencastro.github.io/ring-hub/en.html">
+<link rel="icon" href="marca/arquivos/icone-app.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="lp.js"></script>
+</head>
+<body>
+
+<header class="topo">
+  <a href="#" class="marca-lp" aria-label="RING Hub"><img src="marca/arquivos/simbolo.svg" alt="" width="30" height="30"><b>RING</b><span class="pilula-hub">Hub</span></a>
+  <nav aria-label="Page">
+    <a href="#como">How it works</a>
+    <a href="#ia">Your AI</a>
+    <a href="#areas">Features</a>
+    <a href="#instalar">Install</a>
+    <a href="./" class="idioma" hreflang="pt-BR" lang="pt-BR" title="Ler em português">PT</a>
+    <a href="https://github.com/isisalencastro/ring-hub" class="botao mini">GitHub</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero cartao">
+  <div class="hero-texto">
+    <p class="rotulo">Open source · MCP · no cloud</p>
+    <h1>The hub of your life. <em>The memory of your AI.</em></h1>
+    <p class="lead">Tasks, calendar, studies, notes, goals, money and health in one app on your phone, living on your computer. Plus an MCP server so your personal AI can read all of it, act on it and save what it learns about you.</p>
+    <div class="acoes">
+      <a href="#instalar" class="botao">Install now</a>
+      <a href="#demo" class="botao secundario"><span data-ico="play"></span>Watch the demo</a>
+    </div>
+  </div>
+  <div class="orbita" aria-hidden="true">
+    <div class="anel-orbita externo"><span style="--a:0"><b>Claude</b></span><span style="--a:1"><b>Cursor</b></span><span style="--a:2"><b>Hermes</b></span><span style="--a:3"><b>Ollama</b></span><span style="--a:4"><b>MCP</b></span></div>
+    <div class="anel-orbita interno"><span style="--a:0"><b><i data-ico="list-checks"></i>Tasks</b></span><span style="--a:1"><b><i data-ico="calendar-days"></i>Calendar</b></span><span style="--a:2"><b><i data-ico="notebook-pen"></i>Notes</b></span><span style="--a:3"><b><i data-ico="brain"></i>Memory</b></span><span style="--a:4"><b><i data-ico="wallet"></i>Money</b></span><span style="--a:5"><b><i data-ico="book-open"></i>Studies</b></span></div>
+    <img class="ringo-hero" src="marca/arquivos/ringo-feliz.svg" alt="" width="200" height="200">
+  </div>
+</section>
+
+<div class="faixa-clientes" aria-label="Works with">
+  <div class="trilha-clientes">
+    <span>Claude Code</span><span>Claude Desktop</span><span>Cursor</span><span>Windsurf</span><span>Hermes</span><span>Ollama</span><span>Obsidian</span><span>any MCP client</span>
+    <span aria-hidden="true">Claude Code</span><span aria-hidden="true">Claude Desktop</span><span aria-hidden="true">Cursor</span><span aria-hidden="true">Windsurf</span><span aria-hidden="true">Hermes</span><span aria-hidden="true">Ollama</span><span aria-hidden="true">Obsidian</span><span aria-hidden="true">any MCP client</span>
+  </div>
+</div>
+
+<section class="demo" id="demo" aria-label="Demo video">
+  <div class="video cartao">
+    <video poster="img/demo-capa.jpg" controls muted playsinline loop preload="metadata" width="1920" height="1080">
+      <source src="img/demo.webm" type="video/webm">
+      <source src="img/demo.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="legenda-video">Inside the app: natural-language capture, the calendar, card review, the KnowledgeBase, money, the phone talking to the computer live and your AI learning through MCP. The app itself is in Portuguese.</p>
+</section>
+
+<div class="numeros">
+  <div><span class="rotulo">Life areas</span><b>14</b></div>
+  <div><span class="rotulo">MCP tools</span><b>19</b></div>
+  <div><span class="rotulo">Accounts to create</span><b>0</b></div>
+  <div><span class="rotulo">License</span><b>MIT</b></div>
+</div>
+
+<section class="historia" id="como" aria-labelledby="como-titulo">
+  <div class="historia-fixa">
+    <div class="historia-texto">
+      <p class="rotulo">How it works</p>
+      <h2 id="como-titulo">You live. The hub organizes. The AI learns.</h2>
+      <ol class="passos-historia">
+        <li data-passo="0"><b>You capture</b><span>“dentist Friday 2:30 pm”, “spent 32 on lunch”. From the phone or the computer, the way you talk (in Portuguese for now).</span></li>
+        <li data-passo="1"><b>The hub organizes</b><span>Everything goes where it belongs: calendar, tasks, money, studies. All in one file on your PC.</span></li>
+        <li data-passo="2"><b>Your AI reads</b><span>Through MCP, your agent knows what you have today, what you study and what you wrote down. No copy and paste.</span></li>
+        <li data-passo="3"><b>Your AI learns</b><span>What it finds out about you becomes a note in the AI Learnings tab. You read it, fix it and delete it.</span></li>
+      </ol>
+    </div>
+    <div class="historia-palco" aria-hidden="true">
+      <figure class="quadro-historia q0"><img src="img/cel-hoje.webp" alt="" width="390" height="844"></figure>
+      <figure class="quadro-historia q1"><img src="img/pc.webp" alt="" width="1440" height="900"></figure>
+      <figure class="quadro-historia q2"><div class="mini-terminal"><p><span class="voce">you ›</span> what do I have today?</p><p class="ferr">⚙ ring-hub · resumo_do_dia</p><p>Algorithms class at 7 pm, Data Structures exam in 4 days and 3 cards to review.</p></div></figure>
+      <figure class="quadro-historia q3"><div class="mini-nota"><p class="rotulo">Aprendizados da IA/Estudos.md</p><h3>Studies</h3><p>- Uses flashcards to review · <i>Claude, Nov 28</i></p><p class="nova">- Studies better at night, after 8 pm · <i>Claude, today</i></p></div></figure>
+      <div class="historia-progresso"><i></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="ia cartao" id="ia" aria-labelledby="ia-titulo">
+  <div class="ia-texto">
+    <p class="rotulo">Your AI, connected</p>
+    <h2 id="ia-titulo">An agent that knows your life. Because you let it.</h2>
+    <p class="lead">Connect Claude, Cursor, your Hermes or any MCP client with a key of its own. It reads your day, creates tasks from what you say and saves what it learns in Markdown, in your KnowledgeBase.</p>
+    <ul class="garantias">
+      <li><span data-ico="key-round"></span>One key per agent, read-only or read and write</li>
+      <li><span data-ico="history"></span>Everything each agent did is logged</li>
+      <li><span data-ico="brain"></span>The memory is yours: one fact per line, editable</li>
+      <li><span data-ico="shield-check"></span>Nothing gets deleted, and secrets stay out of memory</li>
+    </ul>
+    <div class="comando"><code>claude mcp add --transport http ring-hub http://localhost:4747/mcp</code><button type="button" class="copiar" data-copiar="claude mcp add --transport http ring-hub http://localhost:4747/mcp --header &quot;Authorization: Bearer YOUR_KEY&quot;" aria-label="Copy command"><span data-ico="copy"></span></button></div>
+  </div>
+  <div class="ia-demo" aria-label="Example of an agent talking to RING Hub">
+    <div class="terminal">
+      <div class="terminal-topo"><i></i><i></i><i></i><span>claude · ring-hub</span></div>
+      <div class="terminal-corpo" id="terminal"></div>
+    </div>
+    <div class="nota-memoria">
+      <div class="nota-topo"><span data-ico="brain"></span>Aprendizados da IA/Estudos.md</div>
+      <h3>Studies</h3>
+      <ul id="fatos-memoria">
+        <li>Uses flashcards to review <i>· Claude, Nov 28</i></li>
+        <li>Data Structures exam on the 4th <i>· Cursor, Nov 29</i></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="areas" id="areas" aria-labelledby="areas-titulo">
+  <p class="rotulo">Features</p>
+  <h2 id="areas-titulo">Everything the day of someone who studies and codes asks for.</h2>
+  <p class="lead">It is the open version of RING, the personal assistant I use every day. Same look, same mechanics, and AI-native: every area is also a tool for your agent.</p>
+  <ul class="blocos-lp">
+    <li><span class="ic" data-ico="sun"></span><b>Today</b><span>The day on one screen: clock, the day’s numbers, capture, the next appointment and your tasks.</span></li>
+    <li><span class="ic" data-ico="list-checks"></span><b>Tasks</b><span>Type “pay internet every 10th” and you are done. Priority, tags, repeats and a board.</span></li>
+    <li><span class="ic" data-ico="calendar-days"></span><b>Calendar</b><span>Week as an hour grid, month and list. Reminders and .ics for Google, Apple and Outlook.</span></li>
+    <li><span class="ic" data-ico="book-open"></span><b>Studies</b><span>Subjects, exams, a topic board, spaced-repetition flashcards and pomodoro.</span></li>
+    <li><span class="ic" data-ico="notebook-pen"></span><b>KnowledgeBase</b><span>Notes, journal, studies, work sessions and what the AI learned, in Markdown on your disk and ready for your RAG. You can dictate: you talk and it writes.</span></li>
+    <li><span class="ic" data-ico="book-heart"></span><b>Journal</b><span>One note a day with mood and a calendar. Opens the same in Obsidian.</span></li>
+    <li><span class="ic" data-ico="target"></span><b>Goals</b><span>Goals that measure themselves from what you already do, plus the wheel of life.</span></li>
+    <li><span class="ic" data-ico="wallet"></span><b>Money</b><span>Day-by-day balance, fixed bills and installments in the forecast, and a traffic light for the month.</span></li>
+    <li><span class="ic" data-ico="heart-pulse"></span><b>Wellbeing</b><span>Habits with streaks, a focus ring, water, mood and weight.</span></li>
+    <li><span class="ic" data-ico="dumbbell"></span><b>Workouts</b><span>Sets, the week’s plan, weeks in a row on target and personal records.</span></li>
+    <li><span class="ic" data-ico="utensils"></span><b>Calories</b><span>Meals and macros. With AI, a photo of your plate becomes the list of foods.</span></li>
+    <li><span class="ic" data-ico="trophy"></span><b>Milestones</b><span>A timeline by year, achievements and a map of the last 6 months.</span></li>
+    <li><span class="ic" data-ico="bot"></span><b>Agents (MCP)</b><span>Connect your AI with a key. It reads your day, acts, documents work sessions and saves what it learns about you.</span></li>
+    <li><span class="ic" data-ico="sparkles"></span><b>Ringo (AI)</b><span>Optional. Knows your day and your notes and suggests; nothing happens until you tap.</span></li>
+  </ul>
+</section>
+
+<section class="captura-lp cartao" aria-labelledby="captura-titulo">
+  <div>
+    <p class="rotulo">Capture</p>
+    <h2 id="captura-titulo">Write the way you talk.</h2>
+    <p class="lead">The hub understands Portuguese and puts each thing in the right place. No AI: these are tested rules, the same ones RING uses. English capture is not there yet.</p>
+  </div>
+  <ul class="exemplos">
+    <li><code>dentista sexta 14:30</code><span><b>Appointment</b> · Friday · 2:30 pm</span></li>
+    <li><code>pagar internet todo dia 10</code><span><b>Task</b> · every 10th</span></li>
+    <li><code>gastei 32 no almoço</code><span><b>Expense</b> · R$ 32 · Food</span></li>
+    <li><code>estudar react amanhã 19h #faculdade</code><span><b>Task</b> · tomorrow · 7 pm · #faculdade</span></li>
+    <li><code>treinei 40 min de corrida</code><span><b>Workout</b> · cardio · 40 min</span></li>
+    <li><code>nota: ideia de projeto com IA</code><span><b>Note</b> · KnowledgeBase</span></li>
+  </ul>
+</section>
+
+<section class="telas" aria-labelledby="telas-titulo">
+  <p class="rotulo">Up close</p>
+  <h2 id="telas-titulo">The same app on the computer and the phone.</h2>
+  <div class="grade-telas">
+    <figure class="cartao larga"><img src="img/pc.webp" width="1440" height="900" alt="Today screen on the computer" loading="lazy"><figcaption><b>Today</b> A greeting with the clock and Ringo, the day’s four numbers in pastel, capture, “Your week” and the next appointment.</figcaption></figure>
+    <figure class="cartao"><img src="img/cel-hoje.webp" width="390" height="844" alt="Today screen on the phone" loading="lazy"><figcaption><b>In your pocket</b> Installs from the browser and opens full screen.</figcaption></figure>
+    <figure class="cartao"><img src="img/cel-estudos.webp" width="390" height="844" alt="Flashcard review on the phone" loading="lazy"><figcaption><b>Spaced repetition</b> Got it wrong, it comes back tomorrow. Got it easily, only in a few days.</figcaption></figure>
+    <figure class="cartao"><img src="img/cel-financas.webp" width="390" height="844" alt="Money on the phone" loading="lazy"><figcaption><b>Money</b> The month’s traffic light and the day-by-day balance, with the bills still to come.</figcaption></figure>
+    <figure class="cartao larga"><img src="img/pc-kb.webp" width="1440" height="900" alt="KnowledgeBase note on the computer" loading="lazy"><figcaption><b>Dev KnowledgeBase</b> .md files that are yours: open them in Obsidian or VS Code. Code, callouts, boxes and the note graph.</figcaption></figure>
+  </div>
+</section>
+
+<section class="deck" id="deck" aria-labelledby="deck-titulo">
+  <div>
+    <p class="rotulo">The deck</p>
+    <h2 id="deck-titulo">The computer serves. The phone uses.</h2>
+    <p>In RING, the computer is the <b>deck</b>: a small server that keeps everything and serves the app to the devices at home. You check off a habit on your phone and it shows up on the computer the same second. No syncing, no login, no waiting for the cloud.</p>
+  </div>
+  <div class="diagrama" aria-label="Diagram: phone connected to the computer">
+    <div class="no"><span class="ic" data-ico="smartphone"></span><div><b>Phone</b><small>app installed from the browser</small></div></div>
+    <div class="fio"><span>Home Wi-Fi or Tailscale</span></div>
+    <div class="no"><span class="ic" data-ico="monitor"></span><div><b>Your computer</b><small>everything in <code>dados/</code></small></div></div>
+  </div>
+</section>
+
+<section class="instalar" id="instalar" aria-labelledby="instalar-titulo">
+  <p class="rotulo">Install</p>
+  <h2 id="instalar-titulo">From zero to the app on your phone, in 5 steps.</h2>
+  <p class="lead">Never opened a terminal? No problem. It is four commands, and we explain each one.</p>
+  <ol class="passos">
+    <li class="cartao">
+      <span class="num">01</span>
+      <h3>Install Node.js</h3>
+      <p>It is the engine that runs the hub. Download the <b>LTS</b> version from <a href="https://nodejs.org">nodejs.org</a> and install it like any program. To check, open the terminal and type:</p>
+      <pre><code>node -v</code></pre>
+      <p class="nota">See <code>v20</code> or higher? Go ahead.</p>
+    </li>
+    <li class="cartao">
+      <span class="num">02</span>
+      <h3>Download and start the hub</h3>
+      <pre><code>git clone https://github.com/isisalencastro/ring-hub.git
+cd ring-hub
+npm install
+npm start</code></pre>
+      <p class="nota">No git? On GitHub, click <b>Code → Download ZIP</b>, unzip it and run only the last two commands inside the folder. Then open <code>http://localhost:4747</code>.</p>
+    </li>
+    <li class="cartao">
+      <span class="num">03</span>
+      <h3>Point your phone’s camera</h3>
+      <p>With the phone on the <b>same Wi-Fi</b>, open the <b>Celular</b> (Phone) area on the computer and point the camera at the QR code. The phone opens the hub and connects by itself.</p>
+      <p class="nota">The 6-digit code lasts 5 minutes and works once. On Windows, if the firewall asks, allow it on <b>Private networks</b>.</p>
+    </li>
+    <li class="cartao">
+      <span class="num">04</span>
+      <h3>Add it to your home screen</h3>
+      <div class="sistemas">
+        <div><b>iPhone</b><p>In Safari: Share → <b>Add to Home Screen</b>.</p></div>
+        <div><b>Android</b><p>In Chrome: menu ⋮ → <b>Install app</b>.</p></div>
+      </div>
+      <p class="nota">The blue icon sits with your apps and opens full screen.</p>
+    </li>
+    <li class="cartao">
+      <span class="num">05</span>
+      <h3>Connect your AI (optional)</h3>
+      <p>In <b>Agentes</b> (Agents), create a key and paste it into your agent. In Claude Code:</p>
+      <pre><code>claude mcp add --transport http ring-hub \
+  http://localhost:4747/mcp \
+  --header "Authorization: Bearer YOUR_KEY"</code></pre>
+      <p class="nota">Cursor, Windsurf and Claude Desktop have the snippet ready on screen. Then ask: “read my memories in RING Hub and tell me what I have today”.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="dados" aria-labelledby="dados-titulo">
+  <p class="rotulo">Privacy</p>
+  <h2 id="dados-titulo">Your data stays with you.</h2>
+  <ul class="blocos-dados">
+    <li class="cartao"><span class="ic" data-ico="folder"></span><b>Files on your computer.</b><span>Everything lives in the <code>dados/</code> folder: one JSON and the notes as <code>.md</code>. Backup means copying the folder.</span></li>
+    <li class="cartao"><span class="ic" data-ico="qr-code"></span><b>Only who you allow gets in.</b><span>Each device joins with a code that changes every 5 minutes and locks after 5 wrong tries. One tap disconnects it.</span></li>
+    <li class="cartao"><span class="ic" data-ico="sparkles"></span><b>AI on a leash.</b><span>Each agent has its own key and permission, everything is logged and nothing gets deleted. With Ollama, nothing leaves your home.</span></li>
+    <li class="cartao"><span class="ic" data-ico="link"></span><b>Open source.</b><span>Plain JavaScript, no framework and no build step. Read it, run it, change it.</span></li>
+  </ul>
+</section>
+
+<section class="perguntas cartao" aria-labelledby="perguntas-titulo">
+  <h2 id="perguntas-titulo">Questions</h2>
+  <details><summary>Is the app in English?</summary><p>Not yet. The interface and the natural-language capture are in Portuguese. The code, the MCP tools and your notes work in any language, and your AI agent talks to you in yours.</p></details>
+  <details><summary>Do I need to keep the computer on?</summary><p>Yes, while you want to use it on your phone. The hub lives on the computer: when it is off, the phone cannot reach the data. An old PC or a laptop that stays on at home works well.</p></details>
+  <details><summary>Does it work on Windows, Mac and Linux?</summary><p>It works wherever Node.js runs: Windows, macOS and Linux. On the phone, any modern browser, on iPhone and Android.</p></details>
+  <details><summary>Can I use it away from home?</summary><p>Over Wi-Fi, only at home. For outside, install <a href="https://tailscale.com">Tailscale</a> (free for personal use) on the computer and the phone and run <code>tailscale serve --bg 4747</code>. The step by step is in the <a href="https://github.com/isisalencastro/ring-hub#5-fora-de-casa-opcional">README</a>.</p></details>
+  <details><summary>Can I use the KnowledgeBase in Obsidian?</summary><p>Yes. The notes are plain <code>.md</code> files in <code>dados/kb</code>, with <code>[[links]]</code> and <code>#tags</code> the Obsidian way. Open the folder as a vault; what you change there shows up in the hub.</p></details>
+  <details><summary>Does it need AI? How much does it cost?</summary><p>It does not: the hub is AI-native, but everything works without it, including natural-language capture. If you want Ringo and the plate photo, turn them on in Ajustes (Settings): with Ollama on your computer it is free; with a cloud service, you pay that service directly.</p></details>
+  <details><summary>Do reminders work with the app closed?</summary><p>Reminders ring on the device where the hub is open. Notifications with the app closed would need a push server on the internet, and the hub uses none on purpose.</p></details>
+  <details><summary>What is MCP and why does it matter?</summary><p>The Model Context Protocol is the standard way to give an AI tools and context. With it, Claude, Cursor or your own agent use RING Hub directly: they read your day, create tasks and save memories, with no copy and paste from you.</p></details>
+  <details><summary>Does the AI see everything? Can I limit it?</summary><p>Each agent joins with a key of its own. You choose whether it only reads or also writes, see everything it did in Agentes → Atividade (Agents → Activity) and disconnect it whenever you want. No tool deletes data.</p></details>
+  <details><summary>Where does what the AI learns about me go?</summary><p>To the <b>Aprendizados da IA</b> (AI Learnings) tab of your KnowledgeBase (folder <code>Aprendizados da IA</code>), in Markdown: a Profile you write and one file per subject, one fact per line, with the source and the day. The hub refuses to save anything that looks like a password or secret.</p></details>
+  <details><summary>Can I dictate notes?</summary><p>Yes. In the KnowledgeBase and the Journal, the <b>Ditar</b> (Dictate) button records your voice and the text goes into the note. Whisper does the transcription, running on your computer: the audio never leaves your home.</p></details>
+  <details><summary>Can I embed the KnowledgeBase into a RAG?</summary><p>Yes. Everything is Markdown, and the <b>Exportar para RAG</b> (Export to RAG) button builds a JSONL with the KB split into chunks, each with section, tags, links and date. It goes straight into Pinecone, Chroma or pgvector; the README has the example.</p></details>
+  <details><summary>How is it different from RING?</summary><p>RING is my full personal assistant, with an encrypted vault, my company and social media. RING Hub brings its areas, with the same look and the same mechanics, minus what was only mine, simple enough for anyone to install and study.</p></details>
+</section>
+
+<section class="final">
+  <img src="marca/arquivos/ringo-comemorando.svg" alt="" width="120" height="120">
+  <h2>Your life organized. Your AI, finally in the loop.</h2>
+  <div class="acoes">
+    <a href="#instalar" class="botao claro">Start installing</a>
+    <a href="https://github.com/isisalencastro/ring-hub" class="botao contorno">Star it on GitHub</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <span>Made by <a href="https://isisalencastro.site/en/">Isis Alencastro</a>. Code under the MIT license.</span>
+  <span><a href="marca/">Brand book</a> (PT) · Geist (OFL) · Lucide icons (ISC)</span>
+</footer>
+
+</body>
+</html>

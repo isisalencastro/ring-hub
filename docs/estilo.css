@@ -59,7 +59,7 @@ h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
 .topo nav { display: flex; gap: 6px; align-items: center; }
 .topo nav a:not(.botao) { color: var(--suave); text-decoration: none; font-weight: 600; font-size: 14.5px; padding: 8px 12px; border-radius: 999px; }
 .topo nav a:not(.botao):hover { background: var(--pedra); color: var(--tinta); }
-@media (max-width: 640px) { .topo nav a:not(.botao) { display: none; } }
+@media (max-width: 640px) { .topo nav a:not(.botao):not(.idioma) { display: none; } }
 
 main { padding: 0 max(16px, calc((100% - var(--largura)) / 2)); }
 section { margin-top: 110px; }

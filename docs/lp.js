@@ -166,7 +166,16 @@ if (historia && !calmo) {
 } else document.querySelectorAll(".passos-historia li, .quadro-historia").forEach((el) => el.classList.add("ativo"));
 
 // ---------- o agente conversando com o hub, em loop enquanto está na tela ----------
-const ROTEIRO = [
+const EN = document.documentElement.lang === "en";
+const ROTEIRO = EN ? [
+  ["voce", "what do I have today? and note that I study better at night"],
+  ["ferr", "ring-hub · memorias"],
+  ["ferr", "ring-hub · resumo_do_dia"],
+  ["ia", "Today: algorithms class at 7 pm, 3 cards to review and the Data Structures exam in 4 days. I set the review for after 8 pm."],
+  ["ferr", "ring-hub · lembrar  {assunto: \"Estudos\"}", "memoria"],
+  ["ferr", "ring-hub · capturar  \"review graphs today 8pm\""],
+  ["ia", "Saved to your memory and created the task “Review graphs” at 8 pm."],
+] : [
   ["voce", "o que eu tenho hoje? e anota que eu estudo melhor à noite"],
   ["ferr", "ring-hub · memorias"],
   ["ferr", "ring-hub · resumo_do_dia"],
@@ -190,7 +199,7 @@ async function conversar() {
       const p = document.createElement("p");
       caixa.append(p);
       if (tipo === "voce") {
-        p.innerHTML = `<span class="voce">você ›</span> <span class="cursor"></span>`;
+        p.innerHTML = `<span class="voce">${EN ? "you" : "você"} ›</span> <span class="cursor"></span>`;
         const alvo = p.lastElementChild;
         for (const letra of texto) {
           alvo.before(letra);
@@ -206,7 +215,7 @@ async function conversar() {
         if (efeito === "memoria") {
           const li = document.createElement("li");
           li.className = "nova";
-          li.innerHTML = "Estuda melhor à noite, depois das 20h <i>· Claude, hoje</i>";
+          li.innerHTML = EN ? "Studies better at night, after 8 pm <i>· Claude, today</i>" : "Estuda melhor à noite, depois das 20h <i>· Claude, hoje</i>";
           fatos.append(li);
           nota.classList.remove("brilha");
           void nota.offsetWidth;
